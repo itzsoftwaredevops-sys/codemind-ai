@@ -9,7 +9,7 @@ if command -v ruff >/dev/null 2>&1; then
 fi
 
 if command -v mypy >/dev/null 2>&1; then
-  mypy apps/api/src apps/worker/src packages/analysis-core/src
+  mypy apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src
 fi
 
 python3 -m pytest tests -v

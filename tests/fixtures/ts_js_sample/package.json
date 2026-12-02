@@ -1,0 +1,9 @@
+{
+  "name": "ts-js-sample-fixture",
+  "version": "0.1.0",
+  "dependencies": {
+    "next": "15.0.0",
+    "react": "19.0.0",
+    "lodash": "4.17.21"
+  }
+}

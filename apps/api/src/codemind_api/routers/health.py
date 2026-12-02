@@ -26,19 +26,19 @@ def health_check(request: Request, db: DbSession) -> dict[str, object]:
             "service": "codemind-api",
             "status": "healthy" if db_status == "ok" else "degraded",
             "database": db_status,
-            "phase": "phase2",
+            "phase": "phase3",
         },
     )
 
 
 @router.get("/capabilities")
 def language_capabilities(request: Request) -> dict[str, object]:
-    """Return language support matrix (ingestion active; AST engine activates in Phase 3)."""
+    """Return language support matrix (ingestion & static AST analysis active)."""
     return ok(
         request,
         {
             "ingestion_active": True,
-            "analysis_engine_active": False,
+            "analysis_engine_active": True,
             "planned_initial_languages": [
                 {"language": "Python", "support_tier": "FULL"},
                 {"language": "TypeScript", "support_tier": "FULL"},

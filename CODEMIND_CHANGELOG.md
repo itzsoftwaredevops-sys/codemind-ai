@@ -2,6 +2,24 @@
 
 All notable changes across development phases are documented in this file.
 
+## [0.4.0-phase3] — 2026-12-03 (Phase 3: Static Analysis Engine)
+
+### Added
+- **Language Adapters (`packages/language-adapters`):**
+  - `PythonAdapter` (Python `ast` with `tree-sitter-python` fallback on syntax errors) and `JsTsAdapter` (`tree-sitter-javascript`, `tree-sitter-typescript` TS & TSX).
+  - Extracts classes, methods, sync/async functions, decorators, imports/requires, cyclomatic complexity, max nesting depth, and LOC/SLOC.
+- **Static Analysis Core (`packages/analysis-core`):**
+  - NetworkX internal dependency graph (`analyze_dependencies`) with simple cycle detection, DAG condensation depth, fan-in/fan-out/instability coupling metrics, and heuristic unused direct dependency candidates.
+  - Code quality & duplication engine (`analyze_quality_metrics`) distinguishing `MEASURED` AST/file/function metrics from `HEURISTIC` maintainability indicators, plus 6-line normalized duplicate block detection.
+  - Evidence-backed architectural role/layer classification (`extract_architecture`).
+- **Database, Worker, API & UI:**
+  - Alembic migration `0003_phase3_static_analysis.py` (`architecture_nodes`, `architecture_edges`, `dependencies`, `quality_metrics`).
+  - Worker `PARSE` stage wired into `execute_ingestion_run`; added `/api/v1/analysis-runs/{run_id}/dependencies` and `/api/v1/analysis-runs/{run_id}/quality`.
+  - Added `/dependencies`, `/quality`, `/analysis/[runId]/dependencies`, and `/analysis/[runId]/quality` UI pages.
+- **CI & Fixtures:**
+  - Fixed `.github/workflows/ci.yml` `pnpm/action-setup@v4` conflict with `packageManager`.
+  - Added `tests/fixtures/python_sample` and `tests/fixtures/ts_js_sample` + Phase 3 unit and API integration tests.
+
 ## [0.3.0-phase2] — 2026-12-03 (Phase 2: Repository Ingestion)
 
 ### Added

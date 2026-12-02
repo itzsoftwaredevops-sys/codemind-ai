@@ -37,13 +37,13 @@ const ACTIVE_NAV: NavItem[] = [
   { href: "/workspaces", label: "Workspaces", icon: Layers },
   { href: "/projects", label: "Projects", icon: FolderGit2 },
   { href: "/explorer", label: "Repository Explorer", icon: Code2 },
+  { href: "/dependencies", label: "Dependencies", icon: Network },
+  { href: "/quality", label: "Code Quality", icon: Activity },
   { href: "/settings", label: "Profile & Settings", icon: Settings },
 ];
 
 const UPCOMING_NAV: NavItem[] = [
   { href: "/modules/architecture", label: "Architecture", icon: Boxes, phaseBadge: "Phase 5" },
-  { href: "/modules/dependencies", label: "Dependencies", icon: Network, phaseBadge: "Phase 3" },
-  { href: "/modules/quality", label: "Code Quality", icon: Activity, phaseBadge: "Phase 3" },
   { href: "/modules/security", label: "Security", icon: ShieldAlert, phaseBadge: "Phase 4" },
   { href: "/modules/api", label: "API Intelligence", icon: GitBranch, phaseBadge: "Phase 5" },
   { href: "/modules/database", label: "Database Schema", icon: Database, phaseBadge: "Phase 5" },

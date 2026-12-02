@@ -13,7 +13,7 @@ COPY packages/language-adapters ./packages/language-adapters
 COPY packages/ai-core ./packages/ai-core
 
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -e ./packages/analysis-core -e ./apps/worker -e ./apps/api
+    pip install --no-cache-dir -e ./packages/language-adapters -e ./packages/analysis-core -e ./apps/worker -e ./apps/api
 
 WORKDIR /app/apps/api
 

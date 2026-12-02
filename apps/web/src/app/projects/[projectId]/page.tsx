@@ -516,6 +516,21 @@ export default function ProjectDetailPage(): React.ReactElement {
                               <p className="text-rose-300">{run.error_message}</p>
                             ) : null}
 
+                            {run.status === "COMPLETED" ? (
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                <Link href={`/analysis/${run.id}/dependencies`}>
+                                  <Button variant="outline" size="sm">
+                                    Dependencies
+                                  </Button>
+                                </Link>
+                                <Link href={`/analysis/${run.id}/quality`}>
+                                  <Button variant="outline" size="sm">
+                                    Code Quality
+                                  </Button>
+                                </Link>
+                              </div>
+                            ) : null}
+
                             {run.detected_languages.length > 0 ? (
                               <div className="flex flex-wrap gap-1.5 pt-1">
                                 {run.detected_languages.map((dl) => (

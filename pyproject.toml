@@ -29,5 +29,5 @@ disallow_untyped_defs = true
 mypy_path = "apps/api/src:apps/worker/src:packages/analysis-core/src:packages/language-adapters/src:packages/ai-core/src"
 
 [[tool.mypy.overrides]]
-module = ["celery", "celery.*"]
+module = ["celery", "networkx"]
 ignore_missing_imports = true

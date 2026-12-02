@@ -6,17 +6,15 @@
 
 **Modular Monolith (`apps/api`) + Independent Background Workers (`apps/worker`) + Dedicated Frontend (`apps/web`)**, backed by **PostgreSQL (with `pgvector`)** and **Redis**.
 
-## Implemented State (Through Phase 2)
+## Implemented State (Through Phase 3)
 
-- **Backend Modular Monolith (`apps/api`):**
-  - Phase 1 Identity, Sessions, CSRF double-submit validation, RBAC (`VIEWER` < `DEVELOPER` < `ADMIN` < `WORKSPACE_OWNER` < `SUPER_ADMIN`), Workspaces, Projects, Audit Logs.
-  - Phase 2 Repository Ingestion & Explorer APIs (`/projects/{id}/repositories/*`, `/github/inspect`, `/repositories/{id}/*`, `/analysis-runs/{id}`), backed by `0002_phase2` tables.
-  - Clean `JobDispatcher` boundary (`JOB_DISPATCH_MODE=auto|celery|inline`) routing to Celery when Redis is reachable and falling back to FastAPI `BackgroundTasks` locally when Redis is unavailable.
-- **Ingestion Engine (`packages/analysis-core`):**
-  - `analysis_core.ingestion.archive`: Safe ZIP extraction with Zip Slip, symlink, and archive bomb protections.
-  - `analysis_core.ingestion.indexer`: SHA-256 hashing, binary detection, ignored-directory pruning, and manifest discovery.
-  - `analysis_core.ingestion.language_detector` & `framework_detector`: Support-tier classification and evidence-backed framework detection.
-  - `analysis_core.ingestion.github_connector`: Read-only GitHub REST API v3 client with strict `github.com` host validation.
-- **Worker (`apps/worker`):** Celery app (`codemind_worker.celery_app`), retry-enabled ingestion task (`codemind.ingest_repository`), and shared `execute_ingestion_run` pipeline.
-- **Frontend (`apps/web`, `packages/shared`, `packages/ui`):** Next.js 15 App Router console including landing, auth, workspaces, projects, ZIP/GitHub ingestion controls, live run polling, `/explorer`, and `/repositories/[repoId]` code viewer.
-- **Pending Future Phases:** `packages/language-adapters` (Tree-sitter/Python AST in Phase 3), Semgrep/OSV-Scanner (Phase 4), React Flow Architecture/API/DB graphs (Phase 5), and `packages/ai-core` (Phase 6).
+- **Language Adapters (`packages/language-adapters`):** `AdapterRegistry` dispatching to `PythonAdapter` (Python `ast` + Tree-sitter fallback) and `JsTsAdapter` (Tree-sitter JS/TS/TSX).
+- **Analysis Core (`packages/analysis-core`):**
+  - `ingestion.*`: Safe ZIP extraction, file indexing, language/support-tier detection, framework detection, GitHub REST connector.
+  - `static_analysis.*`: Manifest dependency parsing, NetworkX internal import graph (cycles, DAG depth, coupling), measured complexity/LOC/duplication + heuristic maintainability, and AST-backed architectural node/edge extraction.
+- **Backend & Worker (`apps/api`, `apps/worker`):**
+  - Phase 1 Identity, Sessions, CSRF, RBAC, Workspaces, Projects, Audit Logs (`0001_phase1`).
+  - Phase 2 Repository Ingestion, Explorer & Run Tracking (`0002_phase2`).
+  - Phase 3 Static Analysis `PARSE` stage & `/analysis-runs/{run_id}/dependencies` + `/quality` endpoints (`0003_phase3`).
+- **Frontend (`apps/web`, `packages/shared`, `packages/ui`):** Next.js 15 App Router console including landing, auth, workspaces, projects, ZIP/GitHub ingestion, `/explorer`, `/repositories/[repoId]`, `/dependencies`, `/quality`, and `/analysis/[runId]/*`.
+- **Pending Future Phases:** Semgrep/OSV-Scanner (Phase 4), React Flow interactive graphs + API/DB schema extraction (Phase 5), and `packages/ai-core` (Phase 6).

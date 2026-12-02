@@ -74,7 +74,7 @@ def test_health_and_capabilities(api_client: TestClient) -> None:
 
     caps = api_client.get("/api/v1/capabilities")
     assert caps.status_code == 200
-    assert caps.json()["data"]["analysis_engine_active"] is False
+    assert caps.json()["data"]["analysis_engine_active"] is True
 
 
 def test_auth_lifecycle_verify_refresh_reset_logout(api_client: TestClient) -> None:

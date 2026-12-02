@@ -99,14 +99,30 @@ export default function RepositoryExplorerPage(): React.ReactElement {
           : "Loading repository metadata..."
       }
       actions={
-        repo ? (
-          <Link href={`/projects/${repo.project_id}`}>
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4" />
-              Project
-            </Button>
-          </Link>
-        ) : null
+        <div className="flex items-center gap-2">
+          {latestCompletedRun ? (
+            <>
+              <Link href={`/analysis/${latestCompletedRun.id}/dependencies`}>
+                <Button variant="secondary" size="sm">
+                  Dependencies
+                </Button>
+              </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/quality`}>
+                <Button variant="secondary" size="sm">
+                  Code Quality
+                </Button>
+              </Link>
+            </>
+          ) : null}
+          {repo ? (
+            <Link href={`/projects/${repo.project_id}`}>
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-4 w-4" />
+                Project
+              </Button>
+            </Link>
+          ) : null}
+        </div>
       }
     >
       <div className="space-y-6">

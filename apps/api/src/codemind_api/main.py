@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from codemind_api.config import PlatformSettings, get_settings
 from codemind_api.core.exceptions import AppError, app_error_handler, validation_error_handler
 from codemind_api.core.logging import configure_logging
-from codemind_api.routers import auth, health, projects, repositories, users, workspaces
+from codemind_api.routers import analysis, auth, health, projects, repositories, users, workspaces
 
 
 def create_app(settings: PlatformSettings | None = None) -> FastAPI:
@@ -63,6 +63,7 @@ def create_app(settings: PlatformSettings | None = None) -> FastAPI:
     app.include_router(workspaces.router, prefix=api_prefix)
     app.include_router(projects.router, prefix=api_prefix)
     app.include_router(repositories.router, prefix=api_prefix)
+    app.include_router(analysis.router, prefix=api_prefix)
 
     return app
 

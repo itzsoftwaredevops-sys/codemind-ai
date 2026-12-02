@@ -7,7 +7,12 @@ name = "codemind-language-adapters"
 version = "0.1.0"
 description = "Extensible language parser adapters for JS, TS, Python, and future languages"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+  "tree-sitter>=0.23,<1.0",
+  "tree-sitter-python>=0.23,<1.0",
+  "tree-sitter-javascript>=0.23,<1.0",
+  "tree-sitter-typescript>=0.23,<1.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

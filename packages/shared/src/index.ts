@@ -171,6 +171,87 @@ export const GitHubInspectSchema = z.object({
 });
 export type GitHubInspect = z.infer<typeof GitHubInspectSchema>;
 
+export const DependencyRecordSchema = z.object({
+  id: z.string().uuid(),
+  ecosystem: z.string(),
+  name: z.string(),
+  version_spec: z.string(),
+  resolved_version: z.string().nullable(),
+  dependency_type: z.string(),
+  manifest_path: z.string(),
+  is_outdated: z.boolean(),
+  is_unused_candidate: z.boolean(),
+});
+export type DependencyRecord = z.infer<typeof DependencyRecordSchema>;
+
+export const ArchitectureNodeSchema = z.object({
+  id: z.string().uuid(),
+  file_id: z.string().uuid().nullable(),
+  node_type: z.string(),
+  name: z.string(),
+  qualified_name: z.string(),
+  layer: z.string(),
+  evidence_source: z.string(),
+  node_metadata: z.record(z.unknown()),
+});
+export type ArchitectureNode = z.infer<typeof ArchitectureNodeSchema>;
+
+export const ArchitectureEdgeSchema = z.object({
+  id: z.string().uuid(),
+  source_node_id: z.string().uuid(),
+  target_node_id: z.string().uuid(),
+  edge_type: z.string(),
+  evidence_file: z.string(),
+  evidence_line: z.number(),
+  is_inferred: z.boolean(),
+  confidence: z.number(),
+});
+export type ArchitectureEdge = z.infer<typeof ArchitectureEdgeSchema>;
+
+export const CouplingHotspotSchema = z.object({
+  file_path: z.string(),
+  fan_in: z.number(),
+  fan_out: z.number(),
+  instability: z.number(),
+});
+export type CouplingHotspot = z.infer<typeof CouplingHotspotSchema>;
+
+export const DependenciesPayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  declared_dependencies: z.array(DependencyRecordSchema),
+  nodes: z.array(ArchitectureNodeSchema),
+  edges: z.array(ArchitectureEdgeSchema),
+  circular_dependencies: z.array(z.array(z.string())),
+  max_dependency_depth: z.number(),
+  coupling_hotspots: z.array(CouplingHotspotSchema),
+});
+export type DependenciesPayload = z.infer<typeof DependenciesPayloadSchema>;
+
+export const QualityMetricSchema = z.object({
+  id: z.string().uuid(),
+  file_id: z.string().uuid().nullable(),
+  scope: z.string(),
+  symbol_name: z.string().nullable(),
+  loc: z.number(),
+  cyclomatic_complexity: z.number(),
+  max_nesting: z.number(),
+  duplication_pct: z.number(),
+  maintainability_score: z.number(),
+  metric_kind: z.string(),
+  details: z.record(z.unknown()),
+});
+export type QualityMetric = z.infer<typeof QualityMetricSchema>;
+
+export const QualityPayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  summary: z.record(z.unknown()),
+  repo_metric: QualityMetricSchema.nullable(),
+  file_metrics: z.array(QualityMetricSchema),
+  function_hotspots: z.array(QualityMetricSchema),
+  duplication_blocks: z.array(z.record(z.unknown())),
+});
+export type QualityPayload = z.infer<typeof QualityPayloadSchema>;
+
 export const LoginInputSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),

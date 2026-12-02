@@ -17,12 +17,17 @@ from analysis_core.ingestion.archive import (
 from analysis_core.ingestion.framework_detector import detect_frameworks
 from analysis_core.ingestion.github_connector import GitHubConnector, GitHubConnectorError
 from analysis_core.ingestion.indexer import index_repository
+from analysis_core.static_analysis.pipeline import run_static_analysis
 from codemind_api.models import (
     AnalysisJob,
     AnalysisJobStage,
     AnalysisRun,
     AnalysisRunStatus,
+    ArchitectureEdge,
+    ArchitectureNode,
+    DependencyRecord,
     DetectedLanguage,
+    QualityMetric,
     Repository,
     RepositoryBranch,
     RepositoryCommit,
@@ -204,6 +209,8 @@ def execute_ingestion_run(
             for item in index_result.files
         ]
         db.add_all(file_rows)
+        db.flush()
+        file_id_by_path = {row.path: row.id for row in file_rows}
 
         fw_by_ecosystem: dict[str, list[str]] = {}
         for fw in frameworks:
@@ -227,7 +234,102 @@ def execute_ingestion_run(
         ]
         db.add_all(lang_rows)
 
+        job.status = "COMPLETED"
+        job.progress_pct = 100
+        job.completed_at = datetime.now(UTC)
+
+        # Phase 3: Static Analysis Stage (PARSE)
+        parse_job = AnalysisJob(
+            analysis_run_id=run.id,
+            celery_task_id=celery_task_id,
+            stage=AnalysisJobStage.PARSE.value,
+            status="RUNNING",
+            progress_pct=15,
+            attempts=1,
+            started_at=datetime.now(UTC),
+        )
+        db.add(parse_job)
+        db.commit()
+
+        static_res = run_static_analysis(
+            repo_root=snapshot_dir,
+            indexed_files=index_result.files,
+        )
+
+        arch_node_rows: list[ArchitectureNode] = []
+        for node in static_res.architecture_nodes:
+            arch_node_rows.append(
+                ArchitectureNode(
+                    analysis_run_id=run.id,
+                    file_id=file_id_by_path.get(node.file_path),
+                    node_type=node.node_type,
+                    name=node.name,
+                    qualified_name=node.qualified_name,
+                    layer=node.layer,
+                    evidence_source=node.evidence_source,
+                    node_metadata=node.metadata,
+                )
+            )
+        db.add_all(arch_node_rows)
+        db.flush()
+        node_id_by_path = {row.qualified_name: row.id for row in arch_node_rows}
+
+        arch_edge_rows: list[ArchitectureEdge] = []
+        for edge in static_res.architecture_edges:
+            src_id = node_id_by_path.get(edge.source_file)
+            tgt_id = node_id_by_path.get(edge.target_file)
+            if src_id is not None and tgt_id is not None:
+                arch_edge_rows.append(
+                    ArchitectureEdge(
+                        analysis_run_id=run.id,
+                        source_node_id=src_id,
+                        target_node_id=tgt_id,
+                        edge_type=edge.edge_type,
+                        evidence_file=edge.evidence_file,
+                        evidence_line=edge.evidence_line,
+                        is_inferred=edge.is_inferred,
+                        confidence=edge.confidence,
+                    )
+                )
+        db.add_all(arch_edge_rows)
+
+        dep_rows = [
+            DependencyRecord(
+                analysis_run_id=run.id,
+                ecosystem=dep.ecosystem,
+                name=dep.name,
+                version_spec=dep.version_spec,
+                dependency_type=dep.dependency_type,
+                manifest_path=dep.manifest_path,
+                is_unused_candidate=dep.is_unused_candidate,
+            )
+            for dep in static_res.dependency_analysis.declared_dependencies
+        ]
+        db.add_all(dep_rows)
+
+        metric_rows = [
+            QualityMetric(
+                analysis_run_id=run.id,
+                file_id=file_id_by_path.get(m.file_path) if m.file_path else None,
+                scope=m.scope,
+                symbol_name=m.symbol_name,
+                loc=m.loc,
+                cyclomatic_complexity=m.cyclomatic_complexity,
+                max_nesting=m.max_nesting,
+                duplication_pct=m.duplication_pct,
+                maintainability_score=m.maintainability_score,
+                metric_kind=m.metric_kind,
+                details=m.details,
+            )
+            for m in static_res.quality_analysis.records
+        ]
+        db.add_all(metric_rows)
+
         finished_at = datetime.now(UTC)
+        parse_job.status = "COMPLETED"
+        parse_job.progress_pct = 100
+        parse_job.completed_at = finished_at
+
         run.status = AnalysisRunStatus.COMPLETED.value
         run.completed_at = finished_at
         run.coverage_summary = {
@@ -244,10 +346,41 @@ def execute_ingestion_run(
                 }
                 for fw in frameworks
             ],
+            "static_analysis": {
+                "parsed_files": static_res.parsed_file_count,
+                "skipped_unsupported_files": static_res.skipped_unsupported_count,
+                "total_loc": static_res.quality_analysis.total_loc,
+                "total_sloc": static_res.quality_analysis.total_sloc,
+                "total_functions": static_res.quality_analysis.total_functions,
+                "total_classes": static_res.quality_analysis.total_classes,
+                "avg_complexity": static_res.quality_analysis.avg_complexity,
+                "max_complexity": static_res.quality_analysis.max_complexity,
+                "duplication_pct": static_res.quality_analysis.duplication_pct,
+                "heuristic_maintainability": static_res.quality_analysis.heuristic_maintainability,
+                "internal_edge_count": len(arch_edge_rows),
+                "circular_dependencies": static_res.dependency_analysis.circular_dependencies,
+                "max_dependency_depth": static_res.dependency_analysis.max_dependency_depth,
+                "coupling_hotspots": [
+                    {
+                        "file_path": c.file_path,
+                        "fan_in": c.fan_in,
+                        "fan_out": c.fan_out,
+                        "instability": c.instability,
+                    }
+                    for c in static_res.dependency_analysis.coupling_metrics[:20]
+                ],
+                "duplication_blocks": [
+                    {
+                        "file_a": b.file_a,
+                        "line_a": b.line_a,
+                        "file_b": b.file_b,
+                        "line_b": b.line_b,
+                        "line_count": b.line_count,
+                    }
+                    for b in static_res.quality_analysis.duplications[:30]
+                ],
+            },
         }
-        job.status = "COMPLETED"
-        job.progress_pct = 100
-        job.completed_at = finished_at
 
         record_audit_event(
             db,
