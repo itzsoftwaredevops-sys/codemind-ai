@@ -1,0 +1,359 @@
+import type {
+  AnalysisRun,
+  AuditEvent,
+  AuthSessionData,
+  DependenciesPayload,
+  GitHubInspect,
+  Project,
+  ProjectStatus,
+  QualityPayload,
+  Repository,
+  RepositoryFile,
+  RepositoryFileContent,
+  User,
+  Workspace,
+  WorkspaceMember,
+  WorkspaceRole,
+} from "@codemind/shared";
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+
+export class ApiClientError extends Error {
+  code: string;
+  status: number;
+
+  constructor(code: string, message: string, status: number) {
+    super(message);
+    this.name = "ApiClientError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+let inMemoryAccessToken: string | null = null;
+
+export function setAccessToken(token: string | null): void {
+  inMemoryAccessToken = token;
+}
+
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.split("=").slice(1).join("=")) : null;
+}
+
+interface Envelope<T> {
+  success: boolean;
+  data: T;
+  error?: {
+    code?: string;
+    message?: string;
+  };
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  allowRefresh = true
+): Promise<T> {
+  const method = (options.method ?? "GET").toUpperCase();
+  const headers = new Headers(options.headers);
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  if (!headers.has("Content-Type") && options.body && !isFormData) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (inMemoryAccessToken && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
+  }
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    const csrf = readCookie("codemind_csrf_token");
+    if (csrf) {
+      headers.set("X-CSRF-Token", csrf);
+    }
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    method,
+    headers,
+    credentials: "include",
+  });
+
+  if (
+    res.status === 401 &&
+    allowRefresh &&
+    !path.startsWith("/auth/login") &&
+    !path.startsWith("/auth/register") &&
+    !path.startsWith("/auth/refresh")
+  ) {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) {
+      return request<T>(path, options, false);
+    }
+  }
+
+  const body = (await res.json().catch(() => null)) as Envelope<T> | null;
+  if (!res.ok || !body || !body.success) {
+    throw new ApiClientError(
+      body?.error?.code ?? "REQUEST_FAILED",
+      body?.error?.message ?? `Request failed with status ${res.status}`,
+      res.status
+    );
+  }
+  return body.data;
+}
+
+async function tryRefreshSession(): Promise<boolean> {
+  try {
+    const csrf = readCookie("codemind_csrf_token");
+    const headers: Record<string, string> = {};
+    if (csrf) {
+      headers["X-CSRF-Token"] = csrf;
+    }
+    const res = await fetch(`${API_BASE}/auth/refresh`, {
+      method: "POST",
+      headers,
+      credentials: "include",
+    });
+    if (!res.ok) {
+      setAccessToken(null);
+      return false;
+    }
+    const body = (await res.json()) as Envelope<AuthSessionData>;
+    if (body.success && body.data?.access_token) {
+      setAccessToken(body.data.access_token);
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export const apiClient = {
+  health: () =>
+    request<{ service: string; status: string; database: string; phase: string }>(
+      "/health",
+      {},
+      false
+    ),
+
+  register: async (payload: {
+    full_name: string;
+    email: string;
+    password: string;
+  }): Promise<AuthSessionData> => {
+    const data = await request<AuthSessionData>(
+      "/auth/register",
+      { method: "POST", body: JSON.stringify(payload) },
+      false
+    );
+    setAccessToken(data.access_token);
+    return data;
+  },
+
+  login: async (payload: {
+    email: string;
+    password: string;
+  }): Promise<AuthSessionData> => {
+    const data = await request<AuthSessionData>(
+      "/auth/login",
+      { method: "POST", body: JSON.stringify(payload) },
+      false
+    );
+    setAccessToken(data.access_token);
+    return data;
+  },
+
+  logout: async (): Promise<void> => {
+    try {
+      await request<{ message: string }>("/auth/logout", { method: "POST" }, false);
+    } finally {
+      setAccessToken(null);
+    }
+  },
+
+  verifyEmail: (token: string) =>
+    request<{ message: string }>(
+      "/auth/verify-email",
+      { method: "POST", body: JSON.stringify({ token }) },
+      false
+    ),
+
+  requestPasswordReset: (email: string) =>
+    request<{ message: string; dev_token?: string | null }>(
+      "/auth/password-reset/request",
+      { method: "POST", body: JSON.stringify({ email }) },
+      false
+    ),
+
+  confirmPasswordReset: (payload: { token: string; new_password: string }) =>
+    request<{ message: string }>(
+      "/auth/password-reset/confirm",
+      { method: "POST", body: JSON.stringify(payload) },
+      false
+    ),
+
+  getMe: () => request<User>("/users/me"),
+
+  updateMe: (payload: { full_name: string }) =>
+    request<User>("/users/me", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  listWorkspaces: () => request<Workspace[]>("/workspaces"),
+
+  createWorkspace: (payload: { name: string; description?: string | undefined }) =>
+    request<Workspace>("/workspaces", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getWorkspace: (workspaceId: string) =>
+    request<Workspace>(`/workspaces/${workspaceId}`),
+
+  updateWorkspace: (
+    workspaceId: string,
+    payload: {
+      name?: string | undefined;
+      description?: string | undefined;
+      ai_sharing_enabled?: boolean | undefined;
+    }
+  ) =>
+    request<Workspace>(`/workspaces/${workspaceId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  listMembers: (workspaceId: string) =>
+    request<WorkspaceMember[]>(`/workspaces/${workspaceId}/members`),
+
+  addMember: (
+    workspaceId: string,
+    payload: { email: string; role: WorkspaceRole }
+  ) =>
+    request<WorkspaceMember>(`/workspaces/${workspaceId}/members`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateMemberRole: (
+    workspaceId: string,
+    memberUserId: string,
+    role: WorkspaceRole
+  ) =>
+    request<WorkspaceMember>(
+      `/workspaces/${workspaceId}/members/${memberUserId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ role }),
+      }
+    ),
+
+  listProjects: (workspaceId: string) =>
+    request<Project[]>(`/workspaces/${workspaceId}/projects`),
+
+  createProject: (
+    workspaceId: string,
+    payload: { name: string; description?: string | undefined }
+  ) =>
+    request<Project>(`/workspaces/${workspaceId}/projects`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getProject: (projectId: string) => request<Project>(`/projects/${projectId}`),
+
+  updateProject: (
+    projectId: string,
+    payload: {
+      name?: string | undefined;
+      description?: string | undefined;
+      status?: ProjectStatus | undefined;
+    }
+  ) =>
+    request<Project>(`/projects/${projectId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteProject: (projectId: string) =>
+    request<{ message: string }>(`/projects/${projectId}`, {
+      method: "DELETE",
+    }),
+
+  getProjectHistory: (projectId: string) =>
+    request<AuditEvent[]>(`/projects/${projectId}/history`),
+
+  listProjectRepositories: (projectId: string) =>
+    request<Repository[]>(`/projects/${projectId}/repositories`),
+
+  uploadRepositoryZip: (projectId: string, file: File, name?: string | undefined) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (name && name.trim()) {
+      form.append("name", name.trim());
+    }
+    return request<{ repository: Repository; analysis_run: AnalysisRun }>(
+      `/projects/${projectId}/repositories/upload`,
+      { method: "POST", body: form }
+    );
+  },
+
+  inspectGitHub: (payload: { repo_url: string; github_token?: string | undefined }) =>
+    request<GitHubInspect>("/github/inspect", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  connectGitHub: (
+    projectId: string,
+    payload: {
+      repo_url: string;
+      branch?: string | undefined;
+      name?: string | undefined;
+      github_token?: string | undefined;
+    }
+  ) =>
+    request<{ repository: Repository; analysis_run: AnalysisRun }>(
+      `/projects/${projectId}/repositories/github`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  getRepository: (repoId: string) => request<Repository>(`/repositories/${repoId}`),
+
+  triggerAnalyze: (repoId: string) =>
+    request<AnalysisRun>(`/repositories/${repoId}/analyze`, { method: "POST" }),
+
+  listProjectAnalysisRuns: (projectId: string) =>
+    request<AnalysisRun[]>(`/projects/${projectId}/analysis-runs`),
+
+  getAnalysisRun: (runId: string) => request<AnalysisRun>(`/analysis-runs/${runId}`),
+
+  getRepositoryTree: (
+    repoId: string,
+    params?: { search?: string | undefined; language?: string | undefined }
+  ) => {
+    const qs = new URLSearchParams();
+    if (params?.search) qs.set("search", params.search);
+    if (params?.language) qs.set("language", params.language);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<RepositoryFile[]>(`/repositories/${repoId}/tree${suffix}`);
+  },
+
+  getRepositoryFileContent: (repoId: string, fileId: string) =>
+    request<RepositoryFileContent>(`/repositories/${repoId}/files/${fileId}/content`),
+
+  getRunDependencies: (runId: string) =>
+    request<DependenciesPayload>(`/analysis-runs/${runId}/dependencies`),
+
+  getRunQuality: (runId: string) =>
+    request<QualityPayload>(`/analysis-runs/${runId}/quality`),
+};
