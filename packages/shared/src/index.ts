@@ -1,0 +1,212 @@
+import { z } from "zod";
+
+export const WorkspaceRoleSchema = z.enum([
+  "WORKSPACE_OWNER",
+  "ADMIN",
+  "DEVELOPER",
+  "VIEWER",
+]);
+export type WorkspaceRole = z.infer<typeof WorkspaceRoleSchema>;
+
+export const ProjectStatusSchema = z.enum(["ACTIVE", "ARCHIVED"]);
+export type ProjectStatus = z.infer<typeof ProjectStatusSchema>;
+
+export const UserSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  full_name: z.string(),
+  is_verified: z.boolean(),
+  is_active: z.boolean(),
+  global_role: z.string(),
+  created_at: z.string(),
+});
+export type User = z.infer<typeof UserSchema>;
+
+export const AuthSessionDataSchema = z.object({
+  access_token: z.string(),
+  token_type: z.string(),
+  expires_in: z.number(),
+  user: UserSchema,
+  dev_verification_token: z.string().nullable().optional(),
+});
+export type AuthSessionData = z.infer<typeof AuthSessionDataSchema>;
+
+export const WorkspaceSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  slug: z.string(),
+  description: z.string().nullable(),
+  owner_id: z.string().uuid(),
+  ai_sharing_enabled: z.boolean(),
+  role: z.string(),
+  project_count: z.number(),
+  member_count: z.number(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+export type Workspace = z.infer<typeof WorkspaceSchema>;
+
+export const WorkspaceMemberSchema = z.object({
+  id: z.string().uuid(),
+  user_id: z.string().uuid(),
+  email: z.string().email(),
+  full_name: z.string(),
+  role: z.string(),
+  created_at: z.string(),
+});
+export type WorkspaceMember = z.infer<typeof WorkspaceMemberSchema>;
+
+export const ProjectSchema = z.object({
+  id: z.string().uuid(),
+  workspace_id: z.string().uuid(),
+  name: z.string(),
+  slug: z.string(),
+  description: z.string().nullable(),
+  status: ProjectStatusSchema,
+  created_by: z.string().uuid().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+export type Project = z.infer<typeof ProjectSchema>;
+
+export const AuditEventSchema = z.object({
+  id: z.string().uuid(),
+  workspace_id: z.string().uuid().nullable(),
+  actor_user_id: z.string().uuid().nullable(),
+  action: z.string(),
+  resource_type: z.string(),
+  resource_id: z.string().nullable(),
+  details: z.record(z.unknown()),
+  created_at: z.string(),
+});
+export type AuditEvent = z.infer<typeof AuditEventSchema>;
+
+export const RepositorySchema = z.object({
+  id: z.string().uuid(),
+  workspace_id: z.string().uuid(),
+  project_id: z.string().uuid(),
+  source_type: z.enum(["ZIP", "GITHUB"]),
+  name: z.string(),
+  remote_url: z.string().nullable(),
+  default_branch: z.string(),
+  visibility: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+export type Repository = z.infer<typeof RepositorySchema>;
+
+export const AnalysisJobSchema = z.object({
+  id: z.string().uuid(),
+  stage: z.string(),
+  status: z.string(),
+  progress_pct: z.number(),
+  attempts: z.number(),
+  error_message: z.string().nullable(),
+  started_at: z.string().nullable(),
+  completed_at: z.string().nullable(),
+});
+export type AnalysisJob = z.infer<typeof AnalysisJobSchema>;
+
+export const DetectedLanguageSchema = z.object({
+  id: z.string().uuid(),
+  language: z.string(),
+  support_tier: z.string(),
+  file_count: z.number(),
+  line_count: z.number(),
+  byte_count: z.number(),
+  frameworks: z.array(z.string()),
+});
+export type DetectedLanguage = z.infer<typeof DetectedLanguageSchema>;
+
+export const AnalysisRunSchema = z.object({
+  id: z.string().uuid(),
+  workspace_id: z.string().uuid(),
+  project_id: z.string().uuid(),
+  repository_id: z.string().uuid(),
+  commit_id: z.string().uuid().nullable(),
+  status: z.string(),
+  coverage_summary: z.record(z.unknown()),
+  error_message: z.string().nullable(),
+  started_at: z.string().nullable(),
+  completed_at: z.string().nullable(),
+  created_at: z.string(),
+  jobs: z.array(AnalysisJobSchema),
+  detected_languages: z.array(DetectedLanguageSchema),
+});
+export type AnalysisRun = z.infer<typeof AnalysisRunSchema>;
+
+export const RepositoryFileSchema = z.object({
+  id: z.string().uuid(),
+  repository_id: z.string().uuid(),
+  analysis_run_id: z.string().uuid(),
+  path: z.string(),
+  extension: z.string(),
+  language: z.string().nullable(),
+  support_tier: z.string(),
+  size_bytes: z.number(),
+  line_count: z.number(),
+  sha256: z.string(),
+  is_binary: z.boolean(),
+  is_ignored: z.boolean(),
+  is_manifest: z.boolean(),
+});
+export type RepositoryFile = z.infer<typeof RepositoryFileSchema>;
+
+export const RepositoryFileContentSchema = z.object({
+  file: RepositoryFileSchema,
+  content: z.string(),
+  truncated: z.boolean(),
+});
+export type RepositoryFileContent = z.infer<typeof RepositoryFileContentSchema>;
+
+export const GitHubInspectSchema = z.object({
+  owner: z.string(),
+  repo: z.string(),
+  full_name: z.string(),
+  default_branch: z.string(),
+  is_private: z.boolean(),
+  html_url: z.string(),
+  description: z.string().nullable(),
+  branches: z.array(z.object({ name: z.string(), commit_sha: z.string() })),
+});
+export type GitHubInspect = z.infer<typeof GitHubInspectSchema>;
+
+export const LoginInputSchema = z.object({
+  email: z.string().email("Enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export const RegisterInputSchema = z.object({
+  full_name: z.string().min(2, "Full name must be at least 2 characters").max(120),
+  email: z.string().email("Enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
+});
+
+export const WorkspaceCreateInputSchema = z.object({
+  name: z.string().min(2, "Workspace name must be at least 2 characters").max(120),
+  description: z.string().max(1000).optional(),
+});
+
+export const ProjectCreateInputSchema = z.object({
+  name: z.string().min(2, "Project name must be at least 2 characters").max(120),
+  description: z.string().max(1000).optional(),
+});
+
+const ROLE_ORDER: Record<string, number> = {
+  VIEWER: 1,
+  DEVELOPER: 2,
+  ADMIN: 3,
+  WORKSPACE_OWNER: 4,
+  SUPER_ADMIN: 5,
+};
+
+export function hasMinWorkspaceRole(role: string, minRole: WorkspaceRole): boolean {
+  return (ROLE_ORDER[role] ?? 0) >= (ROLE_ORDER[minRole] ?? 99);
+}
+
+export function formatRoleLabel(role: string): string {
+  return role
+    .split("_")
+    .map((part) => part.charAt(0) + part.slice(1).toLowerCase())
+    .join(" ");
+}

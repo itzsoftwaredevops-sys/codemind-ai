@@ -1,0 +1,20 @@
+{
+  "name": "codemind-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CODEMIND AI — AI-Powered Software Engineering Intelligence & Repository Modernization Platform",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "verify:env": "python scripts/verify_env.py",
+    "test:unit": "python -m pytest tests/unit",
+    "dev:web": "pnpm --filter @codemind/web dev",
+    "build:web": "pnpm --filter @codemind/web build",
+    "typecheck:web": "pnpm --filter @codemind/shared typecheck && pnpm --filter @codemind/ui typecheck && pnpm --filter @codemind/web typecheck",
+    "lint:web": "pnpm --filter @codemind/web lint",
+    "check:phase0": "pnpm run verify:env && pnpm run test:unit"
+  }
+}

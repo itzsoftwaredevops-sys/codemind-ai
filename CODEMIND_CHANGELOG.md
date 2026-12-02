@@ -1,0 +1,37 @@
+# CODEMIND AI — Changelog
+
+All notable changes across development phases are documented in this file.
+
+## [0.3.0-phase2] — 2026-12-03 (Phase 2: Repository Ingestion)
+
+### Added
+- **Ingestion Core (`packages/analysis-core`):**
+  - Hardened ZIP extractor (`safe_extract_zip`) rejecting path traversal / Zip Slip, symlinks, oversized archives, and zip bombs, with compact snapshot storage (`get_run_snapshot_dir`).
+  - Repository indexer (`index_repository`), language & support-tier detector (`detect_language`), deterministic framework detector (`detect_frameworks` for React, Next.js, Express, NestJS, Vue, Angular, Django, Flask, FastAPI), and GitHub REST connector (`GitHubConnector`).
+- **Worker & Database (`apps/worker`, `apps/api`):**
+  - Celery app (`codemind_worker.celery_app`), retry-enabled task (`codemind.ingest_repository`), and shared `execute_ingestion_run` pipeline.
+  - Alembic migration `0002_phase2_repository_ingestion.py` adding `repositories`, `repository_branches`, `repository_commits`, `analysis_runs`, `analysis_jobs`, `repository_files`, and `detected_languages`.
+  - Tenant-isolated REST routes for ZIP upload, GitHub inspect/connect, re-analysis, analysis run tracking, file tree filtering, and safe file preview.
+- **Frontend (`apps/web`, `@codemind/shared`):**
+  - Updated project detail page with ZIP Upload, GitHub Inspector/Connector, and live run polling; added `/explorer` directory and `/repositories/[repoId]` file explorer + code viewer.
+- **Tests:** Added 13 unit/security tests (`tests/unit/test_phase2_ingestion.py`) and 2 integration tests (`tests/integration/test_phase2_ingestion_api.py`).
+
+## [0.2.0-phase1] — 2026-12-03 (Phase 1: Frontend, Authentication & Workspace)
+
+### Added
+- **Backend (`apps/api`):**
+  - FastAPI application entrypoint (`codemind_api.main`) with `/api/v1` routing, CORS middleware, `X-Request-ID` tracing, and standard success/error JSON envelopes.
+  - SQLAlchemy 2.x models (`User`, `UserSession`, `AuthToken`, `Workspace`, `WorkspaceMember`, `Project`, `AuditLog`) and Alembic migration `0001_phase1_identity_workspace_projects.py`.
+  - Argon2id password hashing, HS256 JWT access tokens, HttpOnly session refresh rotation, double-submit `X-CSRF-Token` validation, email verification, and password reset flows.
+  - Workspace, member RBAC (`WORKSPACE_OWNER`, `ADMIN`, `DEVELOPER`, `VIEWER`), project CRUD/archive/delete, and project audit history endpoints with strict backend tenant isolation.
+- **Frontend (`apps/web`, `packages/shared`, `packages/ui`):**
+  - Shared Zod contracts and RBAC helpers in `@codemind/shared`; dark-first UI primitives in `@codemind/ui`.
+  - Next.js 15 App Router frontend with TanStack Query and Tailwind CSS: public landing page (`/`), `/login`, `/register`, `/verify-email`, `/forgot-password`, `/dashboard`, `/workspaces`, `/workspaces/[workspaceId]`, `/projects`, `/projects/[projectId]`, `/settings`, and honest roadmap placeholders under `/modules/[slug]`.
+- **Testing & CI:**
+  - Added `tests/unit/test_phase1_security.py` and `tests/integration/test_phase1_api_auth_rbac.py` covering Alembic migration execution, auth lifecycle, CSRF checks, RBAC thresholds, and cross-tenant denial.
+  - Updated `.github/workflows/ci.yml`, `scripts/dev-check.ps1`, `scripts/dev-check.sh`, and `infrastructure/docker/` Dockerfiles.
+
+## [0.1.0-phase0] — 2026-12-02 (Phase 0: Project Discovery & Foundation)
+
+### Added
+- Initialized Git repository on `main`, monorepo directory layout, living governance docs, `docs/` technical and academic specifications, `.env.example`, `docker-compose.yml`, CI skeleton, and Phase 0 verification tests.

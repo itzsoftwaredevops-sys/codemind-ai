@@ -1,0 +1,244 @@
+"""Secure GitHub repository metadata, branch, commit, and zipball connector."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlparse
+
+import httpx
+
+
+class GitHubConnectorError(ValueError):
+    """Raised when a GitHub repository cannot be validated or retrieved."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+_SLUG_RE = re.compile(r"^([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$")
+
+
+@dataclass(frozen=True)
+class GitHubRepoMetadata:
+    """Normalized GitHub repository metadata."""
+
+    owner: str
+    repo: str
+    full_name: str
+    default_branch: str
+    is_private: bool
+    html_url: str
+    description: str | None
+
+
+@dataclass(frozen=True)
+class GitHubBranchInfo:
+    """GitHub branch head information."""
+
+    name: str
+    commit_sha: str
+
+
+@dataclass(frozen=True)
+class GitHubCommitInfo:
+    """GitHub commit metadata."""
+
+    sha: str
+    author_name: str
+    message: str
+    committed_at: str | None
+
+
+def parse_github_target(repo_url_or_slug: str) -> tuple[str, str]:
+    """Validate and extract (owner, repo) strictly from a GitHub URL or owner/repo slug."""
+    raw = repo_url_or_slug.strip()
+    if not raw:
+        raise GitHubConnectorError("INVALID_GITHUB_REPO", "GitHub repository URL is required.")
+
+    if "://" in raw:
+        parsed = urlparse(raw)
+        if parsed.scheme != "https" or (parsed.hostname or "").lower() not in {
+            "github.com",
+            "www.github.com",
+        }:
+            raise GitHubConnectorError(
+                "INVALID_GITHUB_HOST",
+                "Only https://github.com/<owner>/<repo> URLs are permitted.",
+            )
+        path_clean = parsed.path.strip("/").removesuffix(".git")
+    else:
+        path_clean = raw.strip("/").removesuffix(".git")
+
+    match = _SLUG_RE.match(path_clean)
+    if not match:
+        raise GitHubConnectorError(
+            "INVALID_GITHUB_REPO",
+            "Repository must be in the form https://github.com/<owner>/<repo> or <owner>/<repo>.",
+        )
+    owner, repo = match.group(1), match.group(2)
+    if owner in {".", ".."} or repo in {".", ".."}:
+        raise GitHubConnectorError("INVALID_GITHUB_REPO", "Invalid repository owner or name.")
+    return owner, repo
+
+
+class GitHubConnector:
+    """Read-only GitHub REST API v3 connector with strict host and token hygiene."""
+
+    BASE_URL = "https://api.github.com"
+
+    def __init__(
+        self,
+        *,
+        token: str | None = None,
+        transport: httpx.BaseTransport | None = None,
+        timeout_seconds: float = 30.0,
+    ) -> None:
+        self._token = token.strip() if token and token.strip() else None
+        self._transport = transport
+        self._timeout = timeout_seconds
+
+    def _headers(self) -> dict[str, str]:
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "CODEMIND-AI-Ingestion/0.2",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+        if self._token:
+            headers["Authorization"] = f"Bearer {self._token}"
+        return headers
+
+    def _client(self) -> httpx.Client:
+        return httpx.Client(
+            base_url=self.BASE_URL,
+            headers=self._headers(),
+            timeout=self._timeout,
+            follow_redirects=True,
+            transport=self._transport,
+        )
+
+    def _handle_error_response(self, resp: httpx.Response, owner: str, repo: str) -> None:
+        if resp.status_code == 404:
+            raise GitHubConnectorError(
+                "GITHUB_REPO_NOT_FOUND",
+                f"Repository '{owner}/{repo}' was not found or requires authorization.",
+            )
+        if resp.status_code in {401, 403}:
+            raise GitHubConnectorError(
+                "GITHUB_AUTH_FAILED",
+                "GitHub rejected the request (missing/invalid token or rate limit reached).",
+            )
+        if resp.status_code >= 400:
+            raise GitHubConnectorError(
+                "GITHUB_API_ERROR",
+                f"GitHub API returned status {resp.status_code}.",
+            )
+
+    def fetch_repository(self, repo_url_or_slug: str) -> GitHubRepoMetadata:
+        """Fetch repository metadata and default branch."""
+        owner, repo = parse_github_target(repo_url_or_slug)
+        try:
+            with self._client() as client:
+                resp = client.get(f"/repos/{owner}/{repo}")
+                self._handle_error_response(resp, owner, repo)
+                data = resp.json()
+        except httpx.HTTPError as exc:
+            raise GitHubConnectorError(
+                "GITHUB_NETWORK_ERROR",
+                "Unable to connect to GitHub API.",
+            ) from exc
+
+        return GitHubRepoMetadata(
+            owner=owner,
+            repo=repo,
+            full_name=str(data.get("full_name", f"{owner}/{repo}")),
+            default_branch=str(data.get("default_branch", "main")),
+            is_private=bool(data.get("private", False)),
+            html_url=str(data.get("html_url", f"https://github.com/{owner}/{repo}")),
+            description=(
+                data.get("description") if isinstance(data.get("description"), str) else None
+            ),
+        )
+
+    def list_branches(self, repo_url_or_slug: str) -> list[GitHubBranchInfo]:
+        """List branches for a GitHub repository."""
+        owner, repo = parse_github_target(repo_url_or_slug)
+        try:
+            with self._client() as client:
+                resp = client.get(f"/repos/{owner}/{repo}/branches", params={"per_page": 50})
+                self._handle_error_response(resp, owner, repo)
+                items = resp.json()
+        except httpx.HTTPError as exc:
+            raise GitHubConnectorError(
+                "GITHUB_NETWORK_ERROR",
+                "Unable to fetch branches from GitHub API.",
+            ) from exc
+
+        branches: list[GitHubBranchInfo] = []
+        if isinstance(items, list):
+            for entry in items:
+                if isinstance(entry, dict) and "name" in entry:
+                    commit_obj = entry.get("commit", {})
+                    sha = commit_obj.get("sha", "") if isinstance(commit_obj, dict) else ""
+                    branches.append(GitHubBranchInfo(name=str(entry["name"]), commit_sha=str(sha)))
+        return branches
+
+    def fetch_commit(self, repo_url_or_slug: str, ref: str) -> GitHubCommitInfo:
+        """Fetch commit metadata for a branch or SHA ref."""
+        owner, repo = parse_github_target(repo_url_or_slug)
+        try:
+            with self._client() as client:
+                resp = client.get(f"/repos/{owner}/{repo}/commits/{ref}")
+                self._handle_error_response(resp, owner, repo)
+                data = resp.json()
+        except httpx.HTTPError as exc:
+            raise GitHubConnectorError(
+                "GITHUB_NETWORK_ERROR",
+                "Unable to fetch commit metadata from GitHub API.",
+            ) from exc
+
+        commit_block = data.get("commit", {}) if isinstance(data, dict) else {}
+        author_block = commit_block.get("author", {}) if isinstance(commit_block, dict) else {}
+        return GitHubCommitInfo(
+            sha=str(data.get("sha", ref)),
+            author_name=str(author_block.get("name", "Unknown")),
+            message=str(commit_block.get("message", ""))[:500],
+            committed_at=(
+                str(author_block["date"]) if isinstance(author_block.get("date"), str) else None
+            ),
+        )
+
+    def download_zipball(
+        self,
+        repo_url_or_slug: str,
+        ref: str,
+        dest_zip: Path,
+        *,
+        max_bytes: int = 100 * 1024 * 1024,
+    ) -> Path:
+        """Stream repository zipball safely to dest_zip while enforcing max_bytes."""
+        owner, repo = parse_github_target(repo_url_or_slug)
+        dest_zip.parent.mkdir(parents=True, exist_ok=True)
+        written = 0
+        try:
+            with self._client() as client:
+                with client.stream("GET", f"/repos/{owner}/{repo}/zipball/{ref}") as resp:
+                    self._handle_error_response(resp, owner, repo)
+                    with dest_zip.open("wb") as fh:
+                        for chunk in resp.iter_bytes(chunk_size=65_536):
+                            written += len(chunk)
+                            if written > max_bytes:
+                                raise GitHubConnectorError(
+                                    "ARCHIVE_TOO_LARGE",
+                                    "GitHub archive exceeds maximum allowed upload size.",
+                                )
+                            fh.write(chunk)
+        except httpx.HTTPError as exc:
+            raise GitHubConnectorError(
+                "GITHUB_NETWORK_ERROR",
+                "Unable to download repository archive from GitHub.",
+            ) from exc
+        return dest_zip
