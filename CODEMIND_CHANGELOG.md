@@ -2,6 +2,21 @@
 
 All notable changes across development phases are documented in this file.
 
+## [0.8.0-phase7] — 2026-12-03 (Phase 7: Engineering Recommendations & Change-Impact Intelligence)
+
+### Added
+- **Recommendation & Impact Core (`packages/analysis-core/src/analysis_core/recommendations`):**
+  - `generate_refactoring_recommendations`: Deterministic evidence-backed refactoring suggestions anchored to exact lines for complexity hotspots, import cycles, coupling anomalies, duplicate blocks, and security hardening.
+  - `generate_testing_recommendations`: Symbol-aware testing gap detector generating `pytest` (Python) and `vitest` (JS/TS) starter scaffolds for untested high-complexity functions and API handlers.
+  - `analyze_change_impact`: NetworkX reverse-dependency blast radius analyzer computing direct dependents, transitive dependents, impacted API endpoints, related security findings, and recommended regression test targets.
+  - `build_modernization_roadmap`: 4-wave sequenced modernization plan grouping security stabilization, test harnesses, structural decoupling, and duplication/schema cleanup with explicit `is_estimate = True` effort bounds and Markdown output.
+- **Database, Worker & REST API (`apps/api`, `apps/worker`):**
+  - Alembic migration `0007_phase7_recommendations.py` creating `refactoring_recommendations` and `test_recommendations`, plus worker persistence of `MODERNIZATION_ROADMAP` documentation records.
+  - Endpoints `GET /api/v1/analysis-runs/{run_id}/recommendations/refactoring`, `GET /recommendations/testing`, `POST /change-impact`, and `GET /recommendations/roadmap` with tenant isolation.
+- **Modernization Console UI (`apps/web`, `packages/shared`):**
+  - Added `/recommendations` directory page and `/analysis/[runId]/recommendations` 4-tab workspace featuring category-filtered refactoring cards, copyable test scaffolds, interactive change-impact simulator, and Markdown-exportable modernization roadmaps.
+- **Tests:** Added `tests/unit/test_phase7_recommendations.py` (1 comprehensive unit test) and `tests/integration/test_phase7_recommendations_api.py` (1 end-to-end persistence/API/404/isolation integration test).
+
 ## [0.7.0-phase6] — 2026-12-03 (Phase 6: AI Repository Copilot)
 
 ### Added

@@ -461,6 +461,114 @@ export const AiMessageExchangeSchema = z.object({
 });
 export type AiMessageExchange = z.infer<typeof AiMessageExchangeSchema>;
 
+export const RefactoringRecommendationSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  category: z.string(),
+  file_path: z.string(),
+  start_line: z.number(),
+  end_line: z.number(),
+  problem_statement: z.string(),
+  evidence: z.string(),
+  proposed_change: z.string(),
+  expected_benefit: z.string(),
+  risks: z.string(),
+  priority_score: z.number(),
+  is_ai_generated: z.boolean(),
+});
+export type RefactoringRecommendation = z.infer<typeof RefactoringRecommendationSchema>;
+
+export const RefactoringRecommendationsPayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  items: z.array(RefactoringRecommendationSchema),
+  category_counts: z.record(z.string(), z.number()),
+  total: z.number(),
+});
+export type RefactoringRecommendationsPayload = z.infer<
+  typeof RefactoringRecommendationsPayloadSchema
+>;
+
+export const TestRecommendationSchema = z.object({
+  id: z.string().uuid(),
+  target_file: z.string(),
+  target_symbol: z.string().nullable().optional(),
+  reason: z.string(),
+  suggested_cases: z.array(z.string()),
+  scaffold_code: z.string(),
+  priority_score: z.number(),
+  is_ai_generated: z.boolean(),
+});
+export type TestRecommendation = z.infer<typeof TestRecommendationSchema>;
+
+export const TestRecommendationsPayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  items: z.array(TestRecommendationSchema),
+  total: z.number(),
+});
+export type TestRecommendationsPayload = z.infer<typeof TestRecommendationsPayloadSchema>;
+
+export const ImpactEdgeRefSchema = z.object({
+  source_file: z.string(),
+  target_file: z.string(),
+  edge_type: z.string(),
+  evidence_line: z.number(),
+  is_inferred: z.boolean(),
+});
+export type ImpactEdgeRef = z.infer<typeof ImpactEdgeRefSchema>;
+
+export const ChangeImpactSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  target_file: z.string(),
+  target_symbol: z.string().nullable().optional(),
+  direct_dependents: z.array(z.string()),
+  transitive_dependents: z.array(z.string()),
+  direct_dependencies: z.array(z.string()),
+  impact_edges: z.array(ImpactEdgeRefSchema),
+  impacted_endpoints: z.array(z.record(z.string(), z.unknown())),
+  related_security_findings: z.array(z.record(z.string(), z.unknown())),
+  recommended_test_targets: z.array(z.string()),
+  impact_score: z.number(),
+  risk_level: z.string(),
+  analysis_basis: z.string(),
+  summary: z.string(),
+});
+export type ChangeImpact = z.infer<typeof ChangeImpactSchema>;
+
+export const RoadmapStepItemSchema = z.object({
+  item_type: z.string(),
+  title: z.string(),
+  file_path: z.string().nullable().optional(),
+  priority_score: z.number(),
+  rationale: z.string(),
+  estimated_min_hrs: z.number(),
+  estimated_max_hrs: z.number(),
+  is_estimate: z.boolean(),
+});
+export type RoadmapStepItem = z.infer<typeof RoadmapStepItemSchema>;
+
+export const ModernizationWaveSchema = z.object({
+  wave_number: z.number(),
+  name: z.string(),
+  objective: z.string(),
+  priority: z.string(),
+  estimated_min_hrs: z.number(),
+  estimated_max_hrs: z.number(),
+  items: z.array(RoadmapStepItemSchema),
+});
+export type ModernizationWave = z.infer<typeof ModernizationWaveSchema>;
+
+export const ModernizationRoadmapSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  project_name: z.string(),
+  summary: z.string(),
+  total_estimated_min_hrs: z.number(),
+  total_estimated_max_hrs: z.number(),
+  is_estimate: z.boolean(),
+  waves: z.array(ModernizationWaveSchema),
+  markdown: z.string(),
+});
+export type ModernizationRoadmap = z.infer<typeof ModernizationRoadmapSchema>;
+
 export const LoginInputSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),

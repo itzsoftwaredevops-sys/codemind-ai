@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import uuid
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -25,6 +26,11 @@ from analysis_core.intelligence.api_extractor import (
     extract_api_endpoints,
 )
 from analysis_core.intelligence.db_extractor import entity_to_dict, extract_database_schema
+from analysis_core.recommendations import (
+    build_modernization_roadmap,
+    generate_refactoring_recommendations,
+    generate_testing_recommendations,
+)
 from analysis_core.security.pipeline import run_security_and_debt_analysis
 from analysis_core.security.redaction import redact_sensitive_snippet
 from analysis_core.static_analysis.pipeline import run_static_analysis
@@ -43,6 +49,7 @@ from codemind_api.models import (
     DetectedLanguage,
     DocumentationRecord,
     QualityMetric,
+    RefactoringRecommendation,
     Repository,
     RepositoryBranch,
     RepositoryCommit,
@@ -50,6 +57,7 @@ from codemind_api.models import (
     RepositorySourceType,
     SecurityFinding,
     TechnicalDebtItem,
+    TestRecommendation,
 )
 from codemind_api.services.audit_service import record_audit_event
 from sqlalchemy.orm import Session
@@ -553,6 +561,68 @@ def execute_ingestion_run(
         embed_job.progress_pct = 100
         embed_job.completed_at = finished_at
 
+        # Phase 7: Engineering Recommendations, Testing Gaps & Modernization Roadmap
+        refactoring_recs = generate_refactoring_recommendations(
+            static_result=static_res,
+            security_findings=sec_res.findings,
+        )
+        refactoring_rows = [
+            RefactoringRecommendation(
+                analysis_run_id=run.id,
+                title=r.title,
+                category=r.category,
+                file_path=r.file_path,
+                start_line=r.start_line,
+                end_line=r.end_line,
+                problem_statement=r.problem_statement,
+                evidence=r.evidence,
+                proposed_change=r.proposed_change,
+                expected_benefit=r.expected_benefit,
+                risks=r.risks,
+                priority_score=r.priority_score,
+                is_ai_generated=r.is_ai_generated,
+            )
+            for r in refactoring_recs
+        ]
+        db.add_all(refactoring_rows)
+
+        test_recs = generate_testing_recommendations(
+            repo_root=snapshot_dir,
+            indexed_files=index_result.files,
+            static_result=static_res,
+            api_endpoints=api_endpoints,
+            security_findings=sec_res.findings,
+        )
+        test_rec_rows = [
+            TestRecommendation(
+                analysis_run_id=run.id,
+                target_file=t.target_file,
+                target_symbol=t.target_symbol,
+                reason=t.reason,
+                suggested_cases=t.suggested_cases,
+                scaffold_code=t.scaffold_code,
+                priority_score=t.priority_score,
+                is_ai_generated=t.is_ai_generated,
+            )
+            for t in test_recs
+        ]
+        db.add_all(test_rec_rows)
+
+        roadmap = build_modernization_roadmap(
+            project_name=repo.name,
+            refactorings=refactoring_recs,
+            test_gaps=test_recs,
+            debt_items=sec_res.debt_items,
+            inferred_db_relationships_count=sum(1 for r in rel_rows if not r.is_declared),
+        )
+        db.add(
+            DocumentationRecord(
+                analysis_run_id=run.id,
+                doc_type="MODERNIZATION_ROADMAP",
+                content=json.dumps(asdict(roadmap), indent=2),
+            )
+        )
+
         run.status = AnalysisRunStatus.COMPLETED.value
         run.completed_at = finished_at
         run.coverage_summary = {
@@ -628,6 +698,11 @@ def execute_ingestion_run(
                 "chunks_indexed": len(embedding_rows),
                 "embedding_dim": 1536,
                 "embedding_provider": "LOCAL_FEATURE_HASH",
+            },
+            "recommendations": {
+                "refactoring_count": len(refactoring_rows),
+                "testing_gaps_count": len(test_rec_rows),
+                "roadmap_waves": len(roadmap.waves),
             },
         }
 

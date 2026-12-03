@@ -8,12 +8,15 @@ import type {
   ArchitecturePayload,
   AuditEvent,
   AuthSessionData,
+  ChangeImpact,
   DatabaseSchemaPayload,
   DependenciesPayload,
   GitHubInspect,
+  ModernizationRoadmap,
   Project,
   ProjectStatus,
   QualityPayload,
+  RefactoringRecommendationsPayload,
   Repository,
   RepositoryFile,
   RepositoryFileContent,
@@ -21,6 +24,7 @@ import type {
   SecurityPayload,
   SupportedAiProvider,
   TechnicalDebtPayload,
+  TestRecommendationsPayload,
   User,
   VerificationStatus,
   Workspace,
@@ -483,4 +487,26 @@ export const apiClient = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  getRunRefactoringRecommendations: (runId: string, category?: string | undefined) => {
+    const suffix = category ? `?category=${encodeURIComponent(category)}` : "";
+    return request<RefactoringRecommendationsPayload>(
+      `/analysis-runs/${runId}/recommendations/refactoring${suffix}`
+    );
+  },
+
+  getRunTestingRecommendations: (runId: string) =>
+    request<TestRecommendationsPayload>(`/analysis-runs/${runId}/recommendations/testing`),
+
+  analyzeChangeImpact: (
+    runId: string,
+    payload: { target_file: string; target_symbol?: string | undefined }
+  ) =>
+    request<ChangeImpact>(`/analysis-runs/${runId}/change-impact`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getRunModernizationRoadmap: (runId: string) =>
+    request<ModernizationRoadmap>(`/analysis-runs/${runId}/recommendations/roadmap`),
 };

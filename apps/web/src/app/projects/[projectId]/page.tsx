@@ -558,6 +558,11 @@ export default function ProjectDetailPage(): React.ReactElement {
                                     AI Copilot
                                   </Button>
                                 </Link>
+                                <Link href={`/analysis/${run.id}/recommendations`}>
+                                  <Button variant="outline" size="sm">
+                                    Modernization
+                                  </Button>
+                                </Link>
                               </div>
                             ) : null}
 

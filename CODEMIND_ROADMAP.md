@@ -12,8 +12,8 @@
 | Phase 3 | Static Analysis Engine | `COMPLETE` | Tree-sitter, Python AST, NetworkX dependency graph, complexity/duplication metrics |
 | Phase 4 | Security & Technical Debt | `COMPLETE` | Semgrep/OSV/CustomRule adapters, redaction, triage, technical debt register |
 | Phase 5 | Architecture, API & Database Intelligence | `COMPLETE` | Interactive graphs, API route extraction, ER schema extraction |
-| Phase 6 | AI Repository Copilot | `COMPLETE` (awaiting Phase 7 auth) | Multi-provider LLM, pgvector RAG, LangGraph, grounded citations |
-| Phase 7 | Engineering Recommendations | `NOT_STARTED` | Refactoring, testing gaps, change-impact, modernization roadmap |
+| Phase 6 | AI Repository Copilot | `COMPLETE` | Multi-provider LLM, pgvector RAG, LangGraph, grounded citations |
+| Phase 7 | Engineering Recommendations | `COMPLETE` (awaiting Phase 8 auth) | Refactoring, testing gaps, change-impact, modernization roadmap |
 | Phase 8 | Reporting & Collaboration | `NOT_STARTED` | Web/PDF/MD reports, commit comparison, audit trails, sharing |
 | Phase 9 | Research Evaluation & Production Readiness | `NOT_STARTED` | Benchmarks, P/R/F1 evaluation, security/perf testing, thesis docs |
 
@@ -42,3 +42,11 @@
 - [x] Alembic migration `0006_phase6` (`provider_configurations`, `code_embeddings`, `ai_conversations`, `ai_messages`) + Fernet encryption (`APP_ENCRYPTION_KEY`) + worker `EMBED` stage
 - [x] REST endpoints `/api/v1/workspaces/{id}/ai-config`, `/projects/{id}/conversations`, and `/conversations/{id}/messages` with owner-only egress RBAC and token usage tracking
 - [x] Interactive Copilot Q&A chat UI (`/copilot`, `/analysis/[runId]/copilot`) and Workspace AI privacy & encrypted key settings (`/workspaces/[workspaceId]`)
+
+## Phase 7 Checklist
+
+- [x] Evidence-backed Refactoring Recommendation engine (`generate_refactoring_recommendations`) covering complexity, cycles, high coupling, duplication, and security hardening
+- [x] Testing Gap detector & framework-appropriate starter test scaffold generator (`generate_testing_recommendations`) with symbol-accurate coverage checks
+- [x] Static & heuristic Change-Impact blast radius analyzer (`analyze_change_impact`) computing direct/transitive dependents, impacted API routes, security context, and test targets
+- [x] 4-wave Modernization Roadmap builder (`build_modernization_roadmap`) with heuristic planning estimates (`is_estimate = True`) and Markdown export
+- [x] Alembic migration `0007_phase7` (`refactoring_recommendations`, `test_recommendations`), worker persistence, REST endpoints, and interactive 4-tab Modernization UI (`/recommendations`, `/analysis/[runId]/recommendations`)

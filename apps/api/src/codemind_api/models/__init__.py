@@ -21,6 +21,10 @@ from codemind_api.models.intelligence import (
     DatabaseRelationship,
     DocumentationRecord,
 )
+from codemind_api.models.recommendations import (
+    RefactoringRecommendation,
+    TestRecommendation,
+)
 from codemind_api.models.repository import (
     AnalysisJob,
     AnalysisJobStage,
@@ -69,6 +73,7 @@ __all__ = [
     "ProviderConfiguration",
     "QualityMetric",
     "ROLE_RANK",
+    "RefactoringRecommendation",
     "Repository",
     "RepositoryBranch",
     "RepositoryCommit",
@@ -76,6 +81,7 @@ __all__ = [
     "RepositorySourceType",
     "SecurityFinding",
     "TechnicalDebtItem",
+    "TestRecommendation",
     "User",
     "UserSession",
     "Workspace",

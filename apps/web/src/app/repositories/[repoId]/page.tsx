@@ -142,6 +142,11 @@ export default function RepositoryExplorerPage(): React.ReactElement {
                   AI Copilot
                 </Button>
               </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/recommendations`}>
+                <Button variant="secondary" size="sm">
+                  Modernization
+                </Button>
+              </Link>
             </>
           ) : null}
           {repo ? (
