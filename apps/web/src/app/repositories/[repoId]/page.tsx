@@ -122,6 +122,21 @@ export default function RepositoryExplorerPage(): React.ReactElement {
                   Tech Debt
                 </Button>
               </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/architecture`}>
+                <Button variant="secondary" size="sm">
+                  Architecture
+                </Button>
+              </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/api`}>
+                <Button variant="secondary" size="sm">
+                  API Docs
+                </Button>
+              </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/database`}>
+                <Button variant="secondary" size="sm">
+                  DB Schema
+                </Button>
+              </Link>
             </>
           ) : null}
           {repo ? (

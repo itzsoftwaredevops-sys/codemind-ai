@@ -14,6 +14,7 @@
     "@codemind/shared": "workspace:*",
     "@codemind/ui": "workspace:*",
     "@tanstack/react-query": "^5.66.0",
+    "@xyflow/react": "^12.12.1",
     "lucide-react": "^0.475.0",
     "next": "^15.2.4",
     "react": "^19.0.0",

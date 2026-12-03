@@ -2,6 +2,21 @@
 
 All notable changes across development phases are documented in this file.
 
+## [0.6.0-phase5] — 2026-12-03 (Phase 5: Architecture, API & Database Intelligence)
+
+### Added
+- **API & Database Extractors (`packages/analysis-core/src/analysis_core/intelligence`):**
+  - Multi-framework `extract_api_endpoints` supporting Python (FastAPI, Flask, Django) and JS/TS (Express, NestJS, Next.js App Router) with confidence scores, handler locations, and auth/request/response schema hints, plus `build_openapi_spec` (OpenAPI 3.1.0 JSON) and `build_markdown_api_docs` exporters.
+  - Multi-source `extract_database_schema` supporting SQLAlchemy ORM, Prisma (`schema.prisma`), and SQL DDL (`CREATE TABLE`) with explicit classification between **declared foreign keys** (`is_declared=True`) and **heuristic naming-convention inferences** (`is_declared=False`).
+- **Database, Worker & REST API (`apps/api`, `apps/worker`):**
+  - Alembic migration `0005_phase5_api_and_db_intelligence.py` adding `api_endpoints`, `database_entities`, `database_relationships`, and `documentation_records`.
+  - Worker `API_DB` stage (`AnalysisJobStage.API_DB`) extracting and persisting endpoints, OpenAPI/Markdown docs, and DB schema entities/relationships.
+  - Endpoints `/api/v1/analysis-runs/{run_id}/architecture`, `/api-endpoints`, `/api-endpoints/export`, and `/database-schema` with tenant & RBAC isolation.
+- **Interactive React Flow UI (`apps/web`, `packages/shared`):**
+  - Added `@xyflow/react` interactive Architecture Diagram (`ArchitectureFlowCanvas`) and Database ER Diagram (`ErDiagramCanvas`) with zoom, pan, minimap, layer/edge filters, search, and inspector drawers, plus API Intelligence table & OpenAPI/Markdown download actions.
+  - Added directory routes (`/architecture`, `/api-intelligence`, `/database-schema`) and per-run visualization pages (`/analysis/[runId]/architecture`, `/analysis/[runId]/api`, `/analysis/[runId]/database`).
+- **Tests:** Added `tests/unit/test_phase5_api_db.py` (2 unit tests) and `tests/integration/test_phase5_intelligence_api.py` (1 end-to-end API/ER/isolation integration test).
+
 ## [0.5.0-phase4] — 2026-12-03 (Phase 4: Security & Technical Debt)
 
 ### Added

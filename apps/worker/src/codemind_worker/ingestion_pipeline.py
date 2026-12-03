@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import uuid
 from datetime import UTC, datetime
@@ -17,6 +18,12 @@ from analysis_core.ingestion.archive import (
 from analysis_core.ingestion.framework_detector import detect_frameworks
 from analysis_core.ingestion.github_connector import GitHubConnector, GitHubConnectorError
 from analysis_core.ingestion.indexer import index_repository
+from analysis_core.intelligence.api_extractor import (
+    build_markdown_api_docs,
+    build_openapi_spec,
+    extract_api_endpoints,
+)
+from analysis_core.intelligence.db_extractor import entity_to_dict, extract_database_schema
 from analysis_core.security.pipeline import run_security_and_debt_analysis
 from analysis_core.static_analysis.pipeline import run_static_analysis
 from codemind_api.models import (
@@ -24,10 +31,14 @@ from codemind_api.models import (
     AnalysisJobStage,
     AnalysisRun,
     AnalysisRunStatus,
+    ApiEndpoint,
     ArchitectureEdge,
     ArchitectureNode,
+    DatabaseEntity,
+    DatabaseRelationship,
     DependencyRecord,
     DetectedLanguage,
+    DocumentationRecord,
     QualityMetric,
     Repository,
     RepositoryBranch,
@@ -397,10 +408,99 @@ def execute_ingestion_run(
         ]
         db.add_all(debt_rows)
 
-        finished_at = datetime.now(UTC)
+        sec_finished = datetime.now(UTC)
         sec_job.status = "COMPLETED"
         sec_job.progress_pct = 100
-        sec_job.completed_at = finished_at
+        sec_job.completed_at = sec_finished
+
+        # Phase 5: API & Database Schema Intelligence Stage (API_DB)
+        api_db_job = AnalysisJob(
+            analysis_run_id=run.id,
+            celery_task_id=celery_task_id,
+            stage=AnalysisJobStage.API_DB.value,
+            status="RUNNING",
+            progress_pct=15,
+            attempts=1,
+            started_at=datetime.now(UTC),
+        )
+        db.add(api_db_job)
+        db.commit()
+
+        api_endpoints = extract_api_endpoints(
+            repo_root=snapshot_dir,
+            indexed_files=index_result.files,
+        )
+        endpoint_rows = [
+            ApiEndpoint(
+                analysis_run_id=run.id,
+                http_method=ep.http_method,
+                route_path=ep.route_path,
+                handler_name=ep.handler_name,
+                file_path=ep.file_path,
+                line_number=ep.line_number,
+                request_schema=ep.request_schema,
+                response_schema=ep.response_schema,
+                auth_detected=ep.auth_detected,
+                confidence=ep.confidence,
+                extraction_source=ep.extraction_source,
+            )
+            for ep in api_endpoints
+        ]
+        db.add_all(endpoint_rows)
+
+        openapi_doc = DocumentationRecord(
+            analysis_run_id=run.id,
+            doc_type="OPENAPI",
+            content=json.dumps(build_openapi_spec(repo.name, api_endpoints), indent=2),
+        )
+        md_doc = DocumentationRecord(
+            analysis_run_id=run.id,
+            doc_type="MARKDOWN_API",
+            content=build_markdown_api_docs(repo.name, api_endpoints),
+        )
+        db.add_all([openapi_doc, md_doc])
+
+        schema_res = extract_database_schema(
+            repo_root=snapshot_dir,
+            indexed_files=index_result.files,
+        )
+        entity_rows: list[DatabaseEntity] = []
+        for ent in schema_res.entities:
+            entity_rows.append(
+                DatabaseEntity(
+                    analysis_run_id=run.id,
+                    table_name=ent.table_name,
+                    orm_source=ent.orm_source,
+                    file_path=ent.file_path,
+                    fields=entity_to_dict(ent),
+                    indexes=ent.indexes,
+                )
+            )
+        db.add_all(entity_rows)
+        db.flush()
+        entity_by_table = {row.table_name.lower(): row.id for row in entity_rows}
+
+        rel_rows: list[DatabaseRelationship] = []
+        for rel in schema_res.relationships:
+            src_id = entity_by_table.get(rel.source_table.lower())
+            tgt_id = entity_by_table.get(rel.target_table.lower())
+            if src_id is not None and tgt_id is not None:
+                rel_rows.append(
+                    DatabaseRelationship(
+                        analysis_run_id=run.id,
+                        source_entity_id=src_id,
+                        target_entity_id=tgt_id,
+                        relationship_type=rel.relationship_type,
+                        is_declared=rel.is_declared,
+                        evidence_detail=rel.evidence_detail,
+                    )
+                )
+        db.add_all(rel_rows)
+
+        finished_at = datetime.now(UTC)
+        api_db_job.status = "COMPLETED"
+        api_db_job.progress_pct = 100
+        api_db_job.completed_at = finished_at
 
         run.status = AnalysisRunStatus.COMPLETED.value
         run.completed_at = finished_at
@@ -465,6 +565,13 @@ def execute_ingestion_run(
                     }
                     for cov in sec_res.coverage
                 ],
+            },
+            "api_db_intelligence": {
+                "api_endpoints_count": len(endpoint_rows),
+                "database_entities_count": len(entity_rows),
+                "database_relationships_count": len(rel_rows),
+                "declared_relationships_count": sum(1 for r in rel_rows if r.is_declared),
+                "inferred_relationships_count": sum(1 for r in rel_rows if not r.is_declared),
             },
         }
 

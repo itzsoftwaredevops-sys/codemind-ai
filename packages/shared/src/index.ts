@@ -323,6 +323,78 @@ export const TechnicalDebtPayloadSchema = z.object({
 });
 export type TechnicalDebtPayload = z.infer<typeof TechnicalDebtPayloadSchema>;
 
+export const ArchitecturePayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  layer_counts: z.record(z.number()),
+  node_type_counts: z.record(z.number()),
+  nodes: z.array(ArchitectureNodeSchema),
+  edges: z.array(ArchitectureEdgeSchema),
+});
+export type ArchitecturePayload = z.infer<typeof ArchitecturePayloadSchema>;
+
+export const ApiEndpointSchema = z.object({
+  id: z.string().uuid(),
+  http_method: z.string(),
+  route_path: z.string(),
+  handler_name: z.string(),
+  file_path: z.string(),
+  line_number: z.number(),
+  request_schema: z.record(z.unknown()),
+  response_schema: z.record(z.unknown()),
+  auth_detected: z.boolean(),
+  confidence: z.number(),
+  extraction_source: z.string(),
+});
+export type ApiEndpoint = z.infer<typeof ApiEndpointSchema>;
+
+export const ApiEndpointsPayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  endpoints: z.array(ApiEndpointSchema),
+  openapi_spec: z.record(z.unknown()).nullable().optional(),
+  markdown_docs: z.string().nullable().optional(),
+});
+export type ApiEndpointsPayload = z.infer<typeof ApiEndpointsPayloadSchema>;
+
+export const DatabaseFieldSchema = z.object({
+  name: z.string(),
+  field_type: z.string(),
+  primary_key: z.boolean().optional(),
+  nullable: z.boolean().optional(),
+  unique: z.boolean().optional(),
+  indexed: z.boolean().optional(),
+  foreign_key_target: z.string().nullable().optional(),
+});
+export type DatabaseField = z.infer<typeof DatabaseFieldSchema>;
+
+export const DatabaseEntitySchema = z.object({
+  id: z.string().uuid(),
+  table_name: z.string(),
+  orm_source: z.string(),
+  file_path: z.string(),
+  fields: z.array(DatabaseFieldSchema),
+  indexes: z.array(z.string()),
+});
+export type DatabaseEntity = z.infer<typeof DatabaseEntitySchema>;
+
+export const DatabaseRelationshipSchema = z.object({
+  id: z.string().uuid(),
+  source_entity_id: z.string().uuid(),
+  target_entity_id: z.string().uuid(),
+  relationship_type: z.string(),
+  is_declared: z.boolean(),
+  evidence_detail: z.string(),
+});
+export type DatabaseRelationship = z.infer<typeof DatabaseRelationshipSchema>;
+
+export const DatabaseSchemaPayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  entities: z.array(DatabaseEntitySchema),
+  relationships: z.array(DatabaseRelationshipSchema),
+  declared_count: z.number(),
+  inferred_count: z.number(),
+});
+export type DatabaseSchemaPayload = z.infer<typeof DatabaseSchemaPayloadSchema>;
+
 export const LoginInputSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),

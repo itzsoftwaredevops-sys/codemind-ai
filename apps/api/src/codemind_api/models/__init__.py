@@ -9,6 +9,12 @@ from codemind_api.models.analysis import (
 from codemind_api.models.audit import AuditLog
 from codemind_api.models.base import Base
 from codemind_api.models.identity import AuthToken, AuthTokenType, GlobalRole, User, UserSession
+from codemind_api.models.intelligence import (
+    ApiEndpoint,
+    DatabaseEntity,
+    DatabaseRelationship,
+    DocumentationRecord,
+)
 from codemind_api.models.repository import (
     AnalysisJob,
     AnalysisJobStage,
@@ -36,14 +42,18 @@ __all__ = [
     "AnalysisJobStage",
     "AnalysisRun",
     "AnalysisRunStatus",
+    "ApiEndpoint",
     "ArchitectureEdge",
     "ArchitectureNode",
     "AuditLog",
     "AuthToken",
     "AuthTokenType",
     "Base",
+    "DatabaseEntity",
+    "DatabaseRelationship",
     "DependencyRecord",
     "DetectedLanguage",
+    "DocumentationRecord",
     "GlobalRole",
     "Project",
     "ProjectStatus",

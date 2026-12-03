@@ -42,13 +42,13 @@ const ACTIVE_NAV: NavItem[] = [
   { href: "/quality", label: "Code Quality", icon: Activity },
   { href: "/security", label: "Security", icon: ShieldAlert },
   { href: "/technical-debt", label: "Technical Debt", icon: ListChecks },
+  { href: "/architecture", label: "Architecture", icon: Boxes },
+  { href: "/api-intelligence", label: "API Intelligence", icon: GitBranch },
+  { href: "/database-schema", label: "Database Schema", icon: Database },
   { href: "/settings", label: "Profile & Settings", icon: Settings },
 ];
 
 const UPCOMING_NAV: NavItem[] = [
-  { href: "/modules/architecture", label: "Architecture", icon: Boxes, phaseBadge: "Phase 5" },
-  { href: "/modules/api", label: "API Intelligence", icon: GitBranch, phaseBadge: "Phase 5" },
-  { href: "/modules/database", label: "Database Schema", icon: Database, phaseBadge: "Phase 5" },
   { href: "/modules/copilot", label: "AI Copilot", icon: Bot, phaseBadge: "Phase 6" },
   { href: "/modules/refactoring", label: "Modernization", icon: Wrench, phaseBadge: "Phase 7" },
   { href: "/modules/reports", label: "Reports", icon: FileText, phaseBadge: "Phase 8" },

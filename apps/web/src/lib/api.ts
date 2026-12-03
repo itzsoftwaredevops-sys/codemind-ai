@@ -1,7 +1,10 @@
 import type {
   AnalysisRun,
+  ApiEndpointsPayload,
+  ArchitecturePayload,
   AuditEvent,
   AuthSessionData,
+  DatabaseSchemaPayload,
   DependenciesPayload,
   GitHubInspect,
   Project,
@@ -387,4 +390,45 @@ export const apiClient = {
       `/analysis-runs/${runId}/technical-debt${suffix}`
     );
   },
+
+  getRunArchitecture: (
+    runId: string,
+    params?: { node_type?: string | undefined; layer?: string | undefined }
+  ) => {
+    const qs = new URLSearchParams();
+    if (params?.node_type) qs.set("node_type", params.node_type);
+    if (params?.layer) qs.set("layer", params.layer);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<ArchitecturePayload>(`/analysis-runs/${runId}/architecture${suffix}`);
+  },
+
+  getRunApiEndpoints: (runId: string) =>
+    request<ApiEndpointsPayload>(`/analysis-runs/${runId}/api-endpoints`),
+
+  downloadApiDocs: async (runId: string, format: "openapi" | "markdown"): Promise<void> => {
+    const headers = new Headers();
+    if (inMemoryAccessToken) {
+      headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
+    }
+    const res = await fetch(
+      `${API_BASE}/analysis-runs/${runId}/api-endpoints/export?format=${format}`,
+      { headers, credentials: "include" }
+    );
+    if (!res.ok) {
+      throw new ApiClientError("EXPORT_FAILED", "Could not export API documentation.", res.status);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download =
+      format === "markdown"
+        ? `api-docs-${runId.slice(0, 8)}.md`
+        : `openapi-${runId.slice(0, 8)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+
+  getRunDatabaseSchema: (runId: string) =>
+    request<DatabaseSchemaPayload>(`/analysis-runs/${runId}/database-schema`),
 };

@@ -538,6 +538,21 @@ export default function ProjectDetailPage(): React.ReactElement {
                                     Tech Debt
                                   </Button>
                                 </Link>
+                                <Link href={`/analysis/${run.id}/architecture`}>
+                                  <Button variant="outline" size="sm">
+                                    Architecture
+                                  </Button>
+                                </Link>
+                                <Link href={`/analysis/${run.id}/api`}>
+                                  <Button variant="outline" size="sm">
+                                    API Docs
+                                  </Button>
+                                </Link>
+                                <Link href={`/analysis/${run.id}/database`}>
+                                  <Button variant="outline" size="sm">
+                                    DB Schema
+                                  </Button>
+                                </Link>
                               </div>
                             ) : null}
 

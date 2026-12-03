@@ -16,6 +16,7 @@ from codemind_api.routers import (
     analysis,
     auth,
     health,
+    intelligence,
     projects,
     repositories,
     security,
@@ -74,6 +75,7 @@ def create_app(settings: PlatformSettings | None = None) -> FastAPI:
     app.include_router(repositories.router, prefix=api_prefix)
     app.include_router(analysis.router, prefix=api_prefix)
     app.include_router(security.router, prefix=api_prefix)
+    app.include_router(intelligence.router, prefix=api_prefix)
 
     return app
 
