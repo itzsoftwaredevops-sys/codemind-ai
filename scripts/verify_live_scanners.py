@@ -86,7 +86,9 @@ def main() -> int:
             '    subprocess.run(["echo", "ok"], shell=False, check=False)\n',
             encoding="utf-8",
         )
-        (clean_repo / "requirements.txt").write_text("typing-extensions==4.12.2\n", encoding="utf-8")
+        (clean_repo / "requirements.txt").write_text(
+            "typing-extensions==4.12.2\n", encoding="utf-8"
+        )
 
         semgrep_pos, semgrep_pos_cov = SemgrepScannerAdapter(
             binary_path=semgrep_bin, config=str(rules_file)

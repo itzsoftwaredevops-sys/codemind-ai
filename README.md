@@ -10,9 +10,9 @@ CODEMIND AI is a full-stack software engineering intelligence platform and B.Sc.
 
 ## Current Project Status
 
-* **Completed Phases:** **Phases 0–9** code-complete; **Phase 10 (Production Hardening, Independent Verification & Release Candidate)** hardening, Playwright browser E2E, and scale benchmarks implemented on `main`.
+* **Completed Phases:** **Phases 0–10 (`v1.0.0-rc.1` Release Candidate)** implemented and verified across local QA + Linux Container CI.
 * **Local Verification Baseline:** `scripts/dev-check.ps1` (`verify_env.py`, `ruff`, strict `mypy` across `106` Python files, `pytest`, `tsc`, `next lint`, `next build`), `pnpm exec playwright test` (`3` real-browser E2E workflows covering Auth, Ingestion/Analysis/Copilot/Reports/PDF/MD Downloads, and Cross-Tenant Isolation), and `scripts/run_scale_benchmarks.py` (`100` / `1,000` / `5,000`-file corpora) verified locally.
-* **Linux Container / Live DB Gate:** Live PostgreSQL `16 + pgvector`, `Redis 7 + Celery`, and Docker worker `Semgrep`/`OSV-Scanner` executions are wired in [`.github/workflows/ci-infra-and-scanners.yml`](./.github/workflows/ci-infra-and-scanners.yml) for GitHub Actions Linux verification (since Docker Desktop/WSL2 are not installed on the local Windows workstation).
+* **Linux Container & Live DB Verified (CI Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348)):** Live `PostgreSQL 16 + pgvector`, `Redis 7 + Celery` worker execution, and hardened Docker worker scans using real `Semgrep` (`1.188.0`) & `OSV-Scanner` (`2.7.1`) passed against controlled positive and clean negative control repositories.
 * **Reports & Audit Documentation:**
   * Independent Codebase Audit: [`docs/audit/PHASE10_CODEBASE_AUDIT.md`](./docs/audit/PHASE10_CODEBASE_AUDIT.md)
   * Security Assessment: [`docs/audit/PHASE10_SECURITY_ASSESSMENT.md`](./docs/audit/PHASE10_SECURITY_ASSESSMENT.md)
@@ -208,7 +208,7 @@ docker compose -f docker-compose.yml config --quiet
 docker compose up -d --build
 ```
 
-> **Pre-Release Notice:** CODEMIND AI is undergoing Phase 10 security hardening and infrastructure verification (`docs/audit/PHASE10_CODEBASE_AUDIT.md`). Do not deploy this branch to untrusted multi-tenant production networks until `P0` and `P1` hardening workstreams are completed and signed off.
+> **Release Candidate Readiness Note:** Phase 10 security hardening (`P0`–`P1` fixes), Playwright E2E, scale benchmarks, and Linux CI PostgreSQL/`pgvector`/Celery + Docker `Semgrep`/`OSV-Scanner` checks have passed (`v1.0.0-rc.1`). Review [`docs/development/PRODUCTION_DEPLOYMENT.md`](./docs/development/PRODUCTION_DEPLOYMENT.md) and [`docs/audit/PHASE10_SECURITY_ASSESSMENT.md`](./docs/audit/PHASE10_SECURITY_ASSESSMENT.md) for deployment configuration requirements (`JWT_SECRET_KEY`, `APP_ENCRYPTION_KEY`, `COOKIE_SECURE=true`, TLS reverse proxy).
 
 ---
 
@@ -217,7 +217,7 @@ docker compose up -d --build
 1. **Untrusted Repository Isolation:** Analyzed repositories are treated strictly as untrusted data. CODEMIND AI never executes `eval`, `exec`, target-repo scripts, or package installations inside uploaded/cloned code during static analysis.
 2. **Evidence vs. Estimates & AI Inferences:** Measured AST metrics and declared foreign keys (`is_declared=true`) are stored and labeled separately from heuristic estimates (`is_estimate=true`) and LLM outputs.
 3. **AI Code Egress Opt-In & Secret Redaction:** External AI calls (`Gemini`, `Claude`, `OpenAI`) are disabled by default (`allow_code_egress=false`). Sensitive patterns are masked via `redact_sensitive_snippet`, context snippets are isolated inside prompt fences, workspace API keys are encrypted at rest with Fernet, and external LLM citations are verified against indexed repository paths.
-4. **Open Security Audit Findings:** Independent auditing (`PHASE10_CODEBASE_AUDIT.md`) identified `P0`/`P1` items scheduled for Phase 10 remediation, including GitHub `ref`/redirect validation, Gemini `model_name` URL allowlisting, auth route rate limiting, idempotent Celery task retries, and production Docker scanner/runtime hardening.
+4. **Phase 10 Security Hardening Status:** Critical/high audit findings (`GitHubConnector` ref/redirect SSRF guards, LLM model allowlisting & `429`/`5xx` retries, auth brute-force rate limiting, idempotent Celery retries, `postcss` dependency override) have been remediated and verified in [`docs/audit/PHASE10_SECURITY_ASSESSMENT.md`](./docs/audit/PHASE10_SECURITY_ASSESSMENT.md).
 
 ---
 
@@ -226,7 +226,7 @@ docker compose up -d --build
 CODEMIND AI serves as an empirical software engineering intelligence platform investigating four research questions (`RQ1`–`RQ4`) detailed in [`docs/research/RESEARCH_METHODOLOGY.md`](./docs/research/RESEARCH_METHODOLOGY.md):
 
 * **Phase 9 Evaluation Snapshot (`docs/research/PHASE9_EVALUATION_REPORT.md`):** On 3 small labeled ground-truth repositories (`py_fastapi_service`, `ts_express_prisma`, `js_mixed_controls`), deterministic extraction achieved `F1 = 1.0000` on labeled architecture edges (`6/6`), API routes (`4/4`), DB relationships (`3/3`), and `CUSTOM_RULE` findings (`3/3` with negative controls); Copilot citation validation achieved `14/14` valid citations and `3/3` hallucinated path rejections (`httpx.MockTransport` + `LOCAL_EXTRACTIVE`).
-* **Phase 10 Expansion Scope:** Workstreams `10.4`–`10.9` will expand benchmarks to Small (`~100`), Medium (`~1,000`), and Large (`~5,000`) repositories, measure real `Semgrep` + `OSV-Scanner` detection, and benchmark concurrent worker/PostgreSQL scaling.
+* **Phase 10 Scale & Scanner Verification (`docs/research/evidence/PHASE10_PERFORMANCE_RESULTS.md`, `docs/audit/SECURITY_SCANNER_VERIFICATION.md`):** Measured synthetic repositories at Small (`102` files, `1,402.6 ms`, `6.32 MB`), Medium (`1,002` files, `14,744.58 ms`, `53.89 MB`), and Large (`5,002` files, `85,633.56 ms`, `83.08 MB`) plus `4` concurrent jobs (`4,284.74 ms`); verified live `Semgrep 1.188.0`, `OSV-Scanner 2.7.1`, and `PostgreSQL 16 + pgvector` execution in CI Run `47128551348`.
 
 ---
 

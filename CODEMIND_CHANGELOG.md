@@ -2,7 +2,7 @@
 
 All notable changes across development phases are documented in this file.
 
-## [Unreleased — Phase 10] — 2026-12-03 (Production Hardening & Independent Verification)
+## [1.0.0-rc.1] — 2026-12-03 (Phase 10: Production Hardening, Verification & Release Candidate)
 
 ### Added & Updated
 - **Workstream 10.1 & 10.2 — Audit & Documentation Reconciliation (`e37e279`):**

@@ -2,9 +2,9 @@
 
 ## Active Limitations & Environmental Debt
 
-1. **Docker, PostgreSQL (`pgvector`), and Redis Absent on Local Host (`KI-001`):**
-   - `docker` (`Docker Desktop`), WSL Linux distros, `psql`, and `redis-cli` are not installed on the local Windows host.
-   - **Impact:** Live `PostgreSQL 16 + pgvector`, `Redis 7`, and multi-process Celery worker tests run against SQLite + inline tasks locally. Live infrastructure verification is implemented in [`tests/integration/test_live_infra_postgres_celery.py`](./tests/integration/test_live_infra_postgres_celery.py) (`RUN_LIVE_INFRA_TESTS=1`) and scheduled via [`.github/workflows/ci-infra-and-scanners.yml`](./.github/workflows/ci-infra-and-scanners.yml).
+1. **Docker, PostgreSQL (`pgvector`), and Redis Absent on Native Windows Host (`KI-001`):**
+   - `docker` (`Docker Desktop`), WSL Linux distros, `psql`, and `redis-cli` are not installed on the local Windows workstation; local dev runs use SQLite + `JOB_DISPATCH_MODE=inline`.
+   - **Verified Mitigation:** Live `PostgreSQL 16 + pgvector`, `Redis 7`, and Celery worker execution passed in GitHub Actions Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348) via [`tests/integration/test_live_infra_postgres_celery.py`](./tests/integration/test_live_infra_postgres_celery.py).
 
 2. **SMTP Email Delivery Not Configured (`KI-003`):**
    - Outbound SMTP/transactional email delivery is not wired yet.
@@ -12,7 +12,7 @@
 
 3. **`semgrep` & `osv-scanner` Unavailable on Native Windows Host (`KI-005`):**
    - Neither native binary is installed on the local Windows host (`Semgrep` CLI targets Linux/macOS/WSL).
-   - **Mitigation:** `infrastructure/docker/worker.Dockerfile` now installs `semgrep` (`SEMGREP_SEND_METRICS=off`) and pinned `osv-scanner` (`v2.7.1`) under non-root user `codemind`. Live container positive/negative control execution is wired via [`scripts/verify_live_scanners.py`](./scripts/verify_live_scanners.py) in [`.github/workflows/ci-infra-and-scanners.yml`](./.github/workflows/ci-infra-and-scanners.yml). On hosts lacking binaries, adapters safely emit `TOOL_UNAVAILABLE`.
+   - **Verified Mitigation:** `infrastructure/docker/worker.Dockerfile` installs `semgrep` (`1.188.0`) and `osv-scanner` (`2.7.1`) under non-root user `codemind`, verified against positive & clean negative control repos in CI Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348). Missing binaries transparently report `TOOL_UNAVAILABLE`.
 
 4. **Remaining Frontend Dependency Advisory (`KI-007`):**
    - `pnpm audit --prod` reports `1 high` vulnerability in `zod < 4.6.6` (`GHSA-mrhx-c7xc-m3w5`); `zod@^3.24.2` is retained until a planned major `zod@4` migration across `@codemind/shared` and `@codemind/web`. Backend Pydantic constraints validate all input payloads independently.

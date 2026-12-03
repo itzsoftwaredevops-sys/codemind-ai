@@ -18,7 +18,7 @@
 | Phase 7 | Engineering Recommendations | `COMPLETE` | Refactoring suggestions, testing scaffolds, change-impact blast radius, 4-wave roadmap |
 | Phase 8 | Reporting & Collaboration | `COMPLETE` | 13-section Web/MD/PDF reports, snapshot comparison, workspace/admin audit trails |
 | Phase 9 | Research Evaluation & Production Readiness | `COMPLETE` | Labeled ground-truth benchmarks (`F1=1.0`), `PHASE9_EVALUATION_REPORT.md`, deployment guide |
-| **Phase 10** | **Production Hardening, Verification & Release Candidate** | **`IN_PROGRESS`** | Independent audit (`10.1`), doc reconciliation (`10.2`), infra/scanners, E2E, `P0`–`P2` fixes, `v1.0.0-rc.1` |
+| **Phase 10** | **Production Hardening, Verification & Release Candidate** | **`COMPLETE`** | Codebase audit (`10.1`), docs (`10.2`), live Postgres/`pgvector`/Redis/Celery & Docker `Semgrep`/`OSV-Scanner` CI (`47128551348`), Playwright E2E, `P0`–`P2` fixes, `100`–`5,000`-file benchmarks, `v1.0.0-rc.1` |
 
 > **Verification Note:** Phases 0–9 are code-complete and verified under SQLite + inline tasks + mocked external transports (`51 passed`, `next build` green). Live PostgreSQL `pgvector`, Redis/Celery runtime retries, live `semgrep`/`osv-scanner` execution, Playwright browser E2E, and security/scale hardening are the explicit gates of **Phase 10**.
 
@@ -77,11 +77,11 @@
 - [x] Empirical B.Sc. thesis evaluation summary (`docs/research/PHASE9_EVALUATION_REPORT.md`) & research log update (`CODEMIND_RESEARCH_LOG.md`)
 - [x] Dockerfiles updated to install `packages/ai-core`, production hardening test (`tests/integration/test_phase9_security_and_benchmarks.py`), and `docs/development/PRODUCTION_DEPLOYMENT.md`
 
-## Phase 10 Checklist (`IN_PROGRESS — Awaiting CI Linux Infra Verification`)
+## Phase 10 Checklist (`COMPLETE — Release Candidate v1.0.0-rc.1`)
 
 - [x] **Workstream 10.1:** Independent codebase & infrastructure audit (`docs/audit/PHASE10_CODEBASE_AUDIT.md`)
 - [x] **Workstream 10.2:** Documentation reconciliation (`README.md`, `CODEMIND_*.md`, `docs/development/IMPLEMENTATION_ROADMAP.md`)
+- [x] **Workstream 10.3 & 10.4:** Live PostgreSQL/`pgvector`, Redis/Celery worker, and real `Semgrep` (`1.188.0`) + `OSV-Scanner` (`2.7.1`) verified in GitHub Actions Run `47128551348` (`SECURITY_SCANNER_VERIFICATION.md`)
 - [x] **Workstream 10.5:** Playwright browser End-to-End suite (`tests/e2e/codemind.e2e.spec.ts`) executed against live FastAPI + Next.js servers (Workflows A–G passed)
 - [x] **Workstream 10.6 & 10.7:** `P0`/`P1`/`P2` security & AI hardening (`GitHubConnector`, `GeminiProvider` + LLM retries, auth rate limiting, worker retry idempotency, `pgvector` SQL query pushdown, `postcss` advisories, `PHASE10_SECURITY_ASSESSMENT.md`)
-- [x] **Workstream 10.8 & 10.9:** Expanded `100` / `1,000` / `5,000`-file scale benchmarks (`PHASE10_PERFORMANCE_RESULTS.md`), single-pass `indexer.py` optimization, Nginx TLS template, backup/restore scripts
-- [ ] **Workstream 10.3 & 10.4 (CI Trigger Pending):** Live PostgreSQL/`pgvector`, Redis/Celery worker, and real `Semgrep` + `OSV-Scanner` execution via [`.github/workflows/ci-infra-and-scanners.yml`](./.github/workflows/ci-infra-and-scanners.yml) & `v1.0.0-rc.1` tag sign-off
+- [x] **Workstream 10.8 & 10.9:** Expanded `100` / `1,000` / `5,000`-file scale benchmarks (`PHASE10_PERFORMANCE_RESULTS.md`), single-pass `indexer.py` optimization, Nginx TLS template, backup/restore scripts (`v1.0.0-rc.1`)

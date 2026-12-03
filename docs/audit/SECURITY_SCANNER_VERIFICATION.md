@@ -22,16 +22,14 @@
 
 ---
 
-## 2. Linux Container & Binary Verification Harness (Configured for CI)
+## 2. Linux Container & Binary Verification Results (`VERIFIED` in CI)
 
-Because native `semgrep` and `osv-scanner` binaries and Docker Desktop are absent on the local Windows evaluation host (`KI-005`), container binary installation and live Linux verification are implemented and wired for execution on GitHub Actions `ubuntu-latest`:
+Because native `semgrep` and `osv-scanner` binaries and Docker Desktop are absent on the local Windows evaluation host (`KI-005`), container binary installation and live Linux verification were executed inside the built `codemind-worker:ci` Docker container on GitHub Actions `ubuntu-latest` (**Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348)**):
 
-- **Worker Container Installation (`infrastructure/docker/worker.Dockerfile`):**
-  - Installs `semgrep` via pip (`SEMGREP_SEND_METRICS=off`).
-  - Installs pinned `google/osv-scanner` `v2.7.1` (`osv-scanner_linux_amd64` / `arm64`).
-  - Verifies `semgrep --version` and `osv-scanner --version` during container image build and runs under non-root user `codemind`.
-- **Automated Live Control Runner (`scripts/verify_live_scanners.py` & `.github/workflows/ci-infra-and-scanners.yml`):**
-  - Creates a temporary vulnerable fixture (`subprocess.run(..., shell=True)`, hardcoded token, vulnerable `requests==2.19.0`) and a clean negative-control fixture (`subprocess.run([...], shell=False)`).
-  - Executes real `SemgrepScannerAdapter` (using local deterministic rule YAML), real `OsvScannerAdapter`, `scan_custom_security_rules`, and explicit missing-binary `TOOL_UNAVAILABLE` assertions inside the built `codemind-worker:ci` Docker container.
-
-> **Disclosure:** Live Linux Docker container output will be recorded in `CODEMIND_TEST_REPORT.md` only after the `.github/workflows/ci-infra-and-scanners.yml` run finishes on GitHub Actions.
+- **Worker Container Build (`infrastructure/docker/worker.Dockerfile`):**
+  - Installs `semgrep` (`1.188.0`, `SEMGREP_SEND_METRICS=off`) and pinned `google/osv-scanner` (`2.7.1`, `osv-scanner_linux_amd64` / `arm64`) under non-root user `codemind`.
+- **Observed Live Container Output (`scripts/verify_live_scanners.py`):**
+  - `semgrep_version`: `"1.188.0"` — Positive control (`subprocess.run(..., shell=True)`): `EXECUTED`, `1` normalized finding; Negative control (`shell=False`): `EXECUTED`, `0` findings.
+  - `osv_scanner_version`: `"osv-scanner version: 2.7.1"` — Positive control (`requests==2.19.0`): `EXECUTED`, `40` vulnerability findings across `certifi`, `idna`, `requests`, `urllib3`; Clean negative control (`typing-extensions==4.12.2`): `EXECUTED`, `0` findings.
+  - `CUSTOM_RULE`: Positive control (`2` findings with redacted secrets); Negative control (`0` findings).
+  - **Missing-Binary Failure Safety:** Disabling either binary path explicitly returned `TOOL_UNAVAILABLE` (`never CLEAN`).
