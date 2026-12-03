@@ -1,5 +1,11 @@
 """ORM model exports for SQLAlchemy metadata and Alembic autogenerate."""
 
+from codemind_api.models.ai import (
+    AiConversation,
+    AiMessage,
+    CodeEmbedding,
+    ProviderConfiguration,
+)
 from codemind_api.models.analysis import (
     ArchitectureEdge,
     ArchitectureNode,
@@ -38,6 +44,8 @@ from codemind_api.models.workspace import (
 )
 
 __all__ = [
+    "AiConversation",
+    "AiMessage",
     "AnalysisJob",
     "AnalysisJobStage",
     "AnalysisRun",
@@ -49,6 +57,7 @@ __all__ = [
     "AuthToken",
     "AuthTokenType",
     "Base",
+    "CodeEmbedding",
     "DatabaseEntity",
     "DatabaseRelationship",
     "DependencyRecord",
@@ -57,6 +66,7 @@ __all__ = [
     "GlobalRole",
     "Project",
     "ProjectStatus",
+    "ProviderConfiguration",
     "QualityMetric",
     "ROLE_RANK",
     "Repository",

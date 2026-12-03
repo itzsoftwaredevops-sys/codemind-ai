@@ -11,8 +11,8 @@
 | Phase 2 | Repository Ingestion | `COMPLETE` | Secure ZIP upload, GitHub connector, indexing, Celery/worker jobs, Explorer UI |
 | Phase 3 | Static Analysis Engine | `COMPLETE` | Tree-sitter, Python AST, NetworkX dependency graph, complexity/duplication metrics |
 | Phase 4 | Security & Technical Debt | `COMPLETE` | Semgrep/OSV/CustomRule adapters, redaction, triage, technical debt register |
-| Phase 5 | Architecture, API & Database Intelligence | `COMPLETE` (awaiting Phase 6 auth) | Interactive graphs, API route extraction, ER schema extraction |
-| Phase 6 | AI Repository Copilot | `NOT_STARTED` | Multi-provider LLM, pgvector RAG, LangGraph, grounded citations |
+| Phase 5 | Architecture, API & Database Intelligence | `COMPLETE` | Interactive graphs, API route extraction, ER schema extraction |
+| Phase 6 | AI Repository Copilot | `COMPLETE` (awaiting Phase 7 auth) | Multi-provider LLM, pgvector RAG, LangGraph, grounded citations |
 | Phase 7 | Engineering Recommendations | `NOT_STARTED` | Refactoring, testing gaps, change-impact, modernization roadmap |
 | Phase 8 | Reporting & Collaboration | `NOT_STARTED` | Web/PDF/MD reports, commit comparison, audit trails, sharing |
 | Phase 9 | Research Evaluation & Production Readiness | `NOT_STARTED` | Benchmarks, P/R/F1 evaluation, security/perf testing, thesis docs |
@@ -33,3 +33,12 @@
 - [x] Alembic migration `0005_phase5` (`api_endpoints`, `database_entities`, `database_relationships`, `documentation_records`) + worker `API_DB` stage
 - [x] REST endpoints `/api/v1/analysis-runs/{run_id}/architecture`, `/api-endpoints`, `/api-endpoints/export`, and `/database-schema`
 - [x] Interactive React Flow (`@xyflow/react`) Architecture Diagram & Database ER Diagram canvases + API Intelligence Explorer UI (`/architecture`, `/api-intelligence`, `/database-schema`, `/analysis/[runId]/*`)
+
+## Phase 6 Checklist
+
+- [x] Provider-independent LLM adapters (`GeminiProvider`, `ClaudeProvider`, `OpenAIProvider`) in `packages/ai-core` plus `LOCAL_EXTRACTIVE` no-egress mode
+- [x] AST/symbol-aware repository code chunker with secret redaction and 1536-d vector embeddings (`EmbeddingVector`: `pgvector` on PostgreSQL, JSON on SQLite)
+- [x] LangGraph `StateGraph` Copilot pipeline (`run_copilot_agent`) with system/data prompt fencing, privacy egress enforcement, and repository-bounded citation verification
+- [x] Alembic migration `0006_phase6` (`provider_configurations`, `code_embeddings`, `ai_conversations`, `ai_messages`) + Fernet encryption (`APP_ENCRYPTION_KEY`) + worker `EMBED` stage
+- [x] REST endpoints `/api/v1/workspaces/{id}/ai-config`, `/projects/{id}/conversations`, and `/conversations/{id}/messages` with owner-only egress RBAC and token usage tracking
+- [x] Interactive Copilot Q&A chat UI (`/copilot`, `/analysis/[runId]/copilot`) and Workspace AI privacy & encrypted key settings (`/workspaces/[workspaceId]`)

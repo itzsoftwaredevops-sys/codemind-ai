@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import secrets
 import uuid
@@ -11,6 +12,7 @@ from typing import Any
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
+from cryptography.fernet import Fernet, InvalidToken
 
 from codemind_api.config import PlatformSettings
 
@@ -70,3 +72,34 @@ def decode_access_token(token: str, settings: PlatformSettings) -> dict[str, Any
     if payload.get("type") != "access" or "sub" not in payload:
         raise jwt.InvalidTokenError("Invalid access token claims")
     return dict(payload)
+
+
+def _derive_fernet(secret_key: str) -> Fernet:
+    """Derive a valid 32-byte urlsafe Fernet key from APP_ENCRYPTION_KEY."""
+    digest = hashlib.sha256(secret_key.encode("utf-8")).digest()
+    return Fernet(base64.urlsafe_b64encode(digest))
+
+
+def encrypt_secret(plaintext: str, settings: PlatformSettings) -> str:
+    """Encrypt a sensitive credential (e.g., workspace AI key) at rest."""
+    token = _derive_fernet(settings.app_encryption_key).encrypt(plaintext.encode("utf-8"))
+    return token.decode("utf-8")
+
+
+def decrypt_secret(ciphertext: str, settings: PlatformSettings) -> str | None:
+    """Decrypt a stored credential, returning None if ciphertext is invalid."""
+    if not ciphertext:
+        return None
+    try:
+        raw = _derive_fernet(settings.app_encryption_key).decrypt(ciphertext.encode("utf-8"))
+        return raw.decode("utf-8")
+    except InvalidToken:
+        return None
+
+
+def mask_secret_hint(secret_value: str) -> str:
+    """Return a masked display hint without exposing secret characters."""
+    cleaned = secret_value.strip()
+    if len(cleaned) <= 6:
+        return "****"
+    return f"{cleaned[:3]}****{cleaned[-3:]}"

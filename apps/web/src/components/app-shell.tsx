@@ -45,11 +45,11 @@ const ACTIVE_NAV: NavItem[] = [
   { href: "/architecture", label: "Architecture", icon: Boxes },
   { href: "/api-intelligence", label: "API Intelligence", icon: GitBranch },
   { href: "/database-schema", label: "Database Schema", icon: Database },
+  { href: "/copilot", label: "AI Copilot", icon: Bot },
   { href: "/settings", label: "Profile & Settings", icon: Settings },
 ];
 
 const UPCOMING_NAV: NavItem[] = [
-  { href: "/modules/copilot", label: "AI Copilot", icon: Bot, phaseBadge: "Phase 6" },
   { href: "/modules/refactoring", label: "Modernization", icon: Wrench, phaseBadge: "Phase 7" },
   { href: "/modules/reports", label: "Reports", icon: FileText, phaseBadge: "Phase 8" },
 ];

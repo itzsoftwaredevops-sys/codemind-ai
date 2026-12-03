@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
+from ai_core.embeddings import chunk_repository_files, embed_text_deterministic
 from analysis_core.ingestion.archive import (
     ArchiveLimits,
     ArchiveSecurityError,
@@ -25,6 +26,7 @@ from analysis_core.intelligence.api_extractor import (
 )
 from analysis_core.intelligence.db_extractor import entity_to_dict, extract_database_schema
 from analysis_core.security.pipeline import run_security_and_debt_analysis
+from analysis_core.security.redaction import redact_sensitive_snippet
 from analysis_core.static_analysis.pipeline import run_static_analysis
 from codemind_api.models import (
     AnalysisJob,
@@ -34,6 +36,7 @@ from codemind_api.models import (
     ApiEndpoint,
     ArchitectureEdge,
     ArchitectureNode,
+    CodeEmbedding,
     DatabaseEntity,
     DatabaseRelationship,
     DependencyRecord,
@@ -497,10 +500,58 @@ def execute_ingestion_run(
                 )
         db.add_all(rel_rows)
 
-        finished_at = datetime.now(UTC)
+        api_db_finished = datetime.now(UTC)
         api_db_job.status = "COMPLETED"
         api_db_job.progress_pct = 100
-        api_db_job.completed_at = finished_at
+        api_db_job.completed_at = api_db_finished
+
+        # Phase 6: Code Chunking & Embedding Indexing Stage (EMBED)
+        embed_job = AnalysisJob(
+            analysis_run_id=run.id,
+            celery_task_id=celery_task_id,
+            stage=AnalysisJobStage.EMBED.value,
+            status="RUNNING",
+            progress_pct=15,
+            attempts=1,
+            started_at=datetime.now(UTC),
+        )
+        db.add(embed_job)
+        db.commit()
+
+        symbols_by_file: dict[str, list[tuple[str, int, int]]] = {}
+        for parse_res in static_res.parse_results:
+            if parse_res.symbols:
+                symbols_by_file[parse_res.file_path] = [
+                    (sym.qualified_name, sym.start_line, sym.end_line)
+                    for sym in parse_res.symbols
+                ]
+
+        chunks = chunk_repository_files(
+            repo_root=snapshot_dir,
+            indexed_files=index_result.files,
+            symbols_by_file=symbols_by_file,
+            redactor=lambda txt: redact_sensitive_snippet(txt, max_length=2500),
+        )
+        embedding_rows = [
+            CodeEmbedding(
+                workspace_id=run.workspace_id,
+                analysis_run_id=run.id,
+                file_path=chunk.file_path,
+                start_line=chunk.start_line,
+                end_line=chunk.end_line,
+                symbol_name=chunk.symbol_name,
+                chunk_text_hash=chunk.chunk_text_hash,
+                embedding=embed_text_deterministic(chunk.chunk_text),
+                chunk_metadata=chunk.metadata,
+            )
+            for chunk in chunks
+        ]
+        db.add_all(embedding_rows)
+
+        finished_at = datetime.now(UTC)
+        embed_job.status = "COMPLETED"
+        embed_job.progress_pct = 100
+        embed_job.completed_at = finished_at
 
         run.status = AnalysisRunStatus.COMPLETED.value
         run.completed_at = finished_at
@@ -572,6 +623,11 @@ def execute_ingestion_run(
                 "database_relationships_count": len(rel_rows),
                 "declared_relationships_count": sum(1 for r in rel_rows if r.is_declared),
                 "inferred_relationships_count": sum(1 for r in rel_rows if not r.is_declared),
+            },
+            "ai_indexing": {
+                "chunks_indexed": len(embedding_rows),
+                "embedding_dim": 1536,
+                "embedding_provider": "LOCAL_FEATURE_HASH",
             },
         }
 

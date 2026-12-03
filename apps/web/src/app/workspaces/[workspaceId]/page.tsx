@@ -7,9 +7,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FolderGit2, Plus, UserPlus } from "lucide-react";
 import {
   ProjectCreateInputSchema,
+  SupportedAiProviderSchema,
   WorkspaceRoleSchema,
   formatRoleLabel,
   hasMinWorkspaceRole,
+  type SupportedAiProvider,
   type WorkspaceRole,
 } from "@codemind/shared";
 import {
@@ -37,6 +39,10 @@ export default function WorkspaceDetailPage(): React.ReactElement {
   const [projDesc, setProjDesc] = React.useState("");
   const [memberEmail, setMemberEmail] = React.useState("");
   const [memberRole, setMemberRole] = React.useState<WorkspaceRole>("DEVELOPER");
+  const [aiProvider, setAiProvider] = React.useState<SupportedAiProvider>("GEMINI");
+  const [aiModel, setAiModel] = React.useState("gemini-2.0-flash");
+  const [aiApiKey, setAiApiKey] = React.useState("");
+  const [allowEgress, setAllowEgress] = React.useState(false);
   const [feedback, setFeedback] = React.useState<{
     tone: "success" | "error";
     text: string;
@@ -47,6 +53,20 @@ export default function WorkspaceDetailPage(): React.ReactElement {
     queryFn: () => apiClient.getWorkspace(workspaceId),
     retry: false,
   });
+
+  const aiConfigQuery = useQuery({
+    queryKey: ["workspace-ai-config", workspaceId],
+    queryFn: () => apiClient.getWorkspaceAiConfig(workspaceId),
+    enabled: Boolean(workspaceQuery.data),
+  });
+
+  React.useEffect(() => {
+    if (aiConfigQuery.data) {
+      setAiProvider(aiConfigQuery.data.provider);
+      setAiModel(aiConfigQuery.data.model_name);
+      setAllowEgress(aiConfigQuery.data.allow_code_egress);
+    }
+  }, [aiConfigQuery.data]);
 
   const projectsQuery = useQuery({
     queryKey: ["projects", workspaceId],
@@ -95,17 +115,24 @@ export default function WorkspaceDetailPage(): React.ReactElement {
     },
   });
 
-  const toggleAiSharingMutation = useMutation({
-    mutationFn: (enabled: boolean) =>
-      apiClient.updateWorkspace(workspaceId, { ai_sharing_enabled: enabled }),
+  const saveAiConfigMutation = useMutation({
+    mutationFn: (payload: {
+      allow_code_egress: boolean;
+      provider: SupportedAiProvider;
+      model_name?: string | undefined;
+      api_key?: string | undefined;
+      clear_api_key?: boolean | undefined;
+    }) => apiClient.updateWorkspaceAiConfig(workspaceId, payload),
     onSuccess: () => {
-      setFeedback({ tone: "success", text: "Workspace AI policy updated." });
+      setAiApiKey("");
+      setFeedback({ tone: "success", text: "Workspace AI provider and privacy policy saved." });
+      void queryClient.invalidateQueries({ queryKey: ["workspace-ai-config", workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ["workspaces", workspaceId] });
     },
     onError: (err) => {
       setFeedback({
         tone: "error",
-        text: err instanceof ApiClientError ? err.message : "Could not update policy.",
+        text: err instanceof ApiClientError ? err.message : "Could not update AI configuration.",
       });
     },
   });
@@ -322,36 +349,121 @@ export default function WorkspaceDetailPage(): React.ReactElement {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Workspace Privacy Policy</CardTitle>
+                  <CardTitle>AI Provider & Privacy Policy</CardTitle>
                   <CardDescription>
-                    Controls whether external LLM providers may receive sanitized code chunks in
-                    later phases.
+                    Controls external LLM opt-in (`allow_code_egress`), active provider, and
+                    encrypted API keys.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-center justify-between text-sm">
-                    <span>External AI Sharing</span>
-                    <Badge tone={workspace.ai_sharing_enabled ? "violet" : "neutral"}>
-                      {workspace.ai_sharing_enabled ? "Enabled" : "Disabled"}
+                    <span>External AI Egress</span>
+                    <Badge tone={workspace.ai_sharing_enabled ? "violet" : "green"}>
+                      {workspace.ai_sharing_enabled ? "Opted In" : "Local Only"}
                     </Badge>
                   </div>
+                  {aiConfigQuery.data ? (
+                    <div className="flex items-center justify-between text-xs text-slate-400">
+                      <span>API Key Status</span>
+                      <span className="font-mono">
+                        {aiConfigQuery.data.has_api_key
+                          ? `Configured (${aiConfigQuery.data.key_hint ?? "active"})`
+                          : "Not set"}
+                      </span>
+                    </div>
+                  ) : null}
+
                   {isOwner ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                      onClick={() =>
-                        toggleAiSharingMutation.mutate(!workspace.ai_sharing_enabled)
-                      }
-                      disabled={toggleAiSharingMutation.isPending}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        saveAiConfigMutation.mutate({
+                          allow_code_egress: allowEgress,
+                          provider: aiProvider,
+                          model_name: aiModel.trim() || undefined,
+                          api_key: aiApiKey.trim() || undefined,
+                        });
+                      }}
+                      className="space-y-3 border-t border-slate-800 pt-3"
                     >
-                      {workspace.ai_sharing_enabled
-                        ? "Disable External AI Egress"
-                        : "Enable External AI Egress"}
-                    </Button>
+                      <label className="flex items-center gap-2 text-xs text-slate-200">
+                        <input
+                          type="checkbox"
+                          checked={allowEgress}
+                          onChange={(e) => setAllowEgress(e.target.checked)}
+                          className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900"
+                        />
+                        Allow external LLM code egress
+                      </label>
+                      <div className="space-y-1">
+                        <label className="text-[11px] text-slate-400">Provider</label>
+                        <select
+                          value={aiProvider}
+                          onChange={(e) => {
+                            const next = SupportedAiProviderSchema.parse(e.target.value);
+                            setAiProvider(next);
+                            if (next === "GEMINI") setAiModel("gemini-2.0-flash");
+                            if (next === "CLAUDE") setAiModel("claude-3-5-sonnet-latest");
+                            if (next === "OPENAI") setAiModel("gpt-4o-mini");
+                          }}
+                          className="w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+                        >
+                          <option value="GEMINI">Google Gemini</option>
+                          <option value="CLAUDE">Anthropic Claude</option>
+                          <option value="OPENAI">OpenAI</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] text-slate-400">Model</label>
+                        <Input
+                          value={aiModel}
+                          onChange={(e) => setAiModel(e.target.value)}
+                          placeholder="Model identifier"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] text-slate-400">
+                          Replace API Key (encrypted at rest)
+                        </label>
+                        <Input
+                          type="password"
+                          value={aiApiKey}
+                          onChange={(e) => setAiApiKey(e.target.value)}
+                          placeholder="Leave blank to keep existing key"
+                        />
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="submit"
+                          size="sm"
+                          className="flex-1"
+                          disabled={saveAiConfigMutation.isPending}
+                        >
+                          {saveAiConfigMutation.isPending ? "Saving..." : "Save AI Config"}
+                        </Button>
+                        {aiConfigQuery.data?.has_api_key ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={saveAiConfigMutation.isPending}
+                            onClick={() =>
+                              saveAiConfigMutation.mutate({
+                                allow_code_egress: allowEgress,
+                                provider: aiProvider,
+                                model_name: aiModel.trim() || undefined,
+                                clear_api_key: true,
+                              })
+                            }
+                          >
+                            Clear Key
+                          </Button>
+                        ) : null}
+                      </div>
+                    </form>
                   ) : (
                     <p className="text-xs text-slate-500">
-                      Only the workspace owner can modify this setting.
+                      Only the workspace owner can modify external AI egress and provider keys.
                     </p>
                   )}
                 </CardContent>

@@ -13,6 +13,7 @@ from codemind_api.config import PlatformSettings, get_settings
 from codemind_api.core.exceptions import AppError, app_error_handler, validation_error_handler
 from codemind_api.core.logging import configure_logging
 from codemind_api.routers import (
+    ai,
     analysis,
     auth,
     health,
@@ -76,6 +77,7 @@ def create_app(settings: PlatformSettings | None = None) -> FastAPI:
     app.include_router(analysis.router, prefix=api_prefix)
     app.include_router(security.router, prefix=api_prefix)
     app.include_router(intelligence.router, prefix=api_prefix)
+    app.include_router(ai.router, prefix=api_prefix)
 
     return app
 

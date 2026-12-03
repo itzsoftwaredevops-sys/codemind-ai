@@ -395,6 +395,72 @@ export const DatabaseSchemaPayloadSchema = z.object({
 });
 export type DatabaseSchemaPayload = z.infer<typeof DatabaseSchemaPayloadSchema>;
 
+export const SupportedAiProviderSchema = z.enum(["GEMINI", "CLAUDE", "OPENAI"]);
+export type SupportedAiProvider = z.infer<typeof SupportedAiProviderSchema>;
+
+export const AiConfigSchema = z.object({
+  workspace_id: z.string().uuid(),
+  allow_code_egress: z.boolean(),
+  provider: SupportedAiProviderSchema,
+  model_name: z.string(),
+  is_enabled: z.boolean(),
+  has_api_key: z.boolean(),
+  key_hint: z.string().nullable().optional(),
+  updated_at: z.string().nullable().optional(),
+});
+export type AiConfig = z.infer<typeof AiConfigSchema>;
+
+export const AiCitationSchema = z.object({
+  file_path: z.string(),
+  start_line: z.number(),
+  end_line: z.number(),
+  symbol_name: z.string().nullable().optional(),
+  excerpt: z.string().default(""),
+});
+export type AiCitation = z.infer<typeof AiCitationSchema>;
+
+export const AiConversationSchema = z.object({
+  id: z.string().uuid(),
+  workspace_id: z.string().uuid(),
+  project_id: z.string().uuid(),
+  analysis_run_id: z.string().uuid().nullable().optional(),
+  user_id: z.string().uuid().nullable().optional(),
+  title: z.string(),
+  message_count: z.number(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+export type AiConversation = z.infer<typeof AiConversationSchema>;
+
+export const AiMessageSchema = z.object({
+  id: z.string().uuid(),
+  conversation_id: z.string().uuid(),
+  role: z.string(),
+  content: z.string(),
+  citations: z.array(AiCitationSchema),
+  provider: z.string(),
+  model: z.string(),
+  prompt_tokens: z.number(),
+  completion_tokens: z.number(),
+  created_at: z.string(),
+});
+export type AiMessage = z.infer<typeof AiMessageSchema>;
+
+export const AiConversationDetailSchema = z.object({
+  conversation: AiConversationSchema,
+  messages: z.array(AiMessageSchema),
+  ai_config: AiConfigSchema,
+});
+export type AiConversationDetail = z.infer<typeof AiConversationDetailSchema>;
+
+export const AiMessageExchangeSchema = z.object({
+  user_message: AiMessageSchema,
+  assistant_message: AiMessageSchema,
+  mode: z.string(),
+  egress_used: z.boolean(),
+});
+export type AiMessageExchange = z.infer<typeof AiMessageExchangeSchema>;
+
 export const LoginInputSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),

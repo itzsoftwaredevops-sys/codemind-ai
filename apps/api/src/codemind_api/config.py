@@ -32,6 +32,10 @@ class PlatformSettings(BaseSettings):
         default="change-me-generate-at-least-32-random-bytes",
         alias="JWT_SECRET_KEY",
     )
+    app_encryption_key: str = Field(
+        default="change-me-fernet-or-32-byte-base64-key",
+        alias="APP_ENCRYPTION_KEY",
+    )
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
     access_token_expire_minutes: int = Field(default=30, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
     refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
@@ -52,6 +56,10 @@ class PlatformSettings(BaseSettings):
         default=False,
         alias="AI_ALLOW_EXTERNAL_EGRESS_DEFAULT",
     )
+    default_ai_provider: str = Field(default="GEMINI", alias="DEFAULT_AI_PROVIDER")
+    gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
+    anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
+    openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -77,6 +85,7 @@ class PlatformSettings(BaseSettings):
             "API_PORT": "API_PORT",
             "CORS_ORIGINS": "CORS_ORIGINS",
             "JWT_SECRET_KEY": "JWT_SECRET_KEY",
+            "APP_ENCRYPTION_KEY": "APP_ENCRYPTION_KEY",
             "JWT_ALGORITHM": "JWT_ALGORITHM",
             "ACCESS_TOKEN_EXPIRE_MINUTES": "ACCESS_TOKEN_EXPIRE_MINUTES",
             "REFRESH_TOKEN_EXPIRE_DAYS": "REFRESH_TOKEN_EXPIRE_DAYS",
@@ -90,6 +99,10 @@ class PlatformSettings(BaseSettings):
             "MAX_ARCHIVE_FILES": "MAX_ARCHIVE_FILES",
             "JOB_DISPATCH_MODE": "JOB_DISPATCH_MODE",
             "AI_ALLOW_EXTERNAL_EGRESS_DEFAULT": "AI_ALLOW_EXTERNAL_EGRESS_DEFAULT",
+            "DEFAULT_AI_PROVIDER": "DEFAULT_AI_PROVIDER",
+            "GEMINI_API_KEY": "GEMINI_API_KEY",
+            "ANTHROPIC_API_KEY": "ANTHROPIC_API_KEY",
+            "OPENAI_API_KEY": "OPENAI_API_KEY",
         }
         for env_key, field_alias in mapping_keys.items():
             if env_key in source:

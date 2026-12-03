@@ -1,4 +1,8 @@
 import type {
+  AiConfig,
+  AiConversation,
+  AiConversationDetail,
+  AiMessageExchange,
   AnalysisRun,
   ApiEndpointsPayload,
   ArchitecturePayload,
@@ -15,6 +19,7 @@ import type {
   RepositoryFileContent,
   SecurityFinding,
   SecurityPayload,
+  SupportedAiProvider,
   TechnicalDebtPayload,
   User,
   VerificationStatus,
@@ -431,4 +436,51 @@ export const apiClient = {
 
   getRunDatabaseSchema: (runId: string) =>
     request<DatabaseSchemaPayload>(`/analysis-runs/${runId}/database-schema`),
+
+  getWorkspaceAiConfig: (workspaceId: string) =>
+    request<AiConfig>(`/workspaces/${workspaceId}/ai-config`),
+
+  updateWorkspaceAiConfig: (
+    workspaceId: string,
+    payload: {
+      allow_code_egress: boolean;
+      provider: SupportedAiProvider;
+      model_name?: string | undefined;
+      is_enabled?: boolean | undefined;
+      api_key?: string | undefined;
+      clear_api_key?: boolean | undefined;
+    }
+  ) =>
+    request<AiConfig>(`/workspaces/${workspaceId}/ai-config`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  listProjectConversations: (projectId: string) =>
+    request<AiConversation[]>(`/projects/${projectId}/conversations`),
+
+  createProjectConversation: (
+    projectId: string,
+    payload: { title?: string | undefined; analysis_run_id?: string | undefined }
+  ) =>
+    request<AiConversation>(`/projects/${projectId}/conversations`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getConversation: (conversationId: string) =>
+    request<AiConversationDetail>(`/conversations/${conversationId}`),
+
+  postConversationMessage: (
+    conversationId: string,
+    payload: {
+      content: string;
+      analysis_run_id?: string | undefined;
+      require_external_llm?: boolean | undefined;
+    }
+  ) =>
+    request<AiMessageExchange>(`/conversations/${conversationId}/messages`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };

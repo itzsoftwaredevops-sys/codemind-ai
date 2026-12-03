@@ -2,6 +2,21 @@
 
 All notable changes across development phases are documented in this file.
 
+## [0.7.0-phase6] — 2026-12-03 (Phase 6: AI Repository Copilot)
+
+### Added
+- **AI Intelligence Core (`packages/ai-core/src/ai_core`):**
+  - Implemented symbol/line-window repository code chunking with secret redaction, 1536-d deterministic feature-hash embeddings, and hybrid cosine + lexical ranking (`embeddings.py`).
+  - Added multi-provider REST adapters (`GeminiProvider`, `ClaudeProvider`, `OpenAIProvider`) decoupled behind `LLMProviderAdapter` (`providers.py`) with `httpx.Client` injection support.
+  - Built LangGraph `StateGraph` Copilot workflow (`copilot_agent.py`) enforcing workspace `allow_code_egress` privacy opt-in, prompt-injection data fencing (`<untrusted_repository_context>`), deterministic no-egress fallback (`LOCAL_GROUNDED`), and repository-bounded citation verification.
+- **Database, Encryption, Worker & REST API (`apps/api`, `apps/worker`):**
+  - Alembic migration `0006_phase6_ai_copilot.py` creating `provider_configurations`, `code_embeddings` (`pgvector` `Vector(1536)` on PostgreSQL / JSON on SQLite), `ai_conversations`, and `ai_messages`.
+  - Added Fernet key encryption helpers (`encrypt_secret`, `decrypt_secret`, `mask_secret_hint`) derived from `APP_ENCRYPTION_KEY`, and integrated `AnalysisJobStage.EMBED` into `ingestion_pipeline.py`.
+  - Added endpoints `GET`/`PUT /api/v1/workspaces/{workspace_id}/ai-config` (`WORKSPACE_OWNER+` update RBAC), `GET`/`POST /projects/{project_id}/conversations`, `GET /conversations/{conversation_id}`, and `POST /conversations/{conversation_id}/messages`.
+- **Frontend Copilot & Privacy UI (`apps/web`, `packages/shared`):**
+  - Added Copilot directory (`/copilot`), interactive per-run Copilot chat view (`/analysis/[runId]/copilot`) with verified file/line citation previews and token telemetry, plus Workspace AI privacy & encrypted API key controls (`/workspaces/[workspaceId]`).
+- **Tests:** Added `tests/unit/test_phase6_ai_core.py` (3 tests) and `tests/integration/test_phase6_copilot_api.py` (1 end-to-end RBAC, encryption, local/external Copilot, citation sanitization, and isolation test).
+
 ## [0.6.0-phase5] — 2026-12-03 (Phase 5: Architecture, API & Database Intelligence)
 
 ### Added

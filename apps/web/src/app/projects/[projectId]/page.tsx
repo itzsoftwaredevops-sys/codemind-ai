@@ -553,6 +553,11 @@ export default function ProjectDetailPage(): React.ReactElement {
                                     DB Schema
                                   </Button>
                                 </Link>
+                                <Link href={`/analysis/${run.id}/copilot`}>
+                                  <Button variant="outline" size="sm">
+                                    AI Copilot
+                                  </Button>
+                                </Link>
                               </div>
                             ) : null}
 

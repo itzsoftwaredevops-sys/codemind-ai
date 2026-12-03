@@ -25,13 +25,13 @@ jobs:
       - name: Install Python dependencies & QA tools
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ./packages/language-adapters -e ./packages/analysis-core -e ./apps/worker -e ./apps/api pytest ruff mypy
+          python -m pip install -e ./packages/language-adapters -e ./packages/analysis-core -e ./packages/ai-core -e ./apps/worker -e ./apps/api pytest ruff mypy
 
       - name: Run Ruff lint check
         run: ruff check .
 
       - name: Run mypy type check
-        run: mypy apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src
+        run: mypy apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src
 
       - name: Run unit & integration tests
         run: pytest tests -v

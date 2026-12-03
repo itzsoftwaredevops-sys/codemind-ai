@@ -14,7 +14,7 @@ if (Test-Path ".venv\Scripts\ruff.exe") {
 
 if (Test-Path ".venv\Scripts\mypy.exe") {
     Write-Host "Running mypy..."
-    .\.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src
+    .\.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 

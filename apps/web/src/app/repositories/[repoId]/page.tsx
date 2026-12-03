@@ -137,6 +137,11 @@ export default function RepositoryExplorerPage(): React.ReactElement {
                   DB Schema
                 </Button>
               </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/copilot`}>
+                <Button variant="secondary" size="sm">
+                  AI Copilot
+                </Button>
+              </Link>
             </>
           ) : null}
           {repo ? (
