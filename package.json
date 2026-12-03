@@ -15,6 +15,10 @@
     "build:web": "pnpm --filter @codemind/web build",
     "typecheck:web": "pnpm --filter @codemind/shared typecheck && pnpm --filter @codemind/ui typecheck && pnpm --filter @codemind/web typecheck",
     "lint:web": "pnpm --filter @codemind/web lint",
+    "test:e2e": "playwright test",
     "check:phase0": "pnpm run verify:env && pnpm run test:unit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

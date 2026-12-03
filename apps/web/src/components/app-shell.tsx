@@ -198,7 +198,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-[#060b16] text-slate-100">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-slate-800/90 bg-[#0b1120] p-4 lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 overflow-y-auto border-r border-slate-800/90 bg-[#0b1120] p-4 lg:block">
         {sidebarContent}
       </aside>
 
@@ -208,7 +208,7 @@ export function AppShell({
             className="fixed inset-0 bg-black/60"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-64 border-r border-slate-800 bg-[#0b1120] p-4">
+          <aside className="relative z-10 w-64 overflow-y-auto border-r border-slate-800 bg-[#0b1120] p-4">
             {sidebarContent}
           </aside>
         </div>
