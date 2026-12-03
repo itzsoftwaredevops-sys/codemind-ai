@@ -1,0 +1,91 @@
+name: CODEMIND AI Infra & Scanner Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  postgres-pgvector-celery:
+    name: PostgreSQL (pgvector), Redis & Celery Verification
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: codemind
+          POSTGRES_USER: codemind
+          POSTGRES_PASSWORD: ci_pg_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U codemind -d codemind"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      RUN_LIVE_INFRA_TESTS: "1"
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://codemind:ci_pg_password@localhost:5432/codemind
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+      CELERY_RESULT_BACKEND: redis://localhost:6379/2
+      JOB_DISPATCH_MODE: celery
+      STORAGE_ROOT: /tmp/codemind-ci-storage
+      JWT_SECRET_KEY: ci-live-infra-jwt-secret-key-at-least-32b
+      APP_ENCRYPTION_KEY: ci-live-infra-encryption-key-at-least-32b
+      COOKIE_SECURE: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ./packages/language-adapters -e ./packages/analysis-core -e ./packages/ai-core -e ./apps/worker -e ./apps/api pytest
+
+      - name: Enable pgvector extension & run Alembic migrations
+        run: |
+          mkdir -p /tmp/codemind-ci-storage
+          python -c "import psycopg; conn=psycopg.connect('postgresql://codemind:ci_pg_password@localhost:5432/codemind', autocommit=True); conn.execute('CREATE EXTENSION IF NOT EXISTS vector'); conn.close()"
+          (cd apps/api && alembic upgrade head)
+
+      - name: Launch background Celery worker & verify ping
+        run: |
+          celery -A codemind_worker.celery_app:celery_app worker --loglevel=info --detach --pidfile=/tmp/celery.pid --logfile=/tmp/celery.log
+          sleep 4
+          celery -A codemind_worker.celery_app:celery_app inspect ping --timeout 10
+
+      - name: Execute live PostgreSQL + pgvector + Redis + Celery test
+        run: pytest tests/integration/test_live_infra_postgres_celery.py -v
+
+  docker-worker-scanners:
+    name: Docker Worker & Real Semgrep/OSV Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build hardened worker image (Semgrep + OSV-Scanner)
+        run: docker build -f infrastructure/docker/worker.Dockerfile -t codemind-worker:ci .
+
+      - name: Verify live Semgrep, OSV-Scanner & Custom Rule scanners inside worker
+        run: docker run --rm -v "${{ github.workspace }}/scripts:/app/scripts:ro" codemind-worker:ci python /app/scripts/verify_live_scanners.py

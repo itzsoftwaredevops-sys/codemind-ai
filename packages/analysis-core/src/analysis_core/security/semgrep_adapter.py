@@ -116,10 +116,12 @@ class SemgrepScannerAdapter:
         *,
         binary_path: str | None = None,
         timeout_seconds: int = 180,
+        config: str = "auto",
         runner: SubprocessRunner | None = None,
     ) -> None:
         self._binary_path = binary_path or shutil.which("semgrep")
         self._timeout_seconds = timeout_seconds
+        self._config = config
         self._runner = runner or subprocess.run
 
     def scan(
@@ -139,7 +141,7 @@ class SemgrepScannerAdapter:
             "scan",
             "--json",
             "--config",
-            "auto",
+            self._config,
             "--no-git-ignore",
             "--quiet",
             str(repo_root),

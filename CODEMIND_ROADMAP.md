@@ -77,11 +77,11 @@
 - [x] Empirical B.Sc. thesis evaluation summary (`docs/research/PHASE9_EVALUATION_REPORT.md`) & research log update (`CODEMIND_RESEARCH_LOG.md`)
 - [x] Dockerfiles updated to install `packages/ai-core`, production hardening test (`tests/integration/test_phase9_security_and_benchmarks.py`), and `docs/development/PRODUCTION_DEPLOYMENT.md`
 
-## Phase 10 Checklist (`IN_PROGRESS`)
+## Phase 10 Checklist (`IN_PROGRESS — Awaiting CI Linux Infra Verification`)
 
 - [x] **Workstream 10.1:** Independent codebase & infrastructure audit (`docs/audit/PHASE10_CODEBASE_AUDIT.md`)
 - [x] **Workstream 10.2:** Documentation reconciliation (`README.md`, `CODEMIND_*.md`, `docs/development/IMPLEMENTATION_ROADMAP.md`)
-- [ ] **Workstream 10.3 & 10.4:** Live PostgreSQL/`pgvector`, Redis/Celery retry idempotency, Dockerfiles (`semgrep` + `osv-scanner`), and real scanner verification (`SECURITY_SCANNER_VERIFICATION.md`)
-- [ ] **Workstream 10.5:** Playwright browser End-to-End testing against live API + Next.js servers
-- [ ] **Workstream 10.6 & 10.7:** `P0`/`P1`/`P2` security & AI hardening (`GitHubConnector`, `GeminiProvider`, auth rate limiting, `pgvector` SQL query pushdown, `postcss`/`next` advisories, `PHASE10_SECURITY_ASSESSMENT.md`)
-- [ ] **Workstream 10.8 & 10.9:** Expanded Small (`~100`), Medium (`~1,000`), Large (`~5,000`) file benchmarks (`PHASE10_PERFORMANCE_RESULTS.md`) and production deployment kit + `v1.0.0-rc.1` release gate
+- [x] **Workstream 10.5:** Playwright browser End-to-End suite (`tests/e2e/codemind.e2e.spec.ts`) executed against live FastAPI + Next.js servers (Workflows A–G passed)
+- [x] **Workstream 10.6 & 10.7:** `P0`/`P1`/`P2` security & AI hardening (`GitHubConnector`, `GeminiProvider` + LLM retries, auth rate limiting, worker retry idempotency, `pgvector` SQL query pushdown, `postcss` advisories, `PHASE10_SECURITY_ASSESSMENT.md`)
+- [x] **Workstream 10.8 & 10.9:** Expanded `100` / `1,000` / `5,000`-file scale benchmarks (`PHASE10_PERFORMANCE_RESULTS.md`), single-pass `indexer.py` optimization, Nginx TLS template, backup/restore scripts
+- [ ] **Workstream 10.3 & 10.4 (CI Trigger Pending):** Live PostgreSQL/`pgvector`, Redis/Celery worker, and real `Semgrep` + `OSV-Scanner` execution via [`.github/workflows/ci-infra-and-scanners.yml`](./.github/workflows/ci-infra-and-scanners.yml) & `v1.0.0-rc.1` tag sign-off

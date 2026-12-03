@@ -5,12 +5,18 @@ All notable changes across development phases are documented in this file.
 ## [Unreleased — Phase 10] — 2026-12-03 (Production Hardening & Independent Verification)
 
 ### Added & Updated
-- **Workstream 10.1 — Independent Codebase Audit (`docs/audit/PHASE10_CODEBASE_AUDIT.md`):**
-  - Completed feature-by-feature verification inventory against commit `70bff0e` classifying every module strictly (`VERIFIED`, `PARTIALLY_IMPLEMENTED`, `IMPLEMENTED_NOT_VERIFIED`).
-  - Documented prioritized `P0`–`P3` findings, local host vs Docker/Linux tooling gaps, and `pnpm audit --prod` advisories (`5` transitive vulnerabilities in `postcss` via `next`).
-- **Workstream 10.2 — Documentation Reconciliation (`README.md`, `CODEMIND_*.md`, `docs/development/IMPLEMENTATION_ROADMAP.md`):**
-  - Replaced stale Phase 0 `README.md` with full verified platform overview, stack manifest, installation, local/Docker startup, `.env.example` contract, testing, security/privacy statement, research summary, known limitations, contribution guide, and MIT license.
-  - Synchronized root `CODEMIND_ROADMAP.md` and `docs/development/IMPLEMENTATION_ROADMAP.md`, cleared outdated `KI-002` text, fixed `KI-005` reference in `CODEMIND_TEST_REPORT.md`, and logged `P0`–`P2` remediation targets cleanly.
+- **Workstream 10.1 & 10.2 — Audit & Documentation Reconciliation (`e37e279`):**
+  - Completed feature-by-feature codebase audit (`docs/audit/PHASE10_CODEBASE_AUDIT.md`) and replaced stale `README.md`, reconciled roadmaps, `CODEMIND_KNOWN_ISSUES.md`, and living docs.
+- **Workstreams 10.6 & 10.7 — Security & Worker Hardening (`8f9aafd`, `docs/audit/PHASE10_SECURITY_ASSESSMENT.md`):**
+  - Added `validate_github_ref`, URL encoding, and redirect host allowlisting in `GitHubConnector`.
+  - Added strict `validate_model_name` allowlist across `GeminiProvider`/`ClaudeProvider`/`OpenAIProvider`/API config and shared HTTP `429`/`5xx` exponential backoff retries.
+  - Added idempotent run artifact cleanup (`_reset_run_artifacts`), per-stage job failure attribution (`_mark_stage_failed`), and safe archive cleanup across Celery retries.
+  - Added `SlidingWindowRateLimiter` on `/register`, `/login`, `/password-reset/request`, global `unhandled_error_handler`, `pgvector` `<=>` SQL cosine pushdown in `ai_service.py`, `401` refresh retry in `downloadBlob`, non-root Docker users, service `healthcheck` directives, `Semgrep`/`OSV-Scanner` installs in `worker.Dockerfile`, and `postcss >= 8.5.23` override clearing all 4 `postcss` advisories.
+- **Workstream 10.5 — Real-Stack Playwright Browser E2E (`82ce6bf`):**
+  - Implemented `playwright.config.ts`, `scripts/e2e_api_server.py`, and `tests/e2e/codemind.e2e.spec.ts` covering Authentication (`A`), Workspaces/Projects/ZIP+GitHub/Analysis/Copilot/Reports+PDF+MD Downloads/Compare (`B-F`), and Cross-Tenant Isolation (`G`) in Chromium, plus fixed sidebar viewport overflow in `app-shell.tsx`.
+- **Workstreams 10.3, 10.4, 10.8 & 10.9 — Scale Performance, Scanner Verification & Ops Kit:**
+  - Built `scripts/run_scale_benchmarks.py` measuring `100`, `1,000`, and `5,000`-file synthetic multi-language repos (`docs/research/evidence/PHASE10_PERFORMANCE_RESULTS.md`) and optimized `index_repository` (`os.scandir` + single-pass `_inspect_file`, cutting `Small` runtime by `39%` and `Medium` by `29%`).
+  - Added `infrastructure/nginx/codemind.conf`, `scripts/backup_postgres.sh`, `scripts/restore_postgres.sh`, `docs/audit/SECURITY_SCANNER_VERIFICATION.md`, `tests/integration/test_live_infra_postgres_celery.py`, `scripts/verify_live_scanners.py`, and `.github/workflows/ci-infra-and-scanners.yml`.
 
 ## [1.0.0-phase9] — 2026-12-03 (Phase 9: Research Evaluation & Production Readiness)
 

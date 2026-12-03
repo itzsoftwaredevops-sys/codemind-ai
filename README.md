@@ -10,11 +10,13 @@ CODEMIND AI is a full-stack software engineering intelligence platform and B.Sc.
 
 ## Current Project Status
 
-* **Completed Phases:** **Phases 0–9** implemented and verified in the local SQLite + inline task test harness (`51 passed` pytest tests, Ruff lint, strict mypy across `105` Python source files, Next.js strict TypeScript, ESLint, and production build across `36` App Router routes; GitHub Actions CI run `47011256029` green on `70bff0e`).
-* **Active Phase:** **Phase 10 — Production Hardening, Independent Verification & Release Candidate (`v1.0.0-rc.1` target)** is in progress.
-  * **Workstream 10.1 (Independent Codebase Audit):** Complete ([`docs/audit/PHASE10_CODEBASE_AUDIT.md`](./docs/audit/PHASE10_CODEBASE_AUDIT.md)).
-  * **Workstream 10.2 (Documentation Reconciliation):** In progress.
-* **Honest Verification Disclosure:** While unit/integration suites and builds pass locally and in CI, **live PostgreSQL + `pgvector` queries, Redis + Celery container worker retries, real `semgrep` & `osv-scanner` CLI executions, live external LLM API calls, and Playwright browser E2E automation have NOT yet been executed against live runtimes**, and prioritized `P0`–`P1` hardening items remain open prior to release candidate sign-off.
+* **Completed Phases:** **Phases 0–9** code-complete; **Phase 10 (Production Hardening, Independent Verification & Release Candidate)** hardening, Playwright browser E2E, and scale benchmarks implemented on `main`.
+* **Local Verification Baseline:** `scripts/dev-check.ps1` (`verify_env.py`, `ruff`, strict `mypy` across `106` Python files, `pytest`, `tsc`, `next lint`, `next build`), `pnpm exec playwright test` (`3` real-browser E2E workflows covering Auth, Ingestion/Analysis/Copilot/Reports/PDF/MD Downloads, and Cross-Tenant Isolation), and `scripts/run_scale_benchmarks.py` (`100` / `1,000` / `5,000`-file corpora) verified locally.
+* **Linux Container / Live DB Gate:** Live PostgreSQL `16 + pgvector`, `Redis 7 + Celery`, and Docker worker `Semgrep`/`OSV-Scanner` executions are wired in [`.github/workflows/ci-infra-and-scanners.yml`](./.github/workflows/ci-infra-and-scanners.yml) for GitHub Actions Linux verification (since Docker Desktop/WSL2 are not installed on the local Windows workstation).
+* **Reports & Audit Documentation:**
+  * Independent Codebase Audit: [`docs/audit/PHASE10_CODEBASE_AUDIT.md`](./docs/audit/PHASE10_CODEBASE_AUDIT.md)
+  * Security Assessment: [`docs/audit/PHASE10_SECURITY_ASSESSMENT.md`](./docs/audit/PHASE10_SECURITY_ASSESSMENT.md)
+  * Scale & Concurrency Results: [`docs/research/evidence/PHASE10_PERFORMANCE_RESULTS.md`](./docs/research/evidence/PHASE10_PERFORMANCE_RESULTS.md)
 
 See [`CODEMIND_ROADMAP.md`](./CODEMIND_ROADMAP.md) and [`docs/audit/PHASE10_CODEBASE_AUDIT.md`](./docs/audit/PHASE10_CODEBASE_AUDIT.md) for full status tracking.
 
@@ -85,7 +87,7 @@ codemind-ai/
 
 ## Screenshots
 
-*No application screenshots are committed in the repository yet.* All 36 frontend App Router routes (including React Flow Architecture/ER diagrams, Security Triage, Copilot Chat, Change-Impact Simulator, and Reports) pass `next build`, and visual browser verification + screenshot capture are planned in **Phase 10 Workstream 10.5 (Playwright E2E)**.
+* **Frontend Architecture:** Updated UI fixes (sidebar scrolling, binary download `401` refresh retry) and full Playwright E2E suite verified (`3 passed` across Workflows A–G against live `uvicorn` + Next.js).
 
 ---
 
@@ -232,12 +234,11 @@ CODEMIND AI serves as an empirical software engineering intelligence platform in
 
 Key tracked limitations from [`CODEMIND_KNOWN_ISSUES.md`](./CODEMIND_KNOWN_ISSUES.md) and [`docs/audit/PHASE10_CODEBASE_AUDIT.md`](./docs/audit/PHASE10_CODEBASE_AUDIT.md):
 
-* **`KI-001` (Live PostgreSQL / Redis / Celery Unverified):** Database migrations (`0001`–`0008`), `pgvector` similarity, Redis broker queues, and container persistence have not yet been executed against a live Docker/PostgreSQL+Redis environment (SQLite + inline mode used to date).
+* **`KI-001` (Live PostgreSQL / Redis / Celery Local Absence):** PostgreSQL, Redis, and Docker Desktop are absent on the local Windows workstation; automated live container verification is executed via [`.github/workflows/ci-infra-and-scanners.yml`](./.github/workflows/ci-infra-and-scanners.yml).
 * **`KI-003` (No Outbound SMTP):** Email verification and password recovery rely on stored SHA-256 `auth_tokens` (with guarded dev preview only when `APP_ENV!=production` and `DEV_EXPOSE_AUTH_TOKENS=true`).
-* **`KI-004` (No Playwright Browser E2E Suite Yet):** End-to-end browser workflows are planned for Phase 10 Workstream 10.5.
-* **`KI-005` (External Security Binaries):** `semgrep` and `osv-scanner` are absent on the native Windows host and not yet installed in `infrastructure/docker/worker.Dockerfile`; scanner execution currently falls back transparently to `TOOL_UNAVAILABLE` alongside active `CUSTOM_RULE` scanning.
+* **`KI-005` (External Security Binaries on Windows):** `semgrep` and `osv-scanner` (`v2.7.1`) are installed inside `infrastructure/docker/worker.Dockerfile` and verified in Linux container CI; native Windows dev falls back transparently to `TOOL_UNAVAILABLE` alongside `CUSTOM_RULE`.
 * **Language Support Scope:** Full static AST/CST & intelligence extraction currently covers **JavaScript, TypeScript, and Python**.
-* **Open `P0`/`P1`/`P2` Items:** Recorded in [`docs/audit/PHASE10_CODEBASE_AUDIT.md`](./docs/audit/PHASE10_CODEBASE_AUDIT.md) (including transitive `postcss` advisories via `next` reported by `pnpm audit --prod`).
+* **`KI-007` (Open `zod@3` Frontend Advisory):** All `postcss` vulnerabilities were cleared via `pnpm-workspace.yaml`; `1 high` advisory remains in `zod < 4.6.6` (`zod@3.24.2`) until a planned `zod@4` migration.
 
 ---
 

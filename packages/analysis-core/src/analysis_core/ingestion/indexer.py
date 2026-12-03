@@ -134,37 +134,40 @@ class RepositoryIndexResult:
     total_bytes: int
 
 
-def _is_binary_file(file_path: Path, extension: str) -> bool:
-    if extension.lower() in BINARY_EXTENSIONS:
-        return True
-    try:
-        with file_path.open("rb") as fh:
-            sample = fh.read(8192)
-    except OSError:
-        return True
-    return b"\x00" in sample
-
-
-def _count_lines_and_hash(file_path: Path, is_binary: bool) -> tuple[int, str]:
+def _inspect_file(file_path: Path, extension: str) -> tuple[bool, int, str]:
+    """Read a file in a single streaming pass to detect binary data, count lines, and hash."""
+    known_binary = extension.lower() in BINARY_EXTENSIONS
     hasher = hashlib.sha256()
     line_count = 0
     ends_with_newline = False
     has_bytes = False
+    is_binary = known_binary
 
-    with file_path.open("rb") as fh:
-        while True:
-            chunk = fh.read(65_536)
-            if not chunk:
-                break
-            has_bytes = True
-            hasher.update(chunk)
-            if not is_binary:
-                line_count += chunk.count(b"\n")
-                ends_with_newline = chunk.endswith(b"\n")
+    try:
+        with file_path.open("rb") as fh:
+            first_chunk = fh.read(65_536)
+            if first_chunk:
+                has_bytes = True
+                hasher.update(first_chunk)
+                if not is_binary and b"\x00" in first_chunk[:8192]:
+                    is_binary = True
+                if not is_binary:
+                    line_count += first_chunk.count(b"\n")
+                    ends_with_newline = first_chunk.endswith(b"\n")
+                while True:
+                    chunk = fh.read(65_536)
+                    if not chunk:
+                        break
+                    hasher.update(chunk)
+                    if not is_binary:
+                        line_count += chunk.count(b"\n")
+                        ends_with_newline = chunk.endswith(b"\n")
+    except OSError:
+        return True, 0, ""
 
     if not is_binary and has_bytes and not ends_with_newline:
         line_count += 1
-    return line_count, hasher.hexdigest()
+    return is_binary, line_count, hasher.hexdigest()
 
 
 def _is_manifest_file(relative_posix: str) -> bool:
@@ -182,50 +185,49 @@ def index_repository(repo_root: Path) -> RepositoryIndexResult:
     ignored_count = 0
     total_bytes = 0
 
-    for current_dir, dirnames, filenames in os.walk(repo_root, followlinks=False):
-        current_path = Path(current_dir)
-        rel_dir = current_path.relative_to(repo_root)
-        dir_parts_lower = {part.lower() for part in rel_dir.parts}
-        in_ignored_dir = bool(dir_parts_lower & IGNORED_DIRS)
+    def _walk(current_path: Path, rel_prefix: str, in_ignored_dir: bool) -> None:
+        nonlocal ignored_count, total_bytes
+        dir_entries: list[os.DirEntry[str]] = []
+        file_entries: list[os.DirEntry[str]] = []
+        try:
+            with os.scandir(current_path) as it:
+                for entry in it:
+                    if entry.is_symlink():
+                        continue
+                    if entry.is_dir(follow_symlinks=False):
+                        dir_entries.append(entry)
+                    elif entry.is_file(follow_symlinks=False):
+                        file_entries.append(entry)
+        except OSError:
+            return
 
-        # Prune ignored directories early so we don't traverse huge node_modules/.git trees
-        kept_dirs: list[str] = []
-        for d in sorted(dirnames):
-            candidate = current_path / d
-            if candidate.is_symlink():
+        file_entries.sort(key=lambda e: e.name)
+        for fentry in file_entries:
+            rel_posix = f"{rel_prefix}/{fentry.name}" if rel_prefix else fentry.name
+            ext = PurePosixPath(fentry.name).suffix.lower()
+            try:
+                size_bytes = fentry.stat(follow_symlinks=False).st_size
+            except OSError:
                 continue
-            if d.lower() in IGNORED_DIRS:
-                ignored_count += 1
-                continue
-            kept_dirs.append(d)
-        dirnames[:] = kept_dirs
-
-        for fname in sorted(filenames):
-            fpath = current_path / fname
-            if fpath.is_symlink() or not fpath.is_file():
-                continue
-
-            rel_posix = fpath.relative_to(repo_root).as_posix()
-            ext = PurePosixPath(rel_posix).suffix.lower()
-            size_bytes = fpath.stat().st_size
-            is_bin = _is_binary_file(fpath, ext)
-            line_count, digest = _count_lines_and_hash(fpath, is_bin)
+            fpath = Path(fentry.path)
+            is_bin, line_count, digest = _inspect_file(fpath, ext)
             language, tier = detect_language(rel_posix)
             is_manifest = not in_ignored_dir and _is_manifest_file(rel_posix)
 
-            record = IndexedFile(
-                path=rel_posix,
-                extension=ext,
-                language=language,
-                support_tier=tier,
-                size_bytes=size_bytes,
-                line_count=line_count,
-                sha256=digest,
-                is_binary=is_bin,
-                is_ignored=in_ignored_dir,
-                is_manifest=is_manifest,
+            indexed.append(
+                IndexedFile(
+                    path=rel_posix,
+                    extension=ext,
+                    language=language,
+                    support_tier=tier,
+                    size_bytes=size_bytes,
+                    line_count=line_count,
+                    sha256=digest,
+                    is_binary=is_bin,
+                    is_ignored=in_ignored_dir,
+                    is_manifest=is_manifest,
+                )
             )
-            indexed.append(record)
             total_bytes += size_bytes
 
             if is_manifest:
@@ -239,6 +241,16 @@ def index_repository(repo_root: Path) -> RepositoryIndexResult:
                 agg.file_count += 1
                 agg.line_count += line_count
                 agg.byte_count += size_bytes
+
+        dir_entries.sort(key=lambda e: e.name)
+        for dentry in dir_entries:
+            if dentry.name.lower() in IGNORED_DIRS:
+                ignored_count += 1
+                continue
+            sub_rel = f"{rel_prefix}/{dentry.name}" if rel_prefix else dentry.name
+            _walk(Path(dentry.path), sub_rel, in_ignored_dir)
+
+    _walk(repo_root, "", False)
 
     languages = sorted(lang_map.values(), key=lambda item: (-item.file_count, item.language))
     analyzed_files = sum(1 for item in indexed if not item.is_ignored)

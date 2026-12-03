@@ -1,0 +1,99 @@
+{
+  "executed_at": "2026-12-03T14:17:30.444966+00:00",
+  "host": {
+    "platform": "Windows-11-10.0.22000-SP0",
+    "python": "3.14.5",
+    "cpu_count": 8
+  },
+  "scale_cases": [
+    {
+      "category": "Small (~100 files)",
+      "target_source_files": 100,
+      "indexed_total_files": 102,
+      "parsed_source_files": 100,
+      "total_loc": 660,
+      "architecture_edges": 98,
+      "api_endpoints": 3,
+      "embedding_chunks": 105,
+      "copilot_citations_returned": 4,
+      "markdown_bytes": 5250,
+      "pdf_bytes": 4660,
+      "peak_memory_mb": 6.32,
+      "cpu_time_ms": 1296.88,
+      "timings_ms": {
+        "zip_extract": 168.01,
+        "index": 143.87,
+        "static_parse_and_graph": 135.18,
+        "security_and_debt": 62.55,
+        "api_and_db_intel": 70.52,
+        "chunk_and_embed": 445.1,
+        "ai_local_rag": 153.61,
+        "recs_and_report_pdf": 223.28,
+        "total_wall": 1402.6
+      }
+    },
+    {
+      "category": "Medium (~1,000 files)",
+      "target_source_files": 1000,
+      "indexed_total_files": 1002,
+      "parsed_source_files": 1000,
+      "total_loc": 6598,
+      "architecture_edges": 998,
+      "api_endpoints": 25,
+      "embedding_chunks": 1027,
+      "copilot_citations_returned": 4,
+      "markdown_bytes": 5531,
+      "pdf_bytes": 4727,
+      "peak_memory_mb": 53.89,
+      "cpu_time_ms": 10859.38,
+      "timings_ms": {
+        "zip_extract": 3096.22,
+        "index": 3522.62,
+        "static_parse_and_graph": 1162.1,
+        "security_and_debt": 453.43,
+        "api_and_db_intel": 650.14,
+        "chunk_and_embed": 4348.44,
+        "ai_local_rag": 1142.14,
+        "recs_and_report_pdf": 369.07,
+        "total_wall": 14744.58
+      }
+    },
+    {
+      "category": "Large (~5,000 files)",
+      "target_source_files": 5000,
+      "indexed_total_files": 5002,
+      "parsed_source_files": 5000,
+      "total_loc": 32998,
+      "architecture_edges": 4998,
+      "api_endpoints": 125,
+      "embedding_chunks": 1200,
+      "copilot_citations_returned": 4,
+      "markdown_bytes": 5551,
+      "pdf_bytes": 4729,
+      "peak_memory_mb": 83.08,
+      "cpu_time_ms": 28515.62,
+      "timings_ms": {
+        "zip_extract": 6782.51,
+        "index": 60353.76,
+        "static_parse_and_graph": 5903.54,
+        "security_and_debt": 2328.91,
+        "api_and_db_intel": 3362.75,
+        "chunk_and_embed": 5159.73,
+        "ai_local_rag": 1203.44,
+        "recs_and_report_pdf": 538.45,
+        "total_wall": 85633.56
+      }
+    }
+  ],
+  "concurrency": {
+    "concurrent_jobs": 4,
+    "files_per_repo": 100,
+    "combined_wall_ms": 4284.74,
+    "per_job_wall_ms": [
+      3295.74,
+      3411.17,
+      2974.95,
+      2768.26
+    ]
+  }
+}

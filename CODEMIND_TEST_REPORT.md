@@ -41,3 +41,27 @@ This document records **only actually executed tests, linters, type checks, and 
 | Monorepo & Hygiene | `.\.venv\Scripts\python.exe scripts/verify_env.py` | PASS (exit 0) | Verified 20 directories and 29 files after Workstream 10.1 audit doc creation |
 | Frontend Dependency Audit | `pnpm audit --prod` | FINDINGS (exit 1) | `5 vulnerabilities found` (`2 moderate`, `3 high` — transitive `postcss` advisories via `next`) |
 | Host Tooling Availability | `Get-Command docker, psql, redis-cli, semgrep, osv-scanner` | UNAVAILABLE | None present on native Windows host; WSL has no installed distros |
+
+---
+
+## Latest Run: Phase 10 Hardening, Playwright E2E & Scale Evaluation
+
+- **Date:** 2026-12-03
+- **Environment:** Windows 11 (`Windows-11-10.0.22000-SP0`), Python `3.14.5`, Node.js `v24.19.0`, pnpm `12.8.1`, Chrome/Playwright `1.65.2`
+
+| Check | Command | Result | Scope & Observed Output |
+| :--- | :--- | :---: | :--- |
+| Monorepo & Hygiene | `.\.venv\Scripts\python.exe scripts/verify_env.py` | PASS (exit 0) | Verified `20` directories and `29` files |
+| Python Lint | `.\.venv\Scripts\ruff.exe check .` | PASS (exit 0) | `All checks passed!` across all packages, apps, scripts, and tests |
+| Python Type Check | `.\.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src` | PASS (exit 0) | `Success: no issues found in 106 source files` |
+| Python Unit & Integration Tests | `.\.venv\Scripts\python.exe -m pytest tests -v` | `63 passed, 1 skipped` (exit 0) | `63` unit/integration tests passed; `test_live_infra_postgres_celery.py` skipped locally (`RUN_LIVE_INFRA_TESTS != 1`) |
+| Playwright Browser E2E | `pnpm exec playwright test` | PASS (`3 passed`, `2.0m`) | Real Chromium driving live `uvicorn` (`localhost:8100`) + Next.js (`localhost:3100`): Workflows `A` (Auth/Verify/Reset), `B-F` (Workspaces/Projects/ZIP/Explorer/Analysis/Copilot/13-Sec MD & `%PDF-` Downloads/Compare), `G` (Cross-Tenant `403` isolation) |
+| Frontend Typecheck / Lint / Build | `pnpm run typecheck:web && pnpm run lint:web && pnpm run build:web` | PASS (exit 0) | `tsc --noEmit` strict, `No ESLint warnings or errors`, `next build` compiled `36` routes (`Next.js 15.5.29`) |
+| Scale & Concurrency Benchmarks | `.\.venv\Scripts\python.exe scripts/run_scale_benchmarks.py --write-evidence` | PASS (exit 0) | Small (`102` files): `1402.6 ms`, `6.32 MB`; Medium (`1,002` files): `14744.58 ms`, `53.89 MB`; Large (`5,002` files): `85633.56 ms`, `83.08 MB`; `4` concurrent jobs: `4284.74 ms` (`PHASE10_PERFORMANCE_RESULTS.md`) |
+| Frontend Dependency Audit | `pnpm audit --prod` | FINDINGS (exit 1) | `postcss` advisories reduced from `4` to `0` (`pnpm-workspace.yaml` override); `1 high` advisory remains in `zod < 4.6.6` (`KI-007`) |
+
+### Not Tested Locally (Scheduled in `.github/workflows/ci-infra-and-scanners.yml`)
+
+- **Live PostgreSQL `16 + pgvector`, `Redis 7` & Celery Worker Retries:** Skipped locally (`test_live_infra_postgres_celery.py`) due to absent Docker/Postgres/Redis; scheduled to execute automatically against live service containers in GitHub Actions.
+- **Live Linux `semgrep` & `osv-scanner` (`v2.7.1`) Binary Scans:** Scheduled via `docker-worker-scanners` job running `scripts/verify_live_scanners.py` inside `worker.Dockerfile`.
+- **Live External LLM Provider APIs (Gemini / Claude / OpenAI):** Not called over public internet (no owner API keys configured); adapters & `429`/`5xx` retries verified with `httpx.MockTransport` alongside live `LOCAL_EXTRACTIVE` RAG.
