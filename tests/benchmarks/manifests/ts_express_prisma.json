@@ -1,0 +1,20 @@
+{
+  "name": "ts_express_prisma",
+  "repo_dir": "tests/benchmarks/repos/ts_express_prisma",
+  "expected_languages": ["TypeScript"],
+  "expected_architecture_edges": [
+    {"source_file": "src/services/orderService.ts", "target_file": "src/db/client.ts"},
+    {"source_file": "src/routes/orders.ts", "target_file": "src/services/orderService.ts"}
+  ],
+  "expected_api_endpoints": [
+    {"http_method": "GET", "route_path": "/orders"},
+    {"http_method": "POST", "route_path": "/orders"}
+  ],
+  "expected_db_relationships": [
+    {"source_table": "Order", "target_table": "Account", "is_declared": true}
+  ],
+  "expected_security_findings": [],
+  "copilot_queries": [
+    "Explain buildOrderSummary and normalizeAmount in this TypeScript service."
+  ]
+}

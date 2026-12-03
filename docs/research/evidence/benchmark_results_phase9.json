@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-12-03T01:12:32.450634+00:00",
+  "git_commit": "40e8744",
+  "environment": {
+    "os": "Windows-11-10.0.22000-SP0",
+    "python_version": "3.14.5",
+    "external_binaries": {
+      "semgrep": "not_installed_on_windows_host",
+      "osv_scanner": "not_installed_on_windows_host"
+    }
+  },
+  "benchmarks": [
+    {
+      "benchmark": "js_mixed_controls",
+      "files_indexed": 2,
+      "rq1_architecture_edges": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq1_api_endpoints": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq1_db_relationships": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq2_security_findings": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq3_ai_grounding": {
+        "queries_tested": 1,
+        "total_citations": 2,
+        "valid_citations": 2,
+        "citation_validity_rate": 1.0,
+        "hallucinated_citation_rejected": true
+      },
+      "artifacts_generated": {
+        "report_sections": 13,
+        "pdf_bytes": 4621,
+        "refactoring_recommendations": 1,
+        "testing_gaps": 1
+      },
+      "timings_ms": {
+        "index": 6.72,
+        "static_analysis": 29.59,
+        "security_and_debt": 43.75,
+        "api_and_db": 4.02,
+        "chunk_and_embed": 10.29,
+        "recommendations_and_pdf_report": 239.07,
+        "total_ms": 333.44
+      }
+    },
+    {
+      "benchmark": "py_fastapi_service",
+      "files_indexed": 6,
+      "rq1_architecture_edges": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq1_api_endpoints": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq1_db_relationships": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq2_security_findings": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq3_ai_grounding": {
+        "queries_tested": 2,
+        "total_citations": 8,
+        "valid_citations": 8,
+        "citation_validity_rate": 1.0,
+        "hallucinated_citation_rejected": true
+      },
+      "artifacts_generated": {
+        "report_sections": 13,
+        "pdf_bytes": 5013,
+        "refactoring_recommendations": 3,
+        "testing_gaps": 5
+      },
+      "timings_ms": {
+        "index": 10.39,
+        "static_analysis": 21.09,
+        "security_and_debt": 32.0,
+        "api_and_db": 12.21,
+        "chunk_and_embed": 30.79,
+        "recommendations_and_pdf_report": 189.79,
+        "total_ms": 296.27
+      }
+    },
+    {
+      "benchmark": "ts_express_prisma",
+      "files_indexed": 5,
+      "rq1_architecture_edges": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq1_api_endpoints": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq1_db_relationships": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq2_security_findings": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rq3_ai_grounding": {
+        "queries_tested": 1,
+        "total_citations": 4,
+        "valid_citations": 4,
+        "citation_validity_rate": 1.0,
+        "hallucinated_citation_rejected": true
+      },
+      "artifacts_generated": {
+        "report_sections": 13,
+        "pdf_bytes": 4639,
+        "refactoring_recommendations": 0,
+        "testing_gaps": 1
+      },
+      "timings_ms": {
+        "index": 8.33,
+        "static_analysis": 24.16,
+        "security_and_debt": 23.57,
+        "api_and_db": 2.63,
+        "chunk_and_embed": 11.31,
+        "recommendations_and_pdf_report": 96.5,
+        "total_ms": 166.5
+      }
+    }
+  ],
+  "aggregate_micro": {
+    "rq1_architecture_edges": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "rq1_api_endpoints": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "rq1_db_relationships": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "rq2_security_findings_custom_rules": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  }
+}

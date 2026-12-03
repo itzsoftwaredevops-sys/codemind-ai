@@ -1,0 +1,16 @@
+{
+  "name": "js_mixed_controls",
+  "repo_dir": "tests/benchmarks/repos/js_mixed_controls",
+  "expected_languages": ["JavaScript"],
+  "expected_architecture_edges": [
+    {"source_file": "src/legacy_eval.js", "target_file": "src/utils.js"}
+  ],
+  "expected_api_endpoints": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [
+    {"file_path": "src/legacy_eval.js", "rule_id": "custom.js.eval_usage"}
+  ],
+  "copilot_queries": [
+    "Explain runDynamicPreview and sanitizeLabel."
+  ]
+}

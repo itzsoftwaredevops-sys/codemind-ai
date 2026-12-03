@@ -2,6 +2,17 @@
 
 All notable changes across development phases are documented in this file.
 
+## [1.0.0-phase9] — 2026-12-03 (Phase 9: Research Evaluation & Production Readiness)
+
+### Added
+- **Benchmark Corpus & Empirical Evaluation (`tests/benchmarks/`, `scripts/run_benchmarks.py`, `docs/research/`):**
+  - Created three labeled ground-truth repositories (`py_fastapi_service`, `ts_express_prisma`, `js_mixed_controls`) covering architecture edges, FastAPI/Express endpoints, SQLAlchemy/Prisma relationships, seeded `CUSTOM_RULE` CWE patterns, clean negative controls, and Copilot queries.
+  - Built reproducible evaluation script `scripts/run_benchmarks.py` emitting `docs/research/evidence/benchmark_results_phase9.json` and documented results honestly in `docs/research/PHASE9_EVALUATION_REPORT.md` and `CODEMIND_RESEARCH_LOG.md`.
+- **Production Hardening & Deployment Docs (`infrastructure/docker/*`, `docs/development/PRODUCTION_DEPLOYMENT.md`):**
+  - Updated `api.Dockerfile` and `worker.Dockerfile` to install `packages/ai-core` in container builds and updated `/api/v1/health` (`phase: "phase9"`).
+  - Documented production TLS, cookie, encryption key, AI egress opt-in, PostgreSQL `pgvector`, and Celery worker checklist.
+- **Tests:** Added `tests/integration/test_phase9_security_and_benchmarks.py` verifying empirical RQ1–RQ3 accuracy/grounding thresholds and `APP_ENV=production` token exposure suppression.
+
 ## [0.9.0-phase8] — 2026-12-03 (Phase 8: Reporting & Collaboration)
 
 ### Added

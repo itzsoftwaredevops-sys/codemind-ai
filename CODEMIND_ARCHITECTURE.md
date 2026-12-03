@@ -6,7 +6,7 @@
 
 **Modular Monolith (`apps/api`) + Independent Background Workers (`apps/worker`) + Dedicated Frontend (`apps/web`)**, backed by **PostgreSQL (with `pgvector`)** and **Redis**.
 
-## Implemented State (Through Phase 8)
+## Implemented State (Through Phase 9 — Platform Complete)
 
 - **Language Adapters (`packages/language-adapters`):** `PythonAdapter` (Python `ast` + Tree-sitter fallback) and `JsTsAdapter` (Tree-sitter JS/TS/TSX).
 - **Analysis Core (`packages/analysis-core`):**
@@ -24,4 +24,4 @@
   - Migrations `0001_phase1` through `0008_phase8` implementing all 30 planned database entities.
   - Worker pipeline executes all 6 stages sequentially: `INGEST` -> `PARSE` -> `SECURITY` -> `API_DB` -> `EMBED` + recommendations -> `REPORT`.
 - **Frontend (`apps/web`, `packages/shared`, `packages/ui`):** Next.js 15 App Router console covering landing, auth, workspaces (AI privacy, member removal, audit trail), projects (snapshot comparison), explorer, dependencies, code quality, security findings triage, technical debt register, React Flow architecture & ER diagrams, API docs/exports, interactive Repository Copilot Q&A, 4-tab Modernization Console, and 13-section Reports/Exports.
-- **Pending Future Phases:** Research Evaluation, Benchmarks, Security/Perf Audits & Production Readiness (Phase 9).
+- **Evaluation & Production Readiness (Phase 9):** Empirical ground-truth benchmark corpus (`tests/benchmarks/`), `scripts/run_benchmarks.py`, recorded thesis evidence (`docs/research/PHASE9_EVALUATION_REPORT.md`), production deployment checklist (`docs/development/PRODUCTION_DEPLOYMENT.md`), and container build definitions (`infrastructure/docker/*`).

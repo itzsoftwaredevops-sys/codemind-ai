@@ -1,0 +1,8 @@
+{
+  "name": "ts-express-prisma-benchmark",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "^4.21.0",
+    "@prisma/client": "^5.20.0"
+  }
+}

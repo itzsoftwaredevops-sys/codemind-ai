@@ -1,0 +1,26 @@
+{
+  "name": "py_fastapi_service",
+  "repo_dir": "tests/benchmarks/repos/py_fastapi_service",
+  "expected_languages": ["Python"],
+  "expected_architecture_edges": [
+    {"source_file": "src/service.py", "target_file": "src/models.py"},
+    {"source_file": "src/routes.py", "target_file": "src/auth.py"},
+    {"source_file": "src/routes.py", "target_file": "src/service.py"}
+  ],
+  "expected_api_endpoints": [
+    {"http_method": "GET", "route_path": "/billing/quote"},
+    {"http_method": "POST", "route_path": "/billing/invoices"}
+  ],
+  "expected_db_relationships": [
+    {"source_table": "invoices", "target_table": "customers", "is_declared": true},
+    {"source_table": "audit_notes", "target_table": "invoices", "is_declared": false}
+  ],
+  "expected_security_findings": [
+    {"file_path": "src/legacy_runner.py", "rule_id": "custom.secret.openai_key"},
+    {"file_path": "src/legacy_runner.py", "rule_id": "custom.py.subprocess_shell_true"}
+  ],
+  "copilot_queries": [
+    "How is compute_discount implemented and which route calls it?",
+    "Describe the Invoice and Customer models and unsafe_shell_exec."
+  ]
+}

@@ -14,8 +14,8 @@
 | Phase 5 | Architecture, API & Database Intelligence | `COMPLETE` | Interactive graphs, API route extraction, ER schema extraction |
 | Phase 6 | AI Repository Copilot | `COMPLETE` | Multi-provider LLM, pgvector RAG, LangGraph, grounded citations |
 | Phase 7 | Engineering Recommendations | `COMPLETE` | Refactoring, testing gaps, change-impact, modernization roadmap |
-| Phase 8 | Reporting & Collaboration | `COMPLETE` (awaiting Phase 9 auth) | Web/PDF/MD reports, commit comparison, audit trails, sharing |
-| Phase 9 | Research Evaluation & Production Readiness | `NOT_STARTED` | Benchmarks, P/R/F1 evaluation, security/perf testing, thesis docs |
+| Phase 8 | Reporting & Collaboration | `COMPLETE` | Web/PDF/MD reports, commit comparison, audit trails, sharing |
+| Phase 9 | Research Evaluation & Production Readiness | `COMPLETE` | Benchmarks, P/R/F1 evaluation, security/perf testing, thesis docs |
 
 ## Phase 4 Checklist
 
@@ -57,3 +57,10 @@
 - [x] Cross-commit / cross-run snapshot comparison engine (`compare_analysis_snapshots`) diffing added/modified/removed files, metrics, dependencies, and resolved vs new security fingerprints
 - [x] Alembic migration `0008_phase8` (`reports`), worker `REPORT` pipeline stage, and endpoints `/api/v1/analysis-runs/{id}/reports`, `/reports/{id}/export`, `/projects/{id}/history/compare`, `/workspaces/{id}/audit-logs`, `/admin/audit-logs`, `/admin/jobs`
 - [x] Workspace collaboration (`DELETE /workspaces/{id}/members/{uid}`, Workspace Audit Trail viewer) and Web/PDF/MD Reports + Snapshot Comparison UI (`/reports`, `/analysis/[runId]/reports`, `/projects/[projectId]/compare`)
+
+## Phase 9 Checklist
+
+- [x] Labeled ground-truth benchmark repositories (`py_fastapi_service`, `ts_express_prisma`, `js_mixed_controls`) under `tests/benchmarks/`
+- [x] Reproducible empirical benchmark runner (`scripts/run_benchmarks.py`) computing RQ1–RQ3 Precision/Recall/F1, citation validity, hallucination rejection, and stage latency (`docs/research/evidence/benchmark_results_phase9.json`)
+- [x] Empirical B.Sc. thesis evaluation summary (`docs/research/PHASE9_EVALUATION_REPORT.md`) & research log update (`CODEMIND_RESEARCH_LOG.md`)
+- [x] Dockerfiles updated to install `packages/ai-core`, production hardening test (`tests/integration/test_phase9_security_and_benchmarks.py`), and `docs/development/PRODUCTION_DEPLOYMENT.md`
