@@ -196,3 +196,41 @@ def test_github_connector_fetches_metadata_branches_and_zipball(tmp_path: Path) 
     dest_zip = connector.download_zipball("acme/demo", "main", tmp_path / "dl.zip")
     assert dest_zip.is_file()
     assert zipfile.is_zipfile(dest_zip)
+
+
+@pytest.mark.parametrize(
+    "bad_ref",
+    [
+        "../../etc/passwd",
+        "main?per_page=100",
+        "main#fragment",
+        "main%2f../secrets",
+        "/leading-slash",
+        "bad ref",
+        "",
+    ],
+)
+def test_github_connector_rejects_malicious_refs(tmp_path: Path, bad_ref: str) -> None:
+    connector = GitHubConnector(transport=httpx.MockTransport(lambda req: httpx.Response(200)))
+    with pytest.raises(GitHubConnectorError) as commit_exc:
+        connector.fetch_commit("acme/demo", bad_ref)
+    assert commit_exc.value.code == "INVALID_GITHUB_REF"
+
+    with pytest.raises(GitHubConnectorError) as zip_exc:
+        connector.download_zipball("acme/demo", bad_ref, tmp_path / "dl.zip")
+    assert zip_exc.value.code == "INVALID_GITHUB_REF"
+
+
+def test_github_connector_blocks_disallowed_redirect_hosts(tmp_path: Path) -> None:
+    def redirect_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(
+                302,
+                headers={"location": "https://evil.internal.example/payload.zip"},
+            )
+        return httpx.Response(200, content=b"should-never-fetch")
+
+    connector = GitHubConnector(transport=httpx.MockTransport(redirect_handler))
+    with pytest.raises(GitHubConnectorError) as exc_info:
+        connector.download_zipball("acme/demo", "main", tmp_path / "dl.zip")
+    assert exc_info.value.code == "INVALID_GITHUB_REDIRECT"

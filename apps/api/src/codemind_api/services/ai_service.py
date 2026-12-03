@@ -11,9 +11,11 @@ from ai_core.copilot_agent import (
     CopilotPolicyError,
     run_copilot_agent,
 )
-from ai_core.providers import DEFAULT_MODELS, ProviderError
+from ai_core.embeddings import EMBEDDING_DIM, embed_text_deterministic
+from ai_core.providers import DEFAULT_MODELS, ProviderError, validate_model_name
 from fastapi import status
-from sqlalchemy import func
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import cast, func
 from sqlalchemy.orm import Session
 
 from codemind_api.config import PlatformSettings
@@ -100,6 +102,32 @@ def _build_ai_config_out(
     )
 
 
+def _load_candidate_embeddings(
+    db: Session,
+    *,
+    workspace_id: uuid.UUID,
+    analysis_run_id: uuid.UUID,
+    question: str,
+    top_k_sql: int = 40,
+) -> list[CodeEmbedding]:
+    """Push cosine distance search to pgvector on PostgreSQL; load JSON rows on SQLite."""
+    base_query = db.query(CodeEmbedding).filter(
+        CodeEmbedding.workspace_id == workspace_id,
+        CodeEmbedding.analysis_run_id == analysis_run_id,
+    )
+    dialect_name = db.bind.dialect.name if db.bind is not None else "sqlite"
+    if dialect_name == "postgresql":
+        query_vec = embed_text_deterministic(question)
+        return (
+            base_query.order_by(
+                cast(CodeEmbedding.embedding, Vector(EMBEDDING_DIM)).cosine_distance(query_vec)
+            )
+            .limit(top_k_sql)
+            .all()
+        )
+    return base_query.all()
+
+
 def get_workspace_ai_config(
     *,
     db: Session,
@@ -151,9 +179,17 @@ def update_workspace_ai_config(
         )
 
     provider = _normalize_provider(payload.provider)
-    model_name = (payload.model_name or "").strip() or DEFAULT_MODELS.get(
+    raw_model = (payload.model_name or "").strip() or DEFAULT_MODELS.get(
         provider, DEFAULT_MODELS["GEMINI"]
     )
+    try:
+        model_name = validate_model_name(raw_model, provider)
+    except ProviderError as exc:
+        raise AppError(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            code=exc.code,
+            message=exc.message,
+        ) from exc
 
     cfg = (
         db.query(ProviderConfiguration)
@@ -482,13 +518,11 @@ def post_conversation_message(
         )
         file_line_bounds = {f.path: max(1, f.line_count) for f in files if not f.is_binary}
 
-        emb_rows = (
-            db.query(CodeEmbedding)
-            .filter(
-                CodeEmbedding.workspace_id == workspace.id,
-                CodeEmbedding.analysis_run_id == target_run.id,
-            )
-            .all()
+        emb_rows = _load_candidate_embeddings(
+            db,
+            workspace_id=workspace.id,
+            analysis_run_id=target_run.id,
+            question=payload.content.strip(),
         )
         chunks_data = [
             {

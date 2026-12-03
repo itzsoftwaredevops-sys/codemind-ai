@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request, Response, status
+from typing import cast
 
+from fastapi import APIRouter, Depends, Request, Response, status
+
+from codemind_api.config import PlatformSettings
 from codemind_api.core.dependencies import (
     CSRF_COOKIE_NAME,
     REFRESH_COOKIE_NAME,
@@ -13,6 +16,7 @@ from codemind_api.core.dependencies import (
     enforce_csrf_if_cookie_auth,
     extract_bearer_or_cookie_token,
 )
+from codemind_api.core.rate_limit import rate_limit_dependency
 from codemind_api.schemas.auth import (
     LoginRequest,
     PasswordResetConfirmRequest,
@@ -33,12 +37,47 @@ from codemind_api.services.auth_service import (
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+_register_rate_limit = Depends(
+    rate_limit_dependency(
+        bucket="auth_register",
+        limit_getter=lambda s: (
+            cast(PlatformSettings, s).auth_rate_limit_enabled,
+            cast(PlatformSettings, s).auth_register_max_attempts,
+            cast(PlatformSettings, s).auth_rate_limit_window_seconds,
+        ),
+    )
+)
+_login_rate_limit = Depends(
+    rate_limit_dependency(
+        bucket="auth_login",
+        limit_getter=lambda s: (
+            cast(PlatformSettings, s).auth_rate_limit_enabled,
+            cast(PlatformSettings, s).auth_login_max_attempts,
+            cast(PlatformSettings, s).auth_rate_limit_window_seconds,
+        ),
+    )
+)
+_reset_rate_limit = Depends(
+    rate_limit_dependency(
+        bucket="auth_password_reset",
+        limit_getter=lambda s: (
+            cast(PlatformSettings, s).auth_rate_limit_enabled,
+            cast(PlatformSettings, s).auth_reset_max_attempts,
+            cast(PlatformSettings, s).auth_rate_limit_window_seconds,
+        ),
+    )
+)
+
 
 def _client_ip(request: Request) -> str | None:
     return request.client.host if request.client else None
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[_register_rate_limit],
+)
 def register(
     payload: RegisterRequest,
     request: Request,
@@ -58,7 +97,7 @@ def register(
     return ok(request, session_data.model_dump(mode="json"))
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[_login_rate_limit])
 def login(
     payload: LoginRequest,
     request: Request,
@@ -134,7 +173,7 @@ def verify_email(
     return ok(request, result.model_dump(mode="json"))
 
 
-@router.post("/password-reset/request")
+@router.post("/password-reset/request", dependencies=[_reset_rate_limit])
 def password_reset_request(
     payload: PasswordResetRequest,
     request: Request,

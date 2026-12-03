@@ -125,6 +125,43 @@ async function request<T>(
   return body.data;
 }
 
+async function downloadBlob(
+  path: string,
+  filename: string,
+  fallbackError: string,
+  allowRefresh = true
+): Promise<void> {
+  const headers = new Headers();
+  if (inMemoryAccessToken) {
+    headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
+  }
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers,
+    credentials: "include",
+  });
+  if (res.status === 401 && allowRefresh) {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) {
+      return downloadBlob(path, filename, fallbackError, false);
+    }
+  }
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => null)) as Envelope<unknown> | null;
+    throw new ApiClientError(
+      errBody?.error?.code ?? "EXPORT_FAILED",
+      errBody?.error?.message ?? fallbackError,
+      res.status
+    );
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 async function tryRefreshSession(): Promise<boolean> {
   try {
     const csrf = readCookie("codemind_csrf_token");
@@ -418,27 +455,15 @@ export const apiClient = {
     request<ApiEndpointsPayload>(`/analysis-runs/${runId}/api-endpoints`),
 
   downloadApiDocs: async (runId: string, format: "openapi" | "markdown"): Promise<void> => {
-    const headers = new Headers();
-    if (inMemoryAccessToken) {
-      headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
-    }
-    const res = await fetch(
-      `${API_BASE}/analysis-runs/${runId}/api-endpoints/export?format=${format}`,
-      { headers, credentials: "include" }
-    );
-    if (!res.ok) {
-      throw new ApiClientError("EXPORT_FAILED", "Could not export API documentation.", res.status);
-    }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download =
+    const filename =
       format === "markdown"
         ? `api-docs-${runId.slice(0, 8)}.md`
         : `openapi-${runId.slice(0, 8)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await downloadBlob(
+      `/analysis-runs/${runId}/api-endpoints/export?format=${format}`,
+      filename,
+      "Could not export API documentation."
+    );
   },
 
   getRunDatabaseSchema: (runId: string) =>
@@ -529,25 +554,12 @@ export const apiClient = {
     reportId: string,
     format: "pdf" | "markdown" | "json"
   ): Promise<void> => {
-    const headers = new Headers();
-    if (inMemoryAccessToken) {
-      headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
-    }
-    const res = await fetch(
-      `${API_BASE}/reports/${reportId}/export?format=${format}`,
-      { headers, credentials: "include" }
-    );
-    if (!res.ok) {
-      throw new ApiClientError("EXPORT_FAILED", "Could not export report artifact.", res.status);
-    }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
     const ext = format === "pdf" ? "pdf" : format === "markdown" ? "md" : "json";
-    a.download = `codemind-assessment-${reportId.slice(0, 8)}.${ext}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    await downloadBlob(
+      `/reports/${reportId}/export?format=${format}`,
+      `codemind-assessment-${reportId.slice(0, 8)}.${ext}`,
+      "Could not export report artifact."
+    );
   },
 
   compareProjectSnapshots: (projectId: string, baseRunId: string, targetRunId: string) =>

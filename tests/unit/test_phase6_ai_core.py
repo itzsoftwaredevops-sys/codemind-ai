@@ -253,3 +253,60 @@ def test_langgraph_copilot_privacy_and_citation_verification() -> None:
     assert ext_out.mode == "EXTERNAL_LLM"
     assert [c.file_path for c in ext_out.citations] == ["src/service.py"]
     assert ext_out.citations[0].end_line == 8
+
+
+def test_provider_model_validation_and_transient_retry_recovery() -> None:
+    from ai_core.providers import ProviderError
+
+    with pytest.raises(ProviderError) as invalid_exc:
+        GeminiProvider(api_key="gem-key", model_name="../v1beta/otherEndpoint?x=1")
+    assert invalid_exc.value.code == "AI_INVALID_MODEL"
+
+    attempts = {"count": 0}
+
+    def retry_handler(request: httpx.Request) -> httpx.Response:
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            return httpx.Response(429, headers={"retry-after": "0"})
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {
+                                    "text": json.dumps(
+                                        {"answer": "Recovered after 429.", "citations": []}
+                                    )
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "usageMetadata": {"promptTokenCount": 5, "candidatesTokenCount": 4},
+            },
+        )
+
+    provider = GeminiProvider(
+        api_key="gem-key",
+        model_name="gemini-2.0-flash",
+        client=httpx.Client(transport=httpx.MockTransport(retry_handler)),
+        max_retries=2,
+        backoff_base_seconds=0.0,
+    )
+    res = provider.generate(system_prompt="sys", user_prompt="usr")
+    assert attempts["count"] == 2
+    assert res.content == "Recovered after 429."
+
+    def auth_fail_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"error": "bad key"})
+
+    auth_provider = OpenAIProvider(
+        api_key="bad-key",
+        client=httpx.Client(transport=httpx.MockTransport(auth_fail_handler)),
+        backoff_base_seconds=0.0,
+    )
+    with pytest.raises(ProviderError) as auth_exc:
+        auth_provider.generate(system_prompt="sys", user_prompt="usr")
+    assert auth_exc.value.code == "AI_AUTH_ERROR"

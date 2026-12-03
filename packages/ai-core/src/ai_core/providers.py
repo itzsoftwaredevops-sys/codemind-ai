@@ -5,13 +5,17 @@ from __future__ import annotations
 import enum
 import json
 import re
+import time
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
 
 _JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
+_MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+_RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 
 
 class AIProviderName(enum.StrEnum):
@@ -83,6 +87,103 @@ def _parse_structured_llm_output(raw_text: str) -> tuple[str, list[dict[str, Any
     return answer, citations
 
 
+def validate_model_name(model_name: str, provider_name: str) -> str:
+    """Strictly validate an LLM model identifier against an alphanumeric allowlist."""
+    cleaned = model_name.strip()
+    if not cleaned or ".." in cleaned or not _MODEL_NAME_RE.match(cleaned):
+        raise ProviderError(
+            "AI_INVALID_MODEL",
+            f"Invalid model identifier configured for provider {provider_name}.",
+        )
+    return cleaned
+
+
+def _compute_retry_delay(
+    response: httpx.Response | None,
+    attempt: int,
+    backoff_base_seconds: float,
+) -> float:
+    if backoff_base_seconds <= 0:
+        return 0.0
+    if response is not None:
+        raw_retry_after = response.headers.get("retry-after", "").strip()
+        if raw_retry_after.isdigit():
+            return min(float(raw_retry_after), 5.0)
+    return float(min(backoff_base_seconds * (2**attempt), 5.0))
+
+
+def _post_json_with_retry(
+    *,
+    client: httpx.Client | None,
+    url: str,
+    payload: dict[str, Any],
+    headers: dict[str, str],
+    timeout: float,
+    provider_label: str,
+    max_retries: int = 2,
+    backoff_base_seconds: float = 0.25,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    """Execute a JSON POST with transient HTTP 429/5xx and transport retry handling."""
+    total_attempts = max(1, max_retries + 1)
+    for attempt in range(total_attempts):
+        resp: httpx.Response | None = None
+        try:
+            if client is not None:
+                resp = client.post(url, json=payload, headers=headers, timeout=timeout)
+            else:
+                with httpx.Client(timeout=timeout) as owned:
+                    resp = owned.post(url, json=payload, headers=headers)
+        except httpx.HTTPError as exc:
+            if attempt + 1 < total_attempts:
+                delay = _compute_retry_delay(None, attempt, backoff_base_seconds)
+                if delay > 0:
+                    sleep_fn(delay)
+                continue
+            raise ProviderError(
+                "AI_PROVIDER_UNREACHABLE",
+                f"{provider_label} request failed after {total_attempts} attempt(s): {exc}",
+            ) from exc
+
+        if resp.status_code in _RETRYABLE_STATUS_CODES and attempt + 1 < total_attempts:
+            delay = _compute_retry_delay(resp, attempt, backoff_base_seconds)
+            if delay > 0:
+                sleep_fn(delay)
+            continue
+
+        if resp.status_code in {401, 403}:
+            raise ProviderError(
+                "AI_AUTH_ERROR",
+                f"{provider_label} rejected API credentials (HTTP {resp.status_code}).",
+            )
+        if resp.status_code == 429:
+            raise ProviderError(
+                "AI_RATE_LIMITED",
+                f"{provider_label} rate limit exceeded (HTTP 429).",
+            )
+        if resp.status_code >= 400:
+            raise ProviderError(
+                "AI_PROVIDER_ERROR",
+                f"{provider_label} returned HTTP {resp.status_code}.",
+            )
+
+        try:
+            data = resp.json()
+        except ValueError as exc:
+            raise ProviderError(
+                "AI_PROVIDER_ERROR",
+                f"{provider_label} returned invalid JSON payload.",
+            ) from exc
+        if not isinstance(data, dict):
+            raise ProviderError(
+                "AI_PROVIDER_ERROR",
+                f"{provider_label} returned unexpected JSON structure.",
+            )
+        return data
+
+    raise ProviderError("AI_PROVIDER_UNREACHABLE", f"{provider_label} request exhausted retries.")
+
+
 class GeminiProvider(LLMProviderAdapter):
     """Google Gemini GenerateContent REST adapter."""
 
@@ -93,20 +194,29 @@ class GeminiProvider(LLMProviderAdapter):
         model_name: str | None = None,
         client: httpx.Client | None = None,
         timeout: float = 45.0,
+        max_retries: int = 2,
+        backoff_base_seconds: float = 0.25,
+        sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
         self.provider_name = AIProviderName.GEMINI.value
-        self.model_name = model_name or DEFAULT_MODELS[self.provider_name]
+        self.model_name = validate_model_name(
+            model_name or DEFAULT_MODELS[self.provider_name], self.provider_name
+        )
         self._api_key = api_key
         self._client = client
         self._timeout = timeout
+        self._max_retries = max_retries
+        self._backoff_base_seconds = backoff_base_seconds
+        self._sleep_fn = sleep_fn
 
     def generate(self, *, system_prompt: str, user_prompt: str) -> LLMResponse:
         if not self._api_key.strip():
             raise ProviderError("AI_KEY_MISSING", "Gemini API key is not configured.")
 
+        safe_model = validate_model_name(self.model_name, self.provider_name)
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{self.model_name}:generateContent"
+            f"{safe_model}:generateContent"
         )
         payload: dict[str, Any] = {
             "systemInstruction": {"parts": [{"text": system_prompt}]},
@@ -117,22 +227,17 @@ class GeminiProvider(LLMProviderAdapter):
             },
         }
         headers = {"Content-Type": "application/json", "x-goog-api-key": self._api_key}
-        try:
-            if self._client is not None:
-                resp = self._client.post(url, json=payload, headers=headers, timeout=self._timeout)
-            else:
-                with httpx.Client(timeout=self._timeout) as owned:
-                    resp = owned.post(url, json=payload, headers=headers)
-        except httpx.HTTPError as exc:
-            raise ProviderError("AI_PROVIDER_UNREACHABLE", f"Gemini request failed: {exc}") from exc
-
-        if resp.status_code >= 400:
-            raise ProviderError(
-                "AI_PROVIDER_ERROR",
-                f"Gemini returned HTTP {resp.status_code}.",
-            )
-
-        data = resp.json()
+        data = _post_json_with_retry(
+            client=self._client,
+            url=url,
+            payload=payload,
+            headers=headers,
+            timeout=self._timeout,
+            provider_label="Gemini",
+            max_retries=self._max_retries,
+            backoff_base_seconds=self._backoff_base_seconds,
+            sleep_fn=self._sleep_fn,
+        )
         candidates = data.get("candidates") or []
         parts = (
             ((candidates[0].get("content") or {}).get("parts") or [])
@@ -146,7 +251,7 @@ class GeminiProvider(LLMProviderAdapter):
             content=answer or "No response content returned by Gemini.",
             citations_raw=citations,
             provider=self.provider_name,
-            model=self.model_name,
+            model=safe_model,
             prompt_tokens=int(usage.get("promptTokenCount") or 0),
             completion_tokens=int(usage.get("candidatesTokenCount") or 0),
             egress_used=True,
@@ -163,20 +268,29 @@ class ClaudeProvider(LLMProviderAdapter):
         model_name: str | None = None,
         client: httpx.Client | None = None,
         timeout: float = 45.0,
+        max_retries: int = 2,
+        backoff_base_seconds: float = 0.25,
+        sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
         self.provider_name = AIProviderName.CLAUDE.value
-        self.model_name = model_name or DEFAULT_MODELS[self.provider_name]
+        self.model_name = validate_model_name(
+            model_name or DEFAULT_MODELS[self.provider_name], self.provider_name
+        )
         self._api_key = api_key
         self._client = client
         self._timeout = timeout
+        self._max_retries = max_retries
+        self._backoff_base_seconds = backoff_base_seconds
+        self._sleep_fn = sleep_fn
 
     def generate(self, *, system_prompt: str, user_prompt: str) -> LLMResponse:
         if not self._api_key.strip():
             raise ProviderError("AI_KEY_MISSING", "Anthropic Claude API key is not configured.")
 
+        safe_model = validate_model_name(self.model_name, self.provider_name)
         url = "https://api.anthropic.com/v1/messages"
         payload: dict[str, Any] = {
-            "model": self.model_name,
+            "model": safe_model,
             "max_tokens": 1200,
             "temperature": 0.1,
             "system": system_prompt,
@@ -187,22 +301,17 @@ class ClaudeProvider(LLMProviderAdapter):
             "x-api-key": self._api_key,
             "anthropic-version": "2023-06-01",
         }
-        try:
-            if self._client is not None:
-                resp = self._client.post(url, json=payload, headers=headers, timeout=self._timeout)
-            else:
-                with httpx.Client(timeout=self._timeout) as owned:
-                    resp = owned.post(url, json=payload, headers=headers)
-        except httpx.HTTPError as exc:
-            raise ProviderError("AI_PROVIDER_UNREACHABLE", f"Claude request failed: {exc}") from exc
-
-        if resp.status_code >= 400:
-            raise ProviderError(
-                "AI_PROVIDER_ERROR",
-                f"Claude returned HTTP {resp.status_code}.",
-            )
-
-        data = resp.json()
+        data = _post_json_with_retry(
+            client=self._client,
+            url=url,
+            payload=payload,
+            headers=headers,
+            timeout=self._timeout,
+            provider_label="Claude",
+            max_retries=self._max_retries,
+            backoff_base_seconds=self._backoff_base_seconds,
+            sleep_fn=self._sleep_fn,
+        )
         blocks = data.get("content") or []
         text = "".join(
             str(b.get("text", ""))
@@ -215,7 +324,7 @@ class ClaudeProvider(LLMProviderAdapter):
             content=answer or "No response content returned by Claude.",
             citations_raw=citations,
             provider=self.provider_name,
-            model=self.model_name,
+            model=safe_model,
             prompt_tokens=int(usage.get("input_tokens") or 0),
             completion_tokens=int(usage.get("output_tokens") or 0),
             egress_used=True,
@@ -232,20 +341,29 @@ class OpenAIProvider(LLMProviderAdapter):
         model_name: str | None = None,
         client: httpx.Client | None = None,
         timeout: float = 45.0,
+        max_retries: int = 2,
+        backoff_base_seconds: float = 0.25,
+        sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
         self.provider_name = AIProviderName.OPENAI.value
-        self.model_name = model_name or DEFAULT_MODELS[self.provider_name]
+        self.model_name = validate_model_name(
+            model_name or DEFAULT_MODELS[self.provider_name], self.provider_name
+        )
         self._api_key = api_key
         self._client = client
         self._timeout = timeout
+        self._max_retries = max_retries
+        self._backoff_base_seconds = backoff_base_seconds
+        self._sleep_fn = sleep_fn
 
     def generate(self, *, system_prompt: str, user_prompt: str) -> LLMResponse:
         if not self._api_key.strip():
             raise ProviderError("AI_KEY_MISSING", "OpenAI API key is not configured.")
 
+        safe_model = validate_model_name(self.model_name, self.provider_name)
         url = "https://api.openai.com/v1/chat/completions"
         payload: dict[str, Any] = {
-            "model": self.model_name,
+            "model": safe_model,
             "temperature": 0.1,
             "response_format": {"type": "json_object"},
             "messages": [
@@ -257,22 +375,17 @@ class OpenAIProvider(LLMProviderAdapter):
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self._api_key}",
         }
-        try:
-            if self._client is not None:
-                resp = self._client.post(url, json=payload, headers=headers, timeout=self._timeout)
-            else:
-                with httpx.Client(timeout=self._timeout) as owned:
-                    resp = owned.post(url, json=payload, headers=headers)
-        except httpx.HTTPError as exc:
-            raise ProviderError("AI_PROVIDER_UNREACHABLE", f"OpenAI request failed: {exc}") from exc
-
-        if resp.status_code >= 400:
-            raise ProviderError(
-                "AI_PROVIDER_ERROR",
-                f"OpenAI returned HTTP {resp.status_code}.",
-            )
-
-        data = resp.json()
+        data = _post_json_with_retry(
+            client=self._client,
+            url=url,
+            payload=payload,
+            headers=headers,
+            timeout=self._timeout,
+            provider_label="OpenAI",
+            max_retries=self._max_retries,
+            backoff_base_seconds=self._backoff_base_seconds,
+            sleep_fn=self._sleep_fn,
+        )
         choices = data.get("choices") or []
         text = ""
         if choices and isinstance(choices[0], dict):
@@ -285,7 +398,7 @@ class OpenAIProvider(LLMProviderAdapter):
             content=answer or "No response content returned by OpenAI.",
             citations_raw=citations,
             provider=self.provider_name,
-            model=self.model_name,
+            model=safe_model,
             prompt_tokens=int(usage.get("prompt_tokens") or 0),
             completion_tokens=int(usage.get("completion_tokens") or 0),
             egress_used=True,

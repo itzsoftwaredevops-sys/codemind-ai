@@ -74,6 +74,88 @@ def _parse_iso_datetime(value: str | None) -> datetime | None:
         return None
 
 
+def _reset_run_artifacts(db: Session, run_id: uuid.UUID) -> None:
+    """Delete partial or prior stage artifacts for an analysis run so retries are idempotent."""
+    run_scoped_models = (
+        AssessmentReport,
+        DocumentationRecord,
+        TestRecommendation,
+        RefactoringRecommendation,
+        CodeEmbedding,
+        DatabaseRelationship,
+        DatabaseEntity,
+        ApiEndpoint,
+        TechnicalDebtItem,
+        SecurityFinding,
+        QualityMetric,
+        DependencyRecord,
+        ArchitectureEdge,
+        ArchitectureNode,
+        DetectedLanguage,
+        RepositoryFile,
+    )
+    for model in run_scoped_models:
+        db.query(model).filter(model.analysis_run_id == run_id).delete(synchronize_session=False)
+
+    db.query(AnalysisJob).filter(
+        AnalysisJob.analysis_run_id == run_id,
+        AnalysisJob.stage != AnalysisJobStage.INGEST.value,
+    ).delete(synchronize_session=False)
+
+
+def _start_stage_job(
+    db: Session,
+    *,
+    run_id: uuid.UUID,
+    stage: AnalysisJobStage,
+    celery_task_id: str | None,
+) -> AnalysisJob:
+    """Create and persist a RUNNING AnalysisJob row for a pipeline stage."""
+    job = AnalysisJob(
+        analysis_run_id=run_id,
+        celery_task_id=celery_task_id,
+        stage=stage.value,
+        status="RUNNING",
+        progress_pct=15,
+        attempts=1,
+        started_at=datetime.now(UTC),
+    )
+    db.add(job)
+    db.commit()
+    return job
+
+
+def _mark_stage_failed(
+    db: Session,
+    *,
+    run_id: uuid.UUID,
+    stage: str,
+    run_error: str,
+    job_error: str,
+) -> None:
+    """Record failure metadata accurately on the run and exact failing pipeline stage."""
+    failed_run = db.get(AnalysisRun, run_id)
+    failed_job = (
+        db.query(AnalysisJob)
+        .filter(
+            AnalysisJob.analysis_run_id == run_id,
+            AnalysisJob.stage == stage,
+        )
+        .order_by(AnalysisJob.started_at.desc())
+        .first()
+    )
+    finished_at = datetime.now(UTC)
+    if failed_run is not None:
+        failed_run.status = AnalysisRunStatus.FAILED.value
+        failed_run.error_message = run_error
+        failed_run.completed_at = finished_at
+    if failed_job is not None:
+        failed_job.status = "FAILED"
+        failed_job.error_message = job_error
+        failed_job.completed_at = finished_at
+    db.commit()
+
+
 def execute_ingestion_run(
     db: Session,
     *,
@@ -84,6 +166,7 @@ def execute_ingestion_run(
     github_token: str | None = None,
     github_transport: httpx.BaseTransport | None = None,
     celery_task_id: str | None = None,
+    cleanup_archive: bool = True,
 ) -> None:
     """Execute safe extraction/fetch, file indexing, and language/framework discovery."""
     run = db.get(AnalysisRun, run_id)
@@ -97,6 +180,8 @@ def execute_ingestion_run(
         run.completed_at = datetime.now(UTC)
         db.commit()
         return
+
+    _reset_run_artifacts(db, run.id)
 
     job = (
         db.query(AnalysisJob)
@@ -116,16 +201,22 @@ def execute_ingestion_run(
     now = datetime.now(UTC)
     run.status = AnalysisRunStatus.RUNNING.value
     run.started_at = now
+    run.completed_at = None
+    run.error_message = None
+    run.coverage_summary = {}
     job.status = "RUNNING"
     job.progress_pct = 10
     job.attempts += 1
     job.started_at = now
+    job.completed_at = None
+    job.error_message = None
     if celery_task_id:
         job.celery_task_id = celery_task_id
     db.commit()
 
     snapshot_dir = get_run_snapshot_dir(storage_root, run.id)
     downloaded_zip: Path | None = None
+    current_stage = AnalysisJobStage.INGEST.value
 
     try:
         if repo.source_type == RepositorySourceType.GITHUB.value and archive_path is None:
@@ -189,7 +280,7 @@ def execute_ingestion_run(
             )
             source_zip = downloaded_zip
         else:
-            if archive_path is not None:
+            if archive_path is not None and archive_path.is_file():
                 source_zip = archive_path
             elif repo.storage_ref and Path(repo.storage_ref).is_dir():
                 source_zip = None  # Re-analyze existing extracted snapshot
@@ -266,17 +357,10 @@ def execute_ingestion_run(
         job.completed_at = datetime.now(UTC)
 
         # Phase 3: Static Analysis Stage (PARSE)
-        parse_job = AnalysisJob(
-            analysis_run_id=run.id,
-            celery_task_id=celery_task_id,
-            stage=AnalysisJobStage.PARSE.value,
-            status="RUNNING",
-            progress_pct=15,
-            attempts=1,
-            started_at=datetime.now(UTC),
+        current_stage = AnalysisJobStage.PARSE.value
+        parse_job = _start_stage_job(
+            db, run_id=run.id, stage=AnalysisJobStage.PARSE, celery_task_id=celery_task_id
         )
-        db.add(parse_job)
-        db.commit()
 
         static_res = run_static_analysis(
             repo_root=snapshot_dir,
@@ -358,17 +442,10 @@ def execute_ingestion_run(
         parse_job.completed_at = parse_finished
 
         # Phase 4: Security & Technical Debt Stage (SECURITY)
-        sec_job = AnalysisJob(
-            analysis_run_id=run.id,
-            celery_task_id=celery_task_id,
-            stage=AnalysisJobStage.SECURITY.value,
-            status="RUNNING",
-            progress_pct=15,
-            attempts=1,
-            started_at=datetime.now(UTC),
+        current_stage = AnalysisJobStage.SECURITY.value
+        sec_job = _start_stage_job(
+            db, run_id=run.id, stage=AnalysisJobStage.SECURITY, celery_task_id=celery_task_id
         )
-        db.add(sec_job)
-        db.commit()
 
         sec_res = run_security_and_debt_analysis(
             repo_root=snapshot_dir,
@@ -427,17 +504,10 @@ def execute_ingestion_run(
         sec_job.completed_at = sec_finished
 
         # Phase 5: API & Database Schema Intelligence Stage (API_DB)
-        api_db_job = AnalysisJob(
-            analysis_run_id=run.id,
-            celery_task_id=celery_task_id,
-            stage=AnalysisJobStage.API_DB.value,
-            status="RUNNING",
-            progress_pct=15,
-            attempts=1,
-            started_at=datetime.now(UTC),
+        current_stage = AnalysisJobStage.API_DB.value
+        api_db_job = _start_stage_job(
+            db, run_id=run.id, stage=AnalysisJobStage.API_DB, celery_task_id=celery_task_id
         )
-        db.add(api_db_job)
-        db.commit()
 
         api_endpoints = extract_api_endpoints(
             repo_root=snapshot_dir,
@@ -516,17 +586,10 @@ def execute_ingestion_run(
         api_db_job.completed_at = api_db_finished
 
         # Phase 6: Code Chunking & Embedding Indexing Stage (EMBED)
-        embed_job = AnalysisJob(
-            analysis_run_id=run.id,
-            celery_task_id=celery_task_id,
-            stage=AnalysisJobStage.EMBED.value,
-            status="RUNNING",
-            progress_pct=15,
-            attempts=1,
-            started_at=datetime.now(UTC),
+        current_stage = AnalysisJobStage.EMBED.value
+        embed_job = _start_stage_job(
+            db, run_id=run.id, stage=AnalysisJobStage.EMBED, celery_task_id=celery_task_id
         )
-        db.add(embed_job)
-        db.commit()
 
         symbols_by_file: dict[str, list[tuple[str, int, int]]] = {}
         for parse_res in static_res.parse_results:
@@ -708,17 +771,11 @@ def execute_ingestion_run(
         db.flush()
 
         # Phase 8: Executive Assessment Report Stage (REPORT)
-        report_job = AnalysisJob(
-            analysis_run_id=run.id,
-            celery_task_id=celery_task_id,
-            stage=AnalysisJobStage.REPORT.value,
-            status="RUNNING",
-            progress_pct=20,
-            attempts=1,
-            started_at=datetime.now(UTC),
+        current_stage = AnalysisJobStage.REPORT.value
+        report_job = _start_stage_job(
+            db, run_id=run.id, stage=AnalysisJobStage.REPORT, celery_task_id=celery_task_id
         )
-        db.add(report_job)
-        db.commit()
+        report_job.progress_pct = 20
 
         report_summary = assemble_run_report_payload(db, run)
         db.add(
@@ -757,50 +814,27 @@ def execute_ingestion_run(
         db.rollback()
         if snapshot_dir.exists() and repo.storage_ref != str(snapshot_dir.resolve()):
             shutil.rmtree(snapshot_dir, ignore_errors=True)
-        failed_run = db.get(AnalysisRun, run_id)
-        failed_job = (
-            db.query(AnalysisJob)
-            .filter(
-                AnalysisJob.analysis_run_id == run_id,
-                AnalysisJob.stage == AnalysisJobStage.INGEST.value,
-            )
-            .one_or_none()
+        err_msg = f"[{exc.code}] {exc.message}"
+        _mark_stage_failed(
+            db,
+            run_id=run_id,
+            stage=current_stage,
+            run_error=err_msg,
+            job_error=err_msg,
         )
-        finished_at = datetime.now(UTC)
-        if failed_run is not None:
-            failed_run.status = AnalysisRunStatus.FAILED.value
-            failed_run.error_message = f"[{exc.code}] {exc.message}"
-            failed_run.completed_at = finished_at
-        if failed_job is not None:
-            failed_job.status = "FAILED"
-            failed_job.error_message = f"[{exc.code}] {exc.message}"
-            failed_job.completed_at = finished_at
-        db.commit()
         raise
     except Exception as exc:
         db.rollback()
-        failed_run = db.get(AnalysisRun, run_id)
-        failed_job = (
-            db.query(AnalysisJob)
-            .filter(
-                AnalysisJob.analysis_run_id == run_id,
-                AnalysisJob.stage == AnalysisJobStage.INGEST.value,
-            )
-            .one_or_none()
+        _mark_stage_failed(
+            db,
+            run_id=run_id,
+            stage=current_stage,
+            run_error=f"Unexpected ingestion error ({current_stage}): {exc}",
+            job_error=str(exc),
         )
-        finished_at = datetime.now(UTC)
-        if failed_run is not None:
-            failed_run.status = AnalysisRunStatus.FAILED.value
-            failed_run.error_message = f"Unexpected ingestion error: {exc}"
-            failed_run.completed_at = finished_at
-        if failed_job is not None:
-            failed_job.status = "FAILED"
-            failed_job.error_message = str(exc)
-            failed_job.completed_at = finished_at
-        db.commit()
         raise
     finally:
-        if archive_path is not None and archive_path.exists():
+        if cleanup_archive and archive_path is not None and archive_path.exists():
             archive_path.unlink(missing_ok=True)
         if downloaded_zip is not None and downloaded_zip.exists():
             downloaded_zip.unlink(missing_ok=True)

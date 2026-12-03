@@ -60,6 +60,13 @@ class PlatformSettings(BaseSettings):
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
+    auth_rate_limit_enabled: bool = Field(default=True, alias="AUTH_RATE_LIMIT_ENABLED")
+    auth_rate_limit_window_seconds: int = Field(
+        default=60, alias="AUTH_RATE_LIMIT_WINDOW_SECONDS"
+    )
+    auth_login_max_attempts: int = Field(default=20, alias="AUTH_LOGIN_MAX_ATTEMPTS")
+    auth_register_max_attempts: int = Field(default=10, alias="AUTH_REGISTER_MAX_ATTEMPTS")
+    auth_reset_max_attempts: int = Field(default=5, alias="AUTH_RESET_MAX_ATTEMPTS")
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -103,6 +110,11 @@ class PlatformSettings(BaseSettings):
             "GEMINI_API_KEY": "GEMINI_API_KEY",
             "ANTHROPIC_API_KEY": "ANTHROPIC_API_KEY",
             "OPENAI_API_KEY": "OPENAI_API_KEY",
+            "AUTH_RATE_LIMIT_ENABLED": "AUTH_RATE_LIMIT_ENABLED",
+            "AUTH_RATE_LIMIT_WINDOW_SECONDS": "AUTH_RATE_LIMIT_WINDOW_SECONDS",
+            "AUTH_LOGIN_MAX_ATTEMPTS": "AUTH_LOGIN_MAX_ATTEMPTS",
+            "AUTH_REGISTER_MAX_ATTEMPTS": "AUTH_REGISTER_MAX_ATTEMPTS",
+            "AUTH_RESET_MAX_ATTEMPTS": "AUTH_RESET_MAX_ATTEMPTS",
         }
         for env_key, field_alias in mapping_keys.items():
             if env_key in source:

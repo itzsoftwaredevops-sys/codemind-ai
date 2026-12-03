@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urljoin, urlparse
 
 import httpx
 
@@ -20,6 +20,33 @@ class GitHubConnectorError(ValueError):
 
 
 _SLUG_RE = re.compile(r"^([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$")
+_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-/]{0,254}$")
+_ALLOWED_REDIRECT_HOSTS = frozenset(
+    {
+        "api.github.com",
+        "codeload.github.com",
+        "github.com",
+        "www.github.com",
+    }
+)
+
+
+def validate_github_ref(ref: str) -> str:
+    """Strictly validate a Git branch, tag, or commit SHA ref before URL path interpolation."""
+    cleaned = ref.strip()
+    if (
+        not cleaned
+        or not _REF_RE.match(cleaned)
+        or ".." in cleaned
+        or "//" in cleaned
+        or cleaned.endswith("/")
+        or cleaned.endswith(".lock")
+    ):
+        raise GitHubConnectorError(
+            "INVALID_GITHUB_REF",
+            "Invalid Git branch, tag, or commit reference.",
+        )
+    return cleaned
 
 
 @dataclass(frozen=True)
@@ -111,12 +138,31 @@ class GitHubConnector:
             headers["Authorization"] = f"Bearer {self._token}"
         return headers
 
+    def _validate_redirect_response(self, response: httpx.Response) -> None:
+        if not response.is_redirect:
+            return
+        location = response.headers.get("location")
+        if not location:
+            raise GitHubConnectorError(
+                "INVALID_GITHUB_REDIRECT",
+                "GitHub redirect response missing Location header.",
+            )
+        target = urljoin(str(response.url), location)
+        parsed = urlparse(target)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme != "https" or host not in _ALLOWED_REDIRECT_HOSTS:
+            raise GitHubConnectorError(
+                "INVALID_GITHUB_REDIRECT",
+                f"Blocked redirect outside allowlisted GitHub domains: {host or 'unknown'}.",
+            )
+
     def _client(self) -> httpx.Client:
         return httpx.Client(
             base_url=self.BASE_URL,
             headers=self._headers(),
             timeout=self._timeout,
             follow_redirects=True,
+            event_hooks={"response": [self._validate_redirect_response]},
             transport=self._transport,
         )
 
@@ -189,9 +235,11 @@ class GitHubConnector:
     def fetch_commit(self, repo_url_or_slug: str, ref: str) -> GitHubCommitInfo:
         """Fetch commit metadata for a branch or SHA ref."""
         owner, repo = parse_github_target(repo_url_or_slug)
+        clean_ref = validate_github_ref(ref)
+        quoted_ref = quote(clean_ref, safe="/")
         try:
             with self._client() as client:
-                resp = client.get(f"/repos/{owner}/{repo}/commits/{ref}")
+                resp = client.get(f"/repos/{owner}/{repo}/commits/{quoted_ref}")
                 self._handle_error_response(resp, owner, repo)
                 data = resp.json()
         except httpx.HTTPError as exc:
@@ -203,7 +251,7 @@ class GitHubConnector:
         commit_block = data.get("commit", {}) if isinstance(data, dict) else {}
         author_block = commit_block.get("author", {}) if isinstance(commit_block, dict) else {}
         return GitHubCommitInfo(
-            sha=str(data.get("sha", ref)),
+            sha=str(data.get("sha", clean_ref)),
             author_name=str(author_block.get("name", "Unknown")),
             message=str(commit_block.get("message", ""))[:500],
             committed_at=(
@@ -221,11 +269,13 @@ class GitHubConnector:
     ) -> Path:
         """Stream repository zipball safely to dest_zip while enforcing max_bytes."""
         owner, repo = parse_github_target(repo_url_or_slug)
+        clean_ref = validate_github_ref(ref)
+        quoted_ref = quote(clean_ref, safe="/")
         dest_zip.parent.mkdir(parents=True, exist_ok=True)
         written = 0
         try:
             with self._client() as client:
-                with client.stream("GET", f"/repos/{owner}/{repo}/zipball/{ref}") as resp:
+                with client.stream("GET", f"/repos/{owner}/{repo}/zipball/{quoted_ref}") as resp:
                     self._handle_error_response(resp, owner, repo)
                     with dest_zip.open("wb") as fh:
                         for chunk in resp.iter_bytes(chunk_size=65_536):

@@ -38,16 +38,19 @@ def ingest_repository_task(
         max_extracted_bytes=settings.max_extracted_size_mb * 1024 * 1024,
         max_files=settings.max_archive_files,
     )
+    archive = Path(archive_path) if archive_path else None
+    will_retry = False
     db = get_session_factory()()
     try:
         execute_ingestion_run(
             db,
             run_id=uuid.UUID(analysis_run_id),
-            archive_path=Path(archive_path) if archive_path else None,
+            archive_path=archive,
             storage_root=Path(settings.storage_root),
             limits=limits,
             github_token=github_token,
             celery_task_id=str(self.request.id) if self.request.id else None,
+            cleanup_archive=False,
         )
         return {"analysis_run_id": analysis_run_id, "status": "COMPLETED"}
     except (ArchiveSecurityError, GitHubConnectorError) as exc:
@@ -56,7 +59,10 @@ def ingest_repository_task(
     except Exception as exc:
         logger.exception("Transient worker failure for run %s", analysis_run_id)
         if self.request.retries < self.max_retries:
+            will_retry = True
             raise self.retry(exc=exc) from exc
         return {"analysis_run_id": analysis_run_id, "status": "FAILED"}
     finally:
         db.close()
+        if not will_retry and archive is not None and archive.exists():
+            archive.unlink(missing_ok=True)

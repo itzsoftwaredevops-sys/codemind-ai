@@ -10,8 +10,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from codemind_api.config import PlatformSettings, get_settings
-from codemind_api.core.exceptions import AppError, app_error_handler, validation_error_handler
+from codemind_api.core.exceptions import (
+    AppError,
+    app_error_handler,
+    unhandled_error_handler,
+    validation_error_handler,
+)
 from codemind_api.core.logging import configure_logging
+from codemind_api.core.rate_limit import SlidingWindowRateLimiter
 from codemind_api.routers import (
     ai,
     analysis,
@@ -43,6 +49,8 @@ def create_app(settings: PlatformSettings | None = None) -> FastAPI:
         docs_url="/api/v1/docs",
         redoc_url="/api/v1/redoc",
     )
+    app.state.settings = active_settings
+    app.state.rate_limiter = SlidingWindowRateLimiter()
 
     app.add_middleware(
         CORSMiddleware,
@@ -68,6 +76,7 @@ def create_app(settings: PlatformSettings | None = None) -> FastAPI:
         RequestValidationError,
         validation_error_handler,  # type: ignore[arg-type]
     )
+    app.add_exception_handler(Exception, unhandled_error_handler)
 
     api_prefix = "/api/v1"
     app.include_router(health.router, prefix=api_prefix)

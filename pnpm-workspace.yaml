@@ -2,3 +2,6 @@ packages:
   - "apps/web"
   - "packages/shared"
   - "packages/ui"
+
+overrides:
+  postcss: ">=8.5.23"
