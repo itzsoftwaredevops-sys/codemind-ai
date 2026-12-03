@@ -2,6 +2,7 @@
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = [
+  ".",
   "apps/api/src",
   "apps/worker/src",
   "packages/analysis-core/src",
