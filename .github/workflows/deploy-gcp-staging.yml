@@ -1,0 +1,109 @@
+name: Deploy CODEMIND AI Staging (GCP)
+
+# Manual workflow_dispatch ONLY — never runs automatically on push or PR.
+# Requires GitHub Repository Secrets/Variables configured during Stage 11C provisioning:
+#   Vars: GCP_PROJECT_ID, GCP_REGION (europe-west4), ARTIFACT_REPO, VPC_NETWORK, VPC_SUBNET
+#   Secrets: GCP_WORKLOAD_IDENTITY_PROVIDER, GCP_DEPLOY_SERVICE_ACCOUNT
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target deployment environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+      run_migrations:
+        description: Run Alembic database migrations job before deploying services
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-backend-and-worker:
+    name: Build & Deploy API + Worker to Cloud Run (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      GCP_REGION: ${{ vars.GCP_REGION || 'europe-west4' }}
+      AR_REPO: ${{ vars.ARTIFACT_REPO || 'codemind-images' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker Artifact Registry authentication
+        run: gcloud auth configure-docker "${{ env.GCP_REGION }}-docker.pkg.dev" --quiet
+
+      - name: Build and push API & Worker container images
+        run: |
+          IMAGE_BASE="${{ env.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.AR_REPO }}"
+          TAG="${{ github.sha }}"
+          docker build -f infrastructure/docker/api.Dockerfile -t "${IMAGE_BASE}/codemind-api:${TAG}" .
+          docker build -f infrastructure/docker/worker.Dockerfile -t "${IMAGE_BASE}/codemind-worker:${TAG}" .
+          docker push "${IMAGE_BASE}/codemind-api:${TAG}"
+          docker push "${IMAGE_BASE}/codemind-worker:${TAG}"
+
+      - name: Execute Alembic migration Cloud Run Job
+        if: ${{ inputs.run_migrations }}
+        run: |
+          IMAGE_BASE="${{ env.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.AR_REPO }}"
+          TAG="${{ github.sha }}"
+          gcloud run jobs deploy codemind-migrate-${{ inputs.environment }} \
+            --image="${IMAGE_BASE}/codemind-api:${TAG}" \
+            --region="${{ env.GCP_REGION }}" \
+            --command="sh,-c,alembic upgrade head" \
+            --set-secrets="DATABASE_URL=codemind-database-url-${{ inputs.environment }}:latest" \
+            --network="${{ vars.VPC_NETWORK }}" \
+            --subnet="${{ vars.VPC_SUBNET }}" \
+            --vpc-egress=private-ranges-only \
+            --wait
+          gcloud run jobs execute codemind-migrate-${{ inputs.environment }} \
+            --region="${{ env.GCP_REGION }}" \
+            --wait
+
+      - name: Deploy Cloud Run API Service
+        run: |
+          IMAGE_BASE="${{ env.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.AR_REPO }}"
+          TAG="${{ github.sha }}"
+          gcloud run deploy codemind-api-${{ inputs.environment }} \
+            --image="${IMAGE_BASE}/codemind-api:${TAG}" \
+            --region="${{ env.GCP_REGION }}" \
+            --platform=managed \
+            --cpu=1 --memory=1Gi \
+            --min-instances=0 --max-instances=5 \
+            --timeout=120 \
+            --network="${{ vars.VPC_NETWORK }}" \
+            --subnet="${{ vars.VPC_SUBNET }}" \
+            --vpc-egress=private-ranges-only \
+            --set-env-vars="APP_ENV=production,APP_LOG_FORMAT=json,COOKIE_SECURE=true,COOKIE_SAMESITE=lax,STORAGE_BACKEND=gcs,JOB_DISPATCH_MODE=celery,SKIP_MIGRATIONS_ON_BOOT=true,INVITE_ONLY_REGISTRATION=true" \
+            --set-secrets="DATABASE_URL=codemind-database-url-${{ inputs.environment }}:latest,REDIS_URL=codemind-redis-url-${{ inputs.environment }}:latest,JWT_SECRET_KEY=codemind-jwt-secret-${{ inputs.environment }}:latest,APP_ENCRYPTION_KEY=codemind-encryption-key-${{ inputs.environment }}:latest,BETA_INVITE_CODES=codemind-beta-invites-${{ inputs.environment }}:latest,GCS_BUCKET_NAME=codemind-gcs-bucket-${{ inputs.environment }}:latest"
+
+      - name: Deploy Cloud Run Worker Pool
+        run: |
+          IMAGE_BASE="${{ env.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.AR_REPO }}"
+          TAG="${{ github.sha }}"
+          gcloud beta run worker-pools deploy codemind-worker-${{ inputs.environment }} \
+            --image="${IMAGE_BASE}/codemind-worker:${TAG}" \
+            --region="${{ env.GCP_REGION }}" \
+            --cpu=2 --memory=2Gi \
+            --instances=1 \
+            --network="${{ vars.VPC_NETWORK }}" \
+            --subnet="${{ vars.VPC_SUBNET }}" \
+            --vpc-egress=private-ranges-only \
+            --set-env-vars="APP_ENV=production,APP_LOG_FORMAT=json,STORAGE_BACKEND=gcs" \
+            --set-secrets="DATABASE_URL=codemind-database-url-${{ inputs.environment }}:latest,REDIS_URL=codemind-redis-url-${{ inputs.environment }}:latest,CELERY_BROKER_URL=codemind-celery-broker-${{ inputs.environment }}:latest,CELERY_RESULT_BACKEND=codemind-celery-backend-${{ inputs.environment }}:latest,APP_ENCRYPTION_KEY=codemind-encryption-key-${{ inputs.environment }}:latest,GCS_BUCKET_NAME=codemind-gcs-bucket-${{ inputs.environment }}:latest"

@@ -19,6 +19,7 @@
 | Phase 8 | Reporting & Collaboration | `COMPLETE` | 13-section Web/MD/PDF reports, snapshot comparison, workspace/admin audit trails |
 | Phase 9 | Research Evaluation & Production Readiness | `COMPLETE` | Labeled ground-truth benchmarks (`F1=1.0`), `PHASE9_EVALUATION_REPORT.md`, deployment guide |
 | **Phase 10** | **Production Hardening, Verification & Release Candidate** | **`COMPLETE`** | Codebase audit (`10.1`), docs (`10.2`), live Postgres/`pgvector`/Redis/Celery & Docker `Semgrep`/`OSV-Scanner` CI (`47128551348`), Playwright E2E, `P0`–`P2` fixes, `100`–`5,000`-file benchmarks, `v1.0.0-rc.1` |
+| **Phase 11 (11A–11B)** | **Cloud Deployment Prep & Private Beta Readiness** | **`IN_PROGRESS`** | Stage 11A deployment assessment + Stage 11B GCS storage backend, `/api/v1/ready`, JSON logging, Firebase App Hosting (`apphosting.yaml`), same-origin proxy, Private Beta gate, and GCP CI/CD runbooks ready; **Stage 11C live provisioning awaits owner sign-off** |
 
 > **Verification Note:** Phases 0–9 are code-complete and verified under SQLite + inline tasks + mocked external transports (`51 passed`, `next build` green). Live PostgreSQL `pgvector`, Redis/Celery runtime retries, live `semgrep`/`osv-scanner` execution, Playwright browser E2E, and security/scale hardening are the explicit gates of **Phase 10**.
 
@@ -85,3 +86,9 @@
 - [x] **Workstream 10.5:** Playwright browser End-to-End suite (`tests/e2e/codemind.e2e.spec.ts`) executed against live FastAPI + Next.js servers (Workflows A–G passed)
 - [x] **Workstream 10.6 & 10.7:** `P0`/`P1`/`P2` security & AI hardening (`GitHubConnector`, `GeminiProvider` + LLM retries, auth rate limiting, worker retry idempotency, `pgvector` SQL query pushdown, `postcss` advisories, `PHASE10_SECURITY_ASSESSMENT.md`)
 - [x] **Workstream 10.8 & 10.9:** Expanded `100` / `1,000` / `5,000`-file scale benchmarks (`PHASE10_PERFORMANCE_RESULTS.md`), single-pass `indexer.py` optimization, Nginx TLS template, backup/restore scripts (`v1.0.0-rc.1`)
+
+## Phase 11 Checklist (`Controlled Cloud Deployment & Private Beta`)
+
+- [x] **Stage 11A (Infrastructure & Deployment Assessment):** Verified CLI environment, Firebase App Hosting (`europe-west4`), Cloud Run + Worker Pools + Direct VPC Egress compatibility, cost estimate, and risk register in [`docs/deployment/PHASE11_DEPLOYMENT_ASSESSMENT.md`](./docs/deployment/PHASE11_DEPLOYMENT_ASSESSMENT.md)
+- [x] **Stage 11B (Configuration & Code Preparation):** Pluggable `LocalStorageBackend` & `GCSStorageBackend`, `/api/v1/ready` readiness probe, Cloud Logging JSON formatter, configurable cookie `Domain`/`SameSite`, `INVITE_ONLY_REGISTRATION` Private Beta gate, Next.js `output: "standalone"` + same-origin `/api/v1/[...path]` proxy, `firebase.json` + `apphosting.yaml`, `api.Dockerfile` Cloud Run boot hardening, WIF CI/CD templates, and operational/security guides
+- [ ] **Stage 11C (Controlled Cloud Provisioning & Private Beta Launch):** Blocked on explicit owner authorization to enable paid GCP APIs / Firebase Blaze plan and provision Cloud SQL, Memorystore, GCS, Cloud Run, and App Hosting resources

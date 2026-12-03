@@ -145,6 +145,7 @@ def logout(
     response: Response,
     db: DbSession,
     current_user: CurrentUser,
+    settings: ActiveSettings,
 ) -> dict[str, object]:
     """Revoke current session and clear cookies."""
     session_id = getattr(request.state, "current_session_id", None)
@@ -158,6 +159,7 @@ def logout(
         user_id=current_user.id,
         response=response,
         ip_address=_client_ip(request),
+        settings=settings,
     )
     return ok(request, result.model_dump(mode="json"))
 

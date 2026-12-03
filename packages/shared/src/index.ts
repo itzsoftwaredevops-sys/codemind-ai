@@ -649,6 +649,7 @@ export const RegisterInputSchema = z.object({
   full_name: z.string().min(2, "Full name must be at least 2 characters").max(120),
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters").max(128),
+  invite_code: z.string().max(128).optional(),
 });
 
 export const WorkspaceCreateInputSchema = z.object({

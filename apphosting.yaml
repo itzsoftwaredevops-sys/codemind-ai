@@ -1,0 +1,32 @@
+# Firebase App Hosting configuration (europe-west4 target)
+# Provisions no resources by itself; used by Stage 11C deployment once approved.
+scripts:
+  buildCommand: pnpm --filter @codemind/web build
+  runCommand: node apps/web/.next/standalone/apps/web/server.js
+
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+
+env:
+  - variable: NEXT_OUTPUT_STANDALONE
+    value: "true"
+    availability:
+      - BUILD
+  - variable: NEXT_PUBLIC_API_BASE_URL
+    value: /api/v1
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NODE_ENV
+    value: production
+    availability:
+      - RUNTIME
+  # Uncomment and bind secret before Stage 11C App Hosting rollout:
+  # - variable: API_UPSTREAM_URL
+  #   secret: codemind-api-upstream-url
+  #   availability:
+  #     - RUNTIME

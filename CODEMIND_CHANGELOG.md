@@ -2,6 +2,18 @@
 
 All notable changes across development phases are documented in this file.
 
+## [Unreleased — Phase 11 Stage 11A–11B] (Cloud Deployment Prep & Private Beta Readiness)
+
+### Added & Updated
+- **Stage 11A — Cloud Infrastructure & Deployment Assessment (`docs/deployment/PHASE11_DEPLOYMENT_ASSESSMENT.md`):**
+  - Audited local deployment tooling (`git`, `firebase`, `node`, `pnpm`, `python`, `gcloud`/`docker` absence), Firebase App Hosting `europe-west4` monorepo requirements, Cloud Run Service vs Worker Pool architecture, cost breakdown, and provisioning stop-gate.
+- **Stage 11B — Pluggable Storage, Cloud Run Hardening, App Hosting & Private Beta Gate:**
+  - Added `packages/analysis-core/src/analysis_core/ingestion/storage.py` (`ObjectStorageBackend`, `LocalStorageBackend`, `GCSStorageBackend`, `build_storage_backend`) wired into `repository_service.py`, `ingestion_pipeline.py`, and `tasks.py`, supporting `STORAGE_BACKEND=local|gcs` across stateless API & worker containers.
+  - Added `GET /api/v1/ready` readiness check, Cloud Logging `JsonLogFormatter` (`APP_LOG_FORMAT=json`), `COOKIE_DOMAIN` / `COOKIE_SAMESITE` config, and constant-time `INVITE_ONLY_REGISTRATION` / `BETA_INVITE_CODES` / `BETA_ALLOWED_EMAILS` registration gate.
+  - Added Next.js `output: "standalone"`, same-origin `/api/v1/[...path]` App Router proxy, root `firebase.json` & `apphosting.yaml`, optional Private Beta invite input in `@codemind/shared` & `/register`, and Cloud Run `$PORT` / `SKIP_MIGRATIONS_ON_BOOT` support in `infrastructure/docker/api.Dockerfile`.
+  - Added manual WIF workflow [`.github/workflows/deploy-gcp-staging.yml`](./.github/workflows/deploy-gcp-staging.yml), [`scripts/gcp/deploy_staging.sh`](./scripts/gcp/deploy_staging.sh), deployment runbooks under `docs/deployment/`, and [`docs/security/PRIVATE_BETA_SECURITY_CHECKLIST.md`](./docs/security/PRIVATE_BETA_SECURITY_CHECKLIST.md).
+  - Added unit & integration coverage in `tests/unit/test_phase11_storage.py` and `tests/integration/test_phase11_deployment_readiness.py`.
+
 ## [1.0.0-rc.1] — 2026-12-03 (Phase 10: Production Hardening, Verification & Release Candidate)
 
 ### Added & Updated

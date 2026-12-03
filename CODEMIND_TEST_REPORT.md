@@ -70,3 +70,24 @@ This document records **only actually executed tests, linters, type checks, and 
 ### Not Tested Against Public External APIs
 
 - **Live External LLM Provider APIs (Gemini / Claude / OpenAI):** Not called over public internet (no owner API keys configured); adapters & `429`/`5xx` retries verified with `httpx.MockTransport` alongside live `LOCAL_EXTRACTIVE` RAG.
+
+---
+
+## Latest Run: Phase 11 Stage 11B Configuration & Deployment Readiness
+
+- **Date:** 2026-12-03
+- **Environment:** Windows 11, Python `3.14.5`, Node.js `v24.19.0`, pnpm `12.8.1`, Playwright `1.65.2`
+
+| Check | Command | Result | Scope & Observed Output |
+| :--- | :--- | :---: | :--- |
+| Monorepo & Hygiene | `.\.venv\Scripts\python.exe scripts/verify_env.py` | PASS (exit 0) | Verified `20` directories and `29` files (`dev-check.ps1`) |
+| Python Lint | `.\.venv\Scripts\ruff.exe check .` | PASS (exit 0) | `All checks passed!` across all packages, apps, scripts, and tests |
+| Python Type Check | `.\.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src` | PASS (exit 0) | `Success: no issues found in 107 source files` |
+| Python Unit & Integration Tests | `.\.venv\Scripts\python.exe -m pytest tests -v` | `69 passed, 1 skipped` (exit 0) | Includes `tests/unit/test_phase11_storage.py` (`3` passed via fake GCS client + local backend) and `tests/integration/test_phase11_deployment_readiness.py` (`3` passed covering `/api/v1/ready`, JSON logging, `INVITE_ONLY_REGISTRATION`, cookie `Domain`/`SameSite`); `test_live_infra_postgres_celery.py` skipped (`RUN_LIVE_INFRA_TESTS != 1`) |
+| Frontend Typecheck / Lint / Build | `pnpm run typecheck:web && pnpm run lint:web && pnpm run build:web` | PASS (exit 0) | Strict `tsc`, `No ESLint warnings or errors`, Next.js `15.5.29` built `37` routes including dynamic `/api/v1/[...path]` |
+| Playwright Browser E2E | `pnpm exec playwright test` | PASS (`3 passed`, `2.1m`) | Verified Chromium E2E Workflows `A`, `B-F`, and `G` after Stage 11B `/register` and backend edits |
+
+### Not Tested in Stage 11B (Awaiting Stage 11C Authorization)
+
+- **Live GCP Bucket / Cloud Run / App Hosting Rollout:** Not executed because no billable cloud resources or Firebase Blaze projects have been provisioned without owner approval (`KI-008`).
+- **`api.Dockerfile` & `next build` (`NEXT_OUTPUT_STANDALONE=true`) Linux Container Build:** Not built locally (`docker` CLI absent on Windows host; `NEXT_OUTPUT_STANDALONE=true` deferred to Linux App Hosting buildpacks due to Windows `EPERM` symlink restrictions).

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -70,13 +71,16 @@ def _issue_session_and_cookies(
 
     max_access_age = settings.access_token_expire_minutes * 60
     max_refresh_age = settings.refresh_token_expire_days * 86400
+    cookie_domain = settings.normalized_cookie_domain
+    cookie_samesite = settings.normalized_cookie_samesite
 
     response.set_cookie(
         key=ACCESS_COOKIE_NAME,
         value=access_token,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=cookie_samesite,
+        domain=cookie_domain,
         max_age=max_access_age,
         path="/",
     )
@@ -85,7 +89,8 @@ def _issue_session_and_cookies(
         value=raw_refresh,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=cookie_samesite,
+        domain=cookie_domain,
         max_age=max_refresh_age,
         path="/api/v1/auth",
     )
@@ -94,18 +99,42 @@ def _issue_session_and_cookies(
         value=csrf_token,
         httponly=False,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=cookie_samesite,
+        domain=cookie_domain,
         max_age=max_refresh_age,
         path="/",
     )
     return access_token, csrf_token
 
 
-def clear_auth_cookies(response: Response) -> None:
+def clear_auth_cookies(response: Response, settings: PlatformSettings | None = None) -> None:
     """Clear authentication and CSRF cookies on logout."""
-    response.delete_cookie(ACCESS_COOKIE_NAME, path="/")
-    response.delete_cookie(REFRESH_COOKIE_NAME, path="/api/v1/auth")
-    response.delete_cookie(CSRF_COOKIE_NAME, path="/")
+    cookie_domain = settings.normalized_cookie_domain if settings is not None else None
+    response.delete_cookie(ACCESS_COOKIE_NAME, path="/", domain=cookie_domain)
+    response.delete_cookie(REFRESH_COOKIE_NAME, path="/api/v1/auth", domain=cookie_domain)
+    response.delete_cookie(CSRF_COOKIE_NAME, path="/", domain=cookie_domain)
+
+
+def _verify_private_beta_access(
+    *,
+    settings: PlatformSettings,
+    normalized_email: str,
+    invite_code: str | None,
+) -> None:
+    """Enforce optional Private Beta invite code / email allowlist gate."""
+    if not settings.invite_only_registration:
+        return
+    if normalized_email in settings.beta_allowed_email_set:
+        return
+    candidate = (invite_code or "").strip()
+    valid_codes = settings.beta_invite_code_list
+    if candidate and any(hmac.compare_digest(candidate, code) for code in valid_codes):
+        return
+    raise AppError(
+        status_code=status.HTTP_403_FORBIDDEN,
+        code="INVITE_REQUIRED",
+        message="Private Beta registration requires a valid invite code or pre-approved email.",
+    )
 
 
 def register_user(
@@ -119,6 +148,11 @@ def register_user(
 ) -> AuthSessionData:
     """Register a new user, provision a personal workspace, and issue a session."""
     normalized_email = payload.email.strip().lower()
+    _verify_private_beta_access(
+        settings=settings,
+        normalized_email=normalized_email,
+        invite_code=payload.invite_code,
+    )
     existing = db.query(User).filter(User.email == normalized_email).one_or_none()
     if existing is not None:
         raise AppError(
@@ -291,6 +325,7 @@ def logout_user(
     user_id: uuid.UUID | None,
     response: Response,
     ip_address: str | None,
+    settings: PlatformSettings | None = None,
 ) -> TokenActionMessage:
     """Revoke active session and clear authentication cookies."""
     now = datetime.now(UTC)
@@ -317,7 +352,7 @@ def logout_user(
             ip_address=ip_address,
         )
     db.commit()
-    clear_auth_cookies(response)
+    clear_auth_cookies(response, settings=settings)
     return TokenActionMessage(message="Logged out successfully.")
 
 

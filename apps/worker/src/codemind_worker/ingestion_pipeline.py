@@ -8,6 +8,7 @@ import uuid
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import httpx
 from ai_core.embeddings import chunk_repository_files, embed_text_deterministic
@@ -20,6 +21,11 @@ from analysis_core.ingestion.archive import (
 from analysis_core.ingestion.framework_detector import detect_frameworks
 from analysis_core.ingestion.github_connector import GitHubConnector, GitHubConnectorError
 from analysis_core.ingestion.indexer import index_repository
+from analysis_core.ingestion.storage import (
+    StorageBackendError,
+    build_storage_backend,
+    is_gcs_uri,
+)
 from analysis_core.intelligence.api_extractor import (
     build_markdown_api_docs,
     build_openapi_spec,
@@ -160,15 +166,24 @@ def execute_ingestion_run(
     db: Session,
     *,
     run_id: uuid.UUID,
-    archive_path: Path | None,
+    archive_path: Path | str | None,
     storage_root: Path,
     limits: ArchiveLimits,
+    storage_backend: str = "local",
+    gcs_bucket_name: str = "",
+    gcs_client: Any | None = None,
     github_token: str | None = None,
     github_transport: httpx.BaseTransport | None = None,
     celery_task_id: str | None = None,
     cleanup_archive: bool = True,
 ) -> None:
     """Execute safe extraction/fetch, file indexing, and language/framework discovery."""
+    storage = build_storage_backend(
+        backend=storage_backend,
+        storage_root=storage_root,
+        gcs_bucket_name=gcs_bucket_name,
+        gcs_client=gcs_client,
+    )
     run = db.get(AnalysisRun, run_id)
     if run is None:
         return
@@ -280,8 +295,15 @@ def execute_ingestion_run(
             )
             source_zip = downloaded_zip
         else:
-            if archive_path is not None and archive_path.is_file():
-                source_zip = archive_path
+            archive_str = str(archive_path) if archive_path is not None else None
+            if archive_str and is_gcs_uri(archive_str):
+                downloaded_zip = storage_root / "tmp" / f"{run.id}_staged.zip"
+                source_zip = storage.fetch_archive(archive_str, downloaded_zip)
+            elif archive_path is not None and Path(archive_path).is_file():
+                source_zip = Path(archive_path)
+            elif repo.storage_ref and is_gcs_uri(repo.storage_ref):
+                storage.materialize_snapshot(repo.storage_ref, snapshot_dir)
+                source_zip = None
             elif repo.storage_ref and Path(repo.storage_ref).is_dir():
                 source_zip = None  # Re-analyze existing extracted snapshot
             else:
@@ -294,8 +316,8 @@ def execute_ingestion_run(
             if snapshot_dir.exists():
                 shutil.rmtree(snapshot_dir, ignore_errors=True)
             safe_extract_zip(source_zip, snapshot_dir, limits=limits)
-            repo.storage_ref = str(snapshot_dir.resolve())
-        else:
+            repo.storage_ref = storage.publish_snapshot(snapshot_dir, run.id)
+        elif not (repo.storage_ref and is_gcs_uri(repo.storage_ref)):
             snapshot_dir = Path(str(repo.storage_ref))
 
         job.progress_pct = 50
@@ -810,7 +832,7 @@ def execute_ingestion_run(
             },
         )
         db.commit()
-    except (ArchiveSecurityError, GitHubConnectorError) as exc:
+    except (ArchiveSecurityError, GitHubConnectorError, StorageBackendError) as exc:
         db.rollback()
         if snapshot_dir.exists() and repo.storage_ref != str(snapshot_dir.resolve()):
             shutil.rmtree(snapshot_dir, ignore_errors=True)
@@ -834,7 +856,11 @@ def execute_ingestion_run(
         )
         raise
     finally:
-        if cleanup_archive and archive_path is not None and archive_path.exists():
-            archive_path.unlink(missing_ok=True)
+        if cleanup_archive and archive_path is not None:
+            archive_str = str(archive_path)
+            if is_gcs_uri(archive_str):
+                storage.delete_object(archive_str)
+            else:
+                Path(archive_str).unlink(missing_ok=True)
         if downloaded_zip is not None and downloaded_zip.exists():
             downloaded_zip.unlink(missing_ok=True)

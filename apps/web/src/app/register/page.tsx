@@ -24,6 +24,7 @@ export default function RegisterPage(): React.ReactElement {
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [inviteCode, setInviteCode] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [devToken, setDevToken] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
@@ -36,6 +37,7 @@ export default function RegisterPage(): React.ReactElement {
       full_name: fullName,
       email,
       password,
+      ...(inviteCode.trim() ? { invite_code: inviteCode.trim() } : {}),
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Invalid registration details");
@@ -141,6 +143,20 @@ export default function RegisterPage(): React.ReactElement {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="invite_code" className="text-xs font-medium text-slate-300">
+                  Invite code <span className="text-slate-500">(optional / Private Beta)</span>
+                </label>
+                <Input
+                  id="invite_code"
+                  type="text"
+                  autoComplete="off"
+                  placeholder="Enter beta invite code if required"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
                 />
               </div>
 

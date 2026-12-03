@@ -37,7 +37,7 @@ from codemind_api.routers import (
 def create_app(settings: PlatformSettings | None = None) -> FastAPI:
     """Construct and configure the CODEMIND AI FastAPI modular monolith."""
     active_settings = settings or get_settings()
-    configure_logging(active_settings.log_level)
+    configure_logging(active_settings.log_level, log_format=active_settings.app_log_format)
 
     app = FastAPI(
         title="CODEMIND AI API",

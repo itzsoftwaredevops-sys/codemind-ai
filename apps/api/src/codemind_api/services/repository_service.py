@@ -20,6 +20,12 @@ from analysis_core.ingestion.github_connector import (
     GitHubConnectorError,
     parse_github_target,
 )
+from analysis_core.ingestion.storage import (
+    GCSStorageBackend,
+    StorageBackendError,
+    build_storage_backend,
+    is_gcs_uri,
+)
 from codemind_worker.ingestion_pipeline import execute_ingestion_run
 from codemind_worker.tasks import ingest_repository_task
 from fastapi import BackgroundTasks, UploadFile, status
@@ -72,7 +78,7 @@ def _is_redis_reachable(redis_url: str) -> bool:
 def _run_inline_ingestion(
     *,
     run_id: uuid.UUID,
-    archive_path: Path | None,
+    archive_path: Path | str | None,
     settings: PlatformSettings,
     github_token: str | None = None,
     github_transport: httpx.BaseTransport | None = None,
@@ -91,10 +97,12 @@ def _run_inline_ingestion(
             archive_path=archive_path,
             storage_root=Path(settings.storage_root),
             limits=limits,
+            storage_backend=settings.storage_backend,
+            gcs_bucket_name=settings.gcs_bucket_name,
             github_token=github_token,
             github_transport=github_transport,
         )
-    except (ArchiveSecurityError, GitHubConnectorError) as exc:
+    except (ArchiveSecurityError, GitHubConnectorError, StorageBackendError) as exc:
         logger.warning("Ingestion rejected for run %s: %s", run_id, exc.code)
     except Exception:
         logger.exception("Inline background ingestion failed for run %s", run_id)
@@ -107,7 +115,7 @@ def _dispatch_ingestion_job(
     background_tasks: BackgroundTasks,
     settings: PlatformSettings,
     run_id: uuid.UUID,
-    archive_path: Path | None,
+    archive_path: Path | str | None,
     github_token: str | None = None,
     github_transport: httpx.BaseTransport | None = None,
 ) -> None:
@@ -314,11 +322,23 @@ async def upload_zip_repository(
     )
     db.commit()
 
+    storage = build_storage_backend(
+        backend=settings.storage_backend,
+        storage_root=storage_root,
+        gcs_bucket_name=settings.gcs_bucket_name,
+    )
+    archive_ref: Path | str = tmp_zip
+    if storage.backend_name == "gcs":
+        try:
+            archive_ref = storage.store_archive(tmp_zip, f"{run.id.hex}_upload.zip")
+        finally:
+            tmp_zip.unlink(missing_ok=True)
+
     _dispatch_ingestion_job(
         background_tasks=background_tasks,
         settings=settings,
         run_id=run.id,
-        archive_path=tmp_zip,
+        archive_path=archive_ref,
     )
 
     return RepositoryUploadOut(
@@ -638,24 +658,51 @@ def get_repository_file_content(
             message="Binary files cannot be previewed as text.",
         )
 
-    run_snapshot = get_run_snapshot_dir(Path(settings.storage_root), file_row.analysis_run_id)
-    snapshot_root = (
-        run_snapshot
-        if run_snapshot.is_dir()
-        else (Path(repo.storage_ref) if repo.storage_ref else run_snapshot)
-    ).resolve()
-
-    target_path = (snapshot_root / file_row.path).resolve()
-    if not target_path.is_relative_to(snapshot_root) or not target_path.is_file():
+    storage_root = Path(settings.storage_root)
+    run_snapshot = get_run_snapshot_dir(storage_root, file_row.analysis_run_id)
+    storage = build_storage_backend(
+        backend=settings.storage_backend,
+        storage_root=storage_root,
+        gcs_bucket_name=settings.gcs_bucket_name,
+    )
+    try:
+        if run_snapshot.is_dir():
+            local_storage = build_storage_backend(backend="local", storage_root=storage_root)
+            preview_bytes, truncated = local_storage.read_snapshot_file(
+                str(run_snapshot),
+                file_row.path,
+                max_bytes=MAX_PREVIEW_BYTES,
+            )
+        elif storage.backend_name == "gcs" and isinstance(storage, GCSStorageBackend):
+            snapshot_uri = (
+                repo.storage_ref
+                if repo.storage_ref and is_gcs_uri(repo.storage_ref)
+                else storage.snapshot_uri(file_row.analysis_run_id)
+            )
+            preview_bytes, truncated = storage.read_snapshot_file(
+                snapshot_uri,
+                file_row.path,
+                max_bytes=MAX_PREVIEW_BYTES,
+            )
+        elif repo.storage_ref and is_gcs_uri(repo.storage_ref):
+            raise StorageBackendError(
+                "SNAPSHOT_FILE_UNAVAILABLE",
+                "GCS snapshot cannot be read while STORAGE_BACKEND is local.",
+            )
+        else:
+            fallback_root = repo.storage_ref or str(run_snapshot)
+            preview_bytes, truncated = storage.read_snapshot_file(
+                fallback_root,
+                file_row.path,
+                max_bytes=MAX_PREVIEW_BYTES,
+            )
+    except StorageBackendError as exc:
         raise AppError(
             status_code=status.HTTP_404_NOT_FOUND,
             code="SNAPSHOT_FILE_UNAVAILABLE",
-            message="Source file snapshot is not available on storage.",
-        )
+            message=exc.message,
+        ) from exc
 
-    raw_bytes = target_path.read_bytes()
-    truncated = len(raw_bytes) > MAX_PREVIEW_BYTES
-    preview_bytes = raw_bytes[:MAX_PREVIEW_BYTES]
     text = preview_bytes.decode("utf-8", errors="replace")
 
     return RepositoryFileContentOut(

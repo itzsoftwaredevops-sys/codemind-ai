@@ -56,8 +56,16 @@ def enforce_csrf_if_cookie_auth(request: Request, used_cookie_auth: bool) -> Non
         )
 
 
+def get_active_settings(request: Request) -> PlatformSettings:
+    """Resolve active settings from app state first, falling back to cached env settings."""
+    app_settings = getattr(request.app.state, "settings", None)
+    if isinstance(app_settings, PlatformSettings):
+        return app_settings
+    return get_settings()
+
+
 DbSession = Annotated[Session, Depends(get_db)]
-ActiveSettings = Annotated[PlatformSettings, Depends(get_settings)]
+ActiveSettings = Annotated[PlatformSettings, Depends(get_active_settings)]
 
 
 def get_current_user(

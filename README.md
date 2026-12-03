@@ -162,7 +162,10 @@ Copy `.env.example` to `.env` for local runs (`.env` is gitignored and verified 
 | `COOKIE_SECURE` | Secure flag on auth/refresh cookies | `false` locally; **`true` in production** |
 | `DEV_EXPOSE_AUTH_TOKENS` | Dev preview token return when SMTP is unconfigured | `false` (strictly blocked in `production`) |
 | `JOB_DISPATCH_MODE` | `auto`, `celery`, or `inline` | `auto` (falls back to inline if Redis unreachable) |
-| `STORAGE_ROOT` | Extracted snapshots & generated report files | `./storage` |
+| `STORAGE_BACKEND` | `local` filesystem or `gcs` (Google Cloud Storage) | `local` (`gcs` + `GCS_BUCKET_NAME` for Cloud Run) |
+| `STORAGE_ROOT` | Extracted snapshots & scratch workspace | `./storage` |
+| `INVITE_ONLY_REGISTRATION` | Gate registration to `BETA_INVITE_CODES` / `BETA_ALLOWED_EMAILS` | `false` (`true` for Private Beta) |
+| `APP_LOG_FORMAT` | API/worker log format (`text` or `json` Cloud Logging) | `text` (`json` on Cloud Run) |
 | `AI_ALLOW_EXTERNAL_EGRESS_DEFAULT` | Default workspace setting for external LLM code egress | `false` |
 | `MAX_UPLOAD_SIZE_MB` / `MAX_EXTRACTED_SIZE_MB` / `MAX_ARCHIVE_FILES` | Upload and archive bomb protection bounds | `100` MB / `500` MB / `25000` files |
 
@@ -208,7 +211,7 @@ docker compose -f docker-compose.yml config --quiet
 docker compose up -d --build
 ```
 
-> **Release Candidate Readiness Note:** Phase 10 security hardening (`P0`–`P1` fixes), Playwright E2E, scale benchmarks, and Linux CI PostgreSQL/`pgvector`/Celery + Docker `Semgrep`/`OSV-Scanner` checks have passed (`v1.0.0-rc.1`). Review [`docs/development/PRODUCTION_DEPLOYMENT.md`](./docs/development/PRODUCTION_DEPLOYMENT.md) and [`docs/audit/PHASE10_SECURITY_ASSESSMENT.md`](./docs/audit/PHASE10_SECURITY_ASSESSMENT.md) for deployment configuration requirements (`JWT_SECRET_KEY`, `APP_ENCRYPTION_KEY`, `COOKIE_SECURE=true`, TLS reverse proxy).
+> **Release Candidate & Phase 11 Deployment Readiness Note:** Phase 10 security hardening (`P0`–`P1` fixes), Playwright E2E, scale benchmarks, and Linux CI PostgreSQL/`pgvector`/Celery + Docker `Semgrep`/`OSV-Scanner` checks have passed (`v1.0.0-rc.1`). Phase 11 Stage 11A–11B cloud configuration is complete (`firebase.json`, `apphosting.yaml`, pluggable GCS backend, `/api/v1/ready`, JSON logging, Private Beta invite gate, and manual WIF CI/CD templates); live GCP/Firebase provisioning (`Stage 11C`) is documented under [`docs/deployment/`](./docs/deployment/GOOGLE_CLOUD_DEPLOYMENT_GUIDE.md) and awaits owner approval.
 
 ---
 
@@ -269,4 +272,6 @@ Released under the **MIT License**. See [`LICENSE`](./LICENSE).
 | [Development Guide (`docs/development/DEVELOPMENT_GUIDE.md`)](./docs/development/DEVELOPMENT_GUIDE.md) | Local prerequisites and setup conventions |
 | [Implementation Roadmap (`docs/development/IMPLEMENTATION_ROADMAP.md`)](./docs/development/IMPLEMENTATION_ROADMAP.md) | Detailed breakdown of Phases 0–10 |
 | [Production Deployment (`docs/development/PRODUCTION_DEPLOYMENT.md`)](./docs/development/PRODUCTION_DEPLOYMENT.md) | Production security checklist and Compose operations |
+| [Cloud Deployment Guides (`docs/deployment/`)](./docs/deployment/GOOGLE_CLOUD_DEPLOYMENT_GUIDE.md) | Phase 11 Firebase App Hosting, GCP `europe-west4`, env, ops & rollback runbooks |
+| [Private Beta Security Checklist (`docs/security/PRIVATE_BETA_SECURITY_CHECKLIST.md`)](./docs/security/PRIVATE_BETA_SECURITY_CHECKLIST.md) | Pre-launch controls for Private Beta rollout |
 | [Research Methodology & Phase 9 Report (`docs/research/PHASE9_EVALUATION_REPORT.md`)](./docs/research/PHASE9_EVALUATION_REPORT.md) | B.Sc. research questions, ground-truth benchmark results & limits |

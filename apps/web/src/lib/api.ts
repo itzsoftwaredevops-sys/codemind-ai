@@ -201,6 +201,7 @@ export const apiClient = {
     full_name: string;
     email: string;
     password: string;
+    invite_code?: string | undefined;
   }): Promise<AuthSessionData> => {
     const data = await request<AuthSessionData>(
       "/auth/register",

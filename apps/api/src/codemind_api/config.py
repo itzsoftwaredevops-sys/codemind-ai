@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -24,6 +25,7 @@ class PlatformSettings(BaseSettings):
     app_name: str = Field(default="codemind-ai", alias="APP_NAME")
     app_debug: bool = Field(default=False, alias="APP_DEBUG")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    app_log_format: str = Field(default="text", alias="APP_LOG_FORMAT")
     api_host: str = Field(default="127.0.0.1", alias="API_HOST")
     api_port: int = Field(default=8000, alias="API_PORT")
     cors_origins: str = Field(default="http://localhost:3000", alias="CORS_ORIGINS")
@@ -40,14 +42,22 @@ class PlatformSettings(BaseSettings):
     access_token_expire_minutes: int = Field(default=30, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
     refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
     cookie_secure: bool = Field(default=False, alias="COOKIE_SECURE")
+    cookie_domain: str = Field(default="", alias="COOKIE_DOMAIN")
+    cookie_samesite: str = Field(default="lax", alias="COOKIE_SAMESITE")
     dev_expose_auth_tokens: bool = Field(default=False, alias="DEV_EXPOSE_AUTH_TOKENS")
+    invite_only_registration: bool = Field(default=False, alias="INVITE_ONLY_REGISTRATION")
+    beta_invite_codes: str = Field(default="", alias="BETA_INVITE_CODES")
+    beta_allowed_emails: str = Field(default="", alias="BETA_ALLOWED_EMAILS")
+    skip_migrations_on_boot: bool = Field(default=False, alias="SKIP_MIGRATIONS_ON_BOOT")
 
     database_url: str = Field(
         default="sqlite:///./storage/codemind_dev.db",
         alias="DATABASE_URL",
     )
     redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+    storage_backend: str = Field(default="local", alias="STORAGE_BACKEND")
     storage_root: str = Field(default="./storage", alias="STORAGE_ROOT")
+    gcs_bucket_name: str = Field(default="", alias="GCS_BUCKET_NAME")
     max_upload_size_mb: int = Field(default=100, alias="MAX_UPLOAD_SIZE_MB")
     max_extracted_size_mb: int = Field(default=500, alias="MAX_EXTRACTED_SIZE_MB")
     max_archive_files: int = Field(default=25_000, alias="MAX_ARCHIVE_FILES")
@@ -78,6 +88,36 @@ class PlatformSettings(BaseSettings):
         """Only allow dev auth token previews outside production when explicitly enabled."""
         return self.dev_expose_auth_tokens and self.app_env.lower() in {"development", "test"}
 
+    @property
+    def normalized_cookie_domain(self) -> str | None:
+        """Return optional cookie Domain attribute or None for host-only cookies."""
+        cleaned = self.cookie_domain.strip()
+        return cleaned or None
+
+    @property
+    def normalized_cookie_samesite(self) -> Literal["lax", "strict", "none"]:
+        """Normalize COOKIE_SAMESITE to a FastAPI-compatible value."""
+        value = self.cookie_samesite.strip().lower()
+        if value == "strict":
+            return "strict"
+        if value == "none":
+            return "none"
+        return "lax"
+
+    @property
+    def beta_invite_code_list(self) -> list[str]:
+        """Parse comma-separated Private Beta invite codes."""
+        return [code.strip() for code in self.beta_invite_codes.split(",") if code.strip()]
+
+    @property
+    def beta_allowed_email_set(self) -> set[str]:
+        """Parse comma-separated pre-approved Private Beta email addresses."""
+        return {
+            email.strip().lower()
+            for email in self.beta_allowed_emails.split(",")
+            if email.strip()
+        }
+
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> PlatformSettings:
         """Build settings from a mapping or process environment without hardcoding secrets."""
@@ -88,6 +128,7 @@ class PlatformSettings(BaseSettings):
             "APP_NAME": "APP_NAME",
             "APP_DEBUG": "APP_DEBUG",
             "LOG_LEVEL": "LOG_LEVEL",
+            "APP_LOG_FORMAT": "APP_LOG_FORMAT",
             "API_HOST": "API_HOST",
             "API_PORT": "API_PORT",
             "CORS_ORIGINS": "CORS_ORIGINS",
@@ -97,10 +138,18 @@ class PlatformSettings(BaseSettings):
             "ACCESS_TOKEN_EXPIRE_MINUTES": "ACCESS_TOKEN_EXPIRE_MINUTES",
             "REFRESH_TOKEN_EXPIRE_DAYS": "REFRESH_TOKEN_EXPIRE_DAYS",
             "COOKIE_SECURE": "COOKIE_SECURE",
+            "COOKIE_DOMAIN": "COOKIE_DOMAIN",
+            "COOKIE_SAMESITE": "COOKIE_SAMESITE",
             "DEV_EXPOSE_AUTH_TOKENS": "DEV_EXPOSE_AUTH_TOKENS",
+            "INVITE_ONLY_REGISTRATION": "INVITE_ONLY_REGISTRATION",
+            "BETA_INVITE_CODES": "BETA_INVITE_CODES",
+            "BETA_ALLOWED_EMAILS": "BETA_ALLOWED_EMAILS",
+            "SKIP_MIGRATIONS_ON_BOOT": "SKIP_MIGRATIONS_ON_BOOT",
             "DATABASE_URL": "DATABASE_URL",
             "REDIS_URL": "REDIS_URL",
+            "STORAGE_BACKEND": "STORAGE_BACKEND",
             "STORAGE_ROOT": "STORAGE_ROOT",
+            "GCS_BUCKET_NAME": "GCS_BUCKET_NAME",
             "MAX_UPLOAD_SIZE_MB": "MAX_UPLOAD_SIZE_MB",
             "MAX_EXTRACTED_SIZE_MB": "MAX_EXTRACTED_SIZE_MB",
             "MAX_ARCHIVE_FILES": "MAX_ARCHIVE_FILES",

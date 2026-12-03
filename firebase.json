@@ -1,0 +1,20 @@
+{
+  "apphosting": [
+    {
+      "backendId": "codemind-web",
+      "rootDir": ".",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".venv",
+        "apps/api/**",
+        "apps/worker/**",
+        "packages/analysis-core/**",
+        "packages/language-adapters/**",
+        "packages/ai-core/**",
+        "storage/**",
+        "tests/**"
+      ]
+    }
+  ]
+}
