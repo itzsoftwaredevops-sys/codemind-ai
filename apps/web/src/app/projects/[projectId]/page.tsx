@@ -528,6 +528,16 @@ export default function ProjectDetailPage(): React.ReactElement {
                                     Code Quality
                                   </Button>
                                 </Link>
+                                <Link href={`/analysis/${run.id}/security`}>
+                                  <Button variant="outline" size="sm">
+                                    Security
+                                  </Button>
+                                </Link>
+                                <Link href={`/analysis/${run.id}/technical-debt`}>
+                                  <Button variant="outline" size="sm">
+                                    Tech Debt
+                                  </Button>
+                                </Link>
                               </div>
                             ) : null}
 

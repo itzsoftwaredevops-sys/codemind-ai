@@ -10,7 +10,11 @@ import type {
   Repository,
   RepositoryFile,
   RepositoryFileContent,
+  SecurityFinding,
+  SecurityPayload,
+  TechnicalDebtPayload,
   User,
+  VerificationStatus,
   Workspace,
   WorkspaceMember,
   WorkspaceRole,
@@ -356,4 +360,31 @@ export const apiClient = {
 
   getRunQuality: (runId: string) =>
     request<QualityPayload>(`/analysis-runs/${runId}/quality`),
+
+  getRunSecurity: (
+    runId: string,
+    params?: { severity?: string | undefined; verification_status?: string | undefined }
+  ) => {
+    const qs = new URLSearchParams();
+    if (params?.severity) qs.set("severity", params.severity);
+    if (params?.verification_status) qs.set("verification_status", params.verification_status);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<SecurityPayload>(`/analysis-runs/${runId}/security${suffix}`);
+  },
+
+  updateSecurityFindingStatus: (
+    findingId: string,
+    verification_status: VerificationStatus
+  ) =>
+    request<SecurityFinding>(`/security-findings/${findingId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ verification_status }),
+    }),
+
+  getRunTechnicalDebt: (runId: string, category?: string | undefined) => {
+    const suffix = category ? `?category=${encodeURIComponent(category)}` : "";
+    return request<TechnicalDebtPayload>(
+      `/analysis-runs/${runId}/technical-debt${suffix}`
+    );
+  },
 };

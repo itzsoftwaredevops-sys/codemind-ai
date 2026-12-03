@@ -252,6 +252,77 @@ export const QualityPayloadSchema = z.object({
 });
 export type QualityPayload = z.infer<typeof QualityPayloadSchema>;
 
+export const VerificationStatusSchema = z.enum([
+  "OPEN",
+  "FALSE_POSITIVE",
+  "DISMISSED",
+  "RESOLVED",
+]);
+export type VerificationStatus = z.infer<typeof VerificationStatusSchema>;
+
+export const ScannerCoverageSchema = z.object({
+  scanner: z.string(),
+  available: z.boolean(),
+  status: z.string(),
+  findings_count: z.number(),
+  detail: z.string(),
+});
+export type ScannerCoverage = z.infer<typeof ScannerCoverageSchema>;
+
+export const SecurityFindingSchema = z.object({
+  id: z.string().uuid(),
+  analysis_run_id: z.string().uuid(),
+  rule_id: z.string(),
+  title: z.string(),
+  severity: z.string(),
+  confidence: z.string(),
+  category: z.string(),
+  file_path: z.string(),
+  start_line: z.number(),
+  end_line: z.number(),
+  evidence_snippet_redacted: z.string(),
+  detection_source: z.string(),
+  explanation: z.string(),
+  remediation: z.string(),
+  verification_status: VerificationStatusSchema,
+  reviewed_by: z.string().uuid().nullable(),
+  fingerprint: z.string(),
+  created_at: z.string(),
+});
+export type SecurityFinding = z.infer<typeof SecurityFindingSchema>;
+
+export const SecurityPayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  scanners: z.array(ScannerCoverageSchema),
+  severity_counts: z.record(z.number()),
+  findings: z.array(SecurityFindingSchema),
+});
+export type SecurityPayload = z.infer<typeof SecurityPayloadSchema>;
+
+export const TechnicalDebtItemSchema = z.object({
+  id: z.string().uuid(),
+  analysis_run_id: z.string().uuid(),
+  category: z.string(),
+  title: z.string(),
+  priority_score: z.number(),
+  risk_level: z.string(),
+  file_path: z.string().nullable(),
+  evidence_ref: z.string(),
+  remediation_summary: z.string(),
+  estimated_effort_min_hrs: z.number(),
+  estimated_effort_max_hrs: z.number(),
+  is_estimate: z.boolean(),
+});
+export type TechnicalDebtItem = z.infer<typeof TechnicalDebtItemSchema>;
+
+export const TechnicalDebtPayloadSchema = z.object({
+  analysis_run_id: z.string().uuid(),
+  total_estimated_min_hrs: z.number(),
+  total_estimated_max_hrs: z.number(),
+  items: z.array(TechnicalDebtItemSchema),
+});
+export type TechnicalDebtPayload = z.infer<typeof TechnicalDebtPayloadSchema>;
+
 export const LoginInputSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),

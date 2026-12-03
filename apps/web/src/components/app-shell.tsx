@@ -14,6 +14,7 @@ import {
   GitBranch,
   Layers,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   Menu,
   Network,
@@ -39,12 +40,13 @@ const ACTIVE_NAV: NavItem[] = [
   { href: "/explorer", label: "Repository Explorer", icon: Code2 },
   { href: "/dependencies", label: "Dependencies", icon: Network },
   { href: "/quality", label: "Code Quality", icon: Activity },
+  { href: "/security", label: "Security", icon: ShieldAlert },
+  { href: "/technical-debt", label: "Technical Debt", icon: ListChecks },
   { href: "/settings", label: "Profile & Settings", icon: Settings },
 ];
 
 const UPCOMING_NAV: NavItem[] = [
   { href: "/modules/architecture", label: "Architecture", icon: Boxes, phaseBadge: "Phase 5" },
-  { href: "/modules/security", label: "Security", icon: ShieldAlert, phaseBadge: "Phase 4" },
   { href: "/modules/api", label: "API Intelligence", icon: GitBranch, phaseBadge: "Phase 5" },
   { href: "/modules/database", label: "Database Schema", icon: Database, phaseBadge: "Phase 5" },
   { href: "/modules/copilot", label: "AI Copilot", icon: Bot, phaseBadge: "Phase 6" },

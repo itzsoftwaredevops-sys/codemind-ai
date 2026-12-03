@@ -17,6 +17,7 @@ from analysis_core.ingestion.archive import (
 from analysis_core.ingestion.framework_detector import detect_frameworks
 from analysis_core.ingestion.github_connector import GitHubConnector, GitHubConnectorError
 from analysis_core.ingestion.indexer import index_repository
+from analysis_core.security.pipeline import run_security_and_debt_analysis
 from analysis_core.static_analysis.pipeline import run_static_analysis
 from codemind_api.models import (
     AnalysisJob,
@@ -33,6 +34,8 @@ from codemind_api.models import (
     RepositoryCommit,
     RepositoryFile,
     RepositorySourceType,
+    SecurityFinding,
+    TechnicalDebtItem,
 )
 from codemind_api.services.audit_service import record_audit_event
 from sqlalchemy.orm import Session
@@ -325,10 +328,79 @@ def execute_ingestion_run(
         ]
         db.add_all(metric_rows)
 
-        finished_at = datetime.now(UTC)
+        parse_finished = datetime.now(UTC)
         parse_job.status = "COMPLETED"
         parse_job.progress_pct = 100
-        parse_job.completed_at = finished_at
+        parse_job.completed_at = parse_finished
+
+        # Phase 4: Security & Technical Debt Stage (SECURITY)
+        sec_job = AnalysisJob(
+            analysis_run_id=run.id,
+            celery_task_id=celery_task_id,
+            stage=AnalysisJobStage.SECURITY.value,
+            status="RUNNING",
+            progress_pct=15,
+            attempts=1,
+            started_at=datetime.now(UTC),
+        )
+        db.add(sec_job)
+        db.commit()
+
+        sec_res = run_security_and_debt_analysis(
+            repo_root=snapshot_dir,
+            indexed_files=index_result.files,
+            static_result=static_res,
+        )
+
+        if sec_res.vulnerable_packages:
+            for dep_row in dep_rows:
+                if dep_row.name.lower() in sec_res.vulnerable_packages:
+                    dep_row.is_outdated = True
+
+        finding_rows = [
+            SecurityFinding(
+                analysis_run_id=run.id,
+                rule_id=f.rule_id,
+                title=f.title,
+                severity=f.severity.value,
+                confidence=f.confidence.value,
+                category=f.category,
+                file_path=f.file_path,
+                start_line=f.start_line,
+                end_line=f.end_line,
+                evidence_snippet_redacted=f.evidence_snippet_redacted,
+                detection_source=f.detection_source.value,
+                explanation=f.explanation,
+                remediation=f.remediation,
+                verification_status="OPEN",
+                fingerprint=f.fingerprint,
+            )
+            for f in sec_res.findings
+        ]
+        db.add_all(finding_rows)
+
+        debt_rows = [
+            TechnicalDebtItem(
+                analysis_run_id=run.id,
+                category=d.category,
+                title=d.title,
+                priority_score=d.priority_score,
+                risk_level=d.risk_level,
+                file_path=d.file_path,
+                evidence_ref=d.evidence_ref,
+                remediation_summary=d.remediation_summary,
+                estimated_effort_min_hrs=d.estimated_effort_min_hrs,
+                estimated_effort_max_hrs=d.estimated_effort_max_hrs,
+                is_estimate=d.is_estimate,
+            )
+            for d in sec_res.debt_items
+        ]
+        db.add_all(debt_rows)
+
+        finished_at = datetime.now(UTC)
+        sec_job.status = "COMPLETED"
+        sec_job.progress_pct = 100
+        sec_job.completed_at = finished_at
 
         run.status = AnalysisRunStatus.COMPLETED.value
         run.completed_at = finished_at
@@ -378,6 +450,20 @@ def execute_ingestion_run(
                         "line_count": b.line_count,
                     }
                     for b in static_res.quality_analysis.duplications[:30]
+                ],
+            },
+            "security_scan": {
+                "total_findings": len(finding_rows),
+                "total_debt_items": len(debt_rows),
+                "scanners": [
+                    {
+                        "scanner": cov.scanner,
+                        "available": cov.available,
+                        "status": cov.status,
+                        "findings_count": cov.findings_count,
+                        "detail": cov.detail,
+                    }
+                    for cov in sec_res.coverage
                 ],
             },
         }

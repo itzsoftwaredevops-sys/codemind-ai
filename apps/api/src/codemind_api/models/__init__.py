@@ -21,6 +21,7 @@ from codemind_api.models.repository import (
     RepositoryFile,
     RepositorySourceType,
 )
+from codemind_api.models.security import SecurityFinding, TechnicalDebtItem
 from codemind_api.models.workspace import (
     ROLE_RANK,
     Project,
@@ -53,6 +54,8 @@ __all__ = [
     "RepositoryCommit",
     "RepositoryFile",
     "RepositorySourceType",
+    "SecurityFinding",
+    "TechnicalDebtItem",
     "User",
     "UserSession",
     "Workspace",

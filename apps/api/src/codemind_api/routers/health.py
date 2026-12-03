@@ -26,7 +26,7 @@ def health_check(request: Request, db: DbSession) -> dict[str, object]:
             "service": "codemind-api",
             "status": "healthy" if db_status == "ok" else "degraded",
             "database": db_status,
-            "phase": "phase3",
+            "phase": "phase4",
         },
     )
 

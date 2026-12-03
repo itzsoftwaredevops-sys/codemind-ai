@@ -2,26 +2,26 @@
 
 This document records **only actually executed tests, linters, type checks, and builds** along with observed outputs and environment details.
 
-## Latest Run: Phase 3 Verification Suite
+## Latest Run: Phase 4 Verification Suite
 
 - **Date:** 2026-12-03
 - **Environment:** Windows, Python `3.14.5` (`.venv`), Node.js `v24.19.0`, pnpm `12.8.1`, Git `2.55.0.windows.2`
-- **Database & Job Mode Used in Integration Tests:** Temporary SQLite database migrated via `alembic upgrade head` (`0001_phase1` -> `0002_phase2` -> `0003_phase3`), `JOB_DISPATCH_MODE=inline`
+- **Database & Job Mode Used in Integration Tests:** Temporary SQLite database migrated via `alembic upgrade head` (`0001_phase1` -> `0004_phase4`), `JOB_DISPATCH_MODE=inline`
 
 ### Executed Checks (`scripts/dev-check.ps1`)
 
 | Check | Command | Result | Scope & Observed Output |
 | :--- | :--- | :---: | :--- |
 | Monorepo & Hygiene | `.\.venv\Scripts\python.exe scripts/verify_env.py` | PASS (exit 0) | Verified 20 required directories, 29 required files, `.env.example` keys, JSON/TOML syntax, no `.env` committed |
-| Python Lint | `.\.venv\Scripts\ruff.exe check .` | PASS (exit 0) | `All checks passed!` across `apps/api`, `apps/worker`, `packages/*`, `scripts`, and `tests` |
-| Python Type Check | `.\.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src` | PASS (exit 0) | `Success: no issues found in 61 source files` |
-| Python Unit & Integration Tests | `.\.venv\Scripts\python.exe -m pytest tests -v` | PASS (exit 0) | `32 passed`: Phase 0–2 suites (27) + 4 Phase 3 unit/fixture tests (`test_phase3_static_analysis.py`) + 1 Phase 3 end-to-end API/RBAC test (`test_phase3_analysis_api.py`) |
+| Python Lint | `.\.venv\Scripts\ruff.exe check .` | PASS (exit 0) | `All checks passed!` across `apps/*`, `packages/*`, `scripts`, and `tests` |
+| Python Type Check | `.\.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src` | PASS (exit 0) | `Success: no issues found in 73 source files` |
+| Python Unit & Integration Tests | `.\.venv\Scripts\python.exe -m pytest tests -v` | PASS (exit 0) | `37 passed`: Phase 0–3 suites (32) + 4 Phase 4 scanner/redaction/debt unit tests + 1 Phase 4 end-to-end API/triage/RBAC integration test |
 | Frontend Type Check | `pnpm run typecheck:web` | PASS (exit 0) | `tsc --noEmit` (`strict: true`, `exactOptionalPropertyTypes: true`) across `@codemind/shared`, `@codemind/ui`, `@codemind/web` |
 | Frontend Lint | `pnpm run lint:web` | PASS (exit 0) | `next lint`: `No ESLint warnings or errors` |
-| Frontend Build | `pnpm run build:web` | PASS (exit 0) | `next build` compiled all 19 App Router routes cleanly |
+| Frontend Build | `pnpm run build:web` | PASS (exit 0) | `next build` compiled all 23 App Router routes cleanly |
 
 ### Not Tested / Environmental Limitations
 
-- **Live Celery + Redis Broker:** Not executed locally because Redis/Docker is not installed on the host (`KI-001`); tested via `JOB_DISPATCH_MODE=inline`.
-- **PostgreSQL 16 & Docker Compose:** Not executed locally because Docker / PostgreSQL is not installed on the host.
+- **Live `semgrep` & `osv-scanner` Binary Execution:** Not executed locally because neither binary is installed on the Windows host (`KI-003`). Controlled `shell=False` subprocess wrapping, unavailable-tool degradation, and JSON normalization were verified in `tests/unit/test_phase4_security_debt.py`.
+- **Live Celery + Redis Broker / PostgreSQL 16 / Docker Compose:** Not executed locally because Docker/Redis/PostgreSQL are not installed on the host (`KI-001`).
 - **Browser End-to-End UI Automation (Playwright):** Not yet implemented (`KI-004`).

@@ -112,6 +112,16 @@ export default function RepositoryExplorerPage(): React.ReactElement {
                   Code Quality
                 </Button>
               </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/security`}>
+                <Button variant="secondary" size="sm">
+                  Security
+                </Button>
+              </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/technical-debt`}>
+                <Button variant="secondary" size="sm">
+                  Tech Debt
+                </Button>
+              </Link>
             </>
           ) : null}
           {repo ? (

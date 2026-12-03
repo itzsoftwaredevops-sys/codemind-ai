@@ -2,6 +2,19 @@
 
 All notable changes across development phases are documented in this file.
 
+## [0.5.0-phase4] — 2026-12-03 (Phase 4: Security & Technical Debt)
+
+### Added
+- **Security Scanners & Redaction (`packages/analysis-core/src/analysis_core/security`):**
+  - Controlled subprocess adapters `SemgrepScannerAdapter` and `OsvScannerAdapter` (`shell=False`, timeout, normalized JSON parsing, explicit `TOOL_UNAVAILABLE`/`ERROR` coverage tracking without fabricating findings).
+  - Secret redaction (`redact_sensitive_snippet`) and deterministic `CUSTOM_RULE` Python AST / JS-TS security pattern scanner.
+  - Prioritized Technical Debt register (`build_technical_debt_register`) combining security findings, vulnerable/unused dependencies, circular dependency cycles, complexity hotspots, high coupling, and code duplication with estimated effort ranges (`is_estimate=True`).
+- **Database, Worker, API & UI:**
+  - Alembic migration `0004_phase4_security_and_debt.py` adding `security_findings` and `technical_debt_items`, wired into the worker `SECURITY` stage.
+  - Endpoints `/api/v1/analysis-runs/{run_id}/security`, `/api/v1/security-findings/{finding_id}` (`DEVELOPER+` triage), and `/api/v1/analysis-runs/{run_id}/technical-debt`.
+  - Frontend Security Findings (coverage cards, severity filters, triage actions) and Technical Debt Register views.
+- **Tests:** Added `tests/unit/test_phase4_security_debt.py` (4 tests) and `tests/integration/test_phase4_security_api.py` (1 end-to-end API/RBAC/redaction test).
+
 ## [0.4.0-phase3] — 2026-12-03 (Phase 3: Static Analysis Engine)
 
 ### Added
