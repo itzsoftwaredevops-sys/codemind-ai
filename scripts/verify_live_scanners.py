@@ -14,7 +14,8 @@ SRC_PATH = str(ROOT / "packages" / "analysis-core" / "src")
 if SRC_PATH not in sys.path:
     sys.path.insert(0, SRC_PATH)
 
-from analysis_core.security.custom_rules import scan_custom_security_rules  # noqa: E402
+from analysis_core.ingestion.indexer import index_repository  # noqa: E402
+from analysis_core.security.custom_rules import run_custom_security_rules  # noqa: E402
 from analysis_core.security.osv_adapter import OsvScannerAdapter  # noqa: E402
 from analysis_core.security.semgrep_adapter import SemgrepScannerAdapter  # noqa: E402
 
@@ -97,8 +98,14 @@ def main() -> int:
         osv_pos, osv_pkgs, osv_pos_cov = OsvScannerAdapter(binary_path=osv_bin).scan(vuln_repo)
         osv_clean, _, osv_clean_cov = OsvScannerAdapter(binary_path=osv_bin).scan(clean_repo)
 
-        custom_pos = scan_custom_security_rules(vuln_repo, ["app.py"])
-        custom_neg = scan_custom_security_rules(clean_repo, ["safe.py"])
+        vuln_idx = index_repository(vuln_repo)
+        clean_idx = index_repository(clean_repo)
+        custom_pos, custom_pos_cov = run_custom_security_rules(
+            repo_root=vuln_repo, indexed_files=vuln_idx.files
+        )
+        custom_neg, custom_neg_cov = run_custom_security_rules(
+            repo_root=clean_repo, indexed_files=clean_idx.files
+        )
 
         # Missing binary handling verification (must NEVER return clean/EXECUTED)
         unavail_semgrep_adapter = SemgrepScannerAdapter(binary_path=None, runner=None)
@@ -109,30 +116,34 @@ def main() -> int:
         unavail_osv_adapter._binary_path = None
         _, _, unavail_osv_cov = unavail_osv_adapter.scan(clean_repo)
 
-        assert semgrep_pos_cov.status == "EXECUTED" and len(semgrep_pos) >= 1
-        assert semgrep_neg_cov.status == "EXECUTED" and len(semgrep_neg) == 0
-        assert osv_pos_cov.status == "EXECUTED" and "requests" in osv_pkgs and len(osv_pos) >= 1
-        assert osv_clean_cov.status in {"EXECUTED", "ERROR"}  # network clean scan is EXECUTED
-        assert len(osv_clean) == 0
-        assert len(custom_pos) >= 2
-        assert all("123456" not in f.code_snippet for f in custom_pos)
-        assert len(custom_neg) == 0
-        assert unavail_semgrep_cov.status == "TOOL_UNAVAILABLE"
-        assert unavail_osv_cov.status == "TOOL_UNAVAILABLE"
-
         report = {
             "semgrep_version": _binary_version([semgrep_bin, "--version"]),
             "osv_scanner_version": _binary_version([osv_bin, "--version"]),
+            "semgrep_pos_coverage": semgrep_pos_cov.status,
+            "semgrep_pos_detail": semgrep_pos_cov.detail,
             "semgrep_positive_findings": len(semgrep_pos),
             "semgrep_negative_findings": len(semgrep_neg),
+            "osv_pos_coverage": osv_pos_cov.status,
+            "osv_pos_detail": osv_pos_cov.detail,
             "osv_positive_findings": len(osv_pos),
             "osv_vulnerable_packages": sorted(osv_pkgs),
+            "osv_clean_coverage": osv_clean_cov.status,
             "custom_rule_positive_findings": len(custom_pos),
             "custom_rule_negative_findings": len(custom_neg),
             "missing_binary_semgrep_status": unavail_semgrep_cov.status,
             "missing_binary_osv_status": unavail_osv_cov.status,
         }
-        print(json.dumps(report, indent=2))
+        print(json.dumps(report, indent=2), flush=True)
+
+        assert semgrep_pos_cov.status == "EXECUTED" and len(semgrep_pos) >= 1
+        assert semgrep_neg_cov.status == "EXECUTED" and len(semgrep_neg) == 0
+        assert osv_pos_cov.status == "EXECUTED" and "requests" in osv_pkgs and len(osv_pos) >= 1
+        assert osv_clean_cov.status == "EXECUTED" and len(osv_clean) == 0
+        assert custom_pos_cov.status == "EXECUTED" and len(custom_pos) >= 2
+        assert custom_neg_cov.status == "EXECUTED" and len(custom_neg) == 0
+        assert all("123456" not in f.evidence_snippet_redacted for f in custom_pos)
+        assert unavail_semgrep_cov.status == "TOOL_UNAVAILABLE"
+        assert unavail_osv_cov.status == "TOOL_UNAVAILABLE"
         return 0
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
