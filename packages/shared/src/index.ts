@@ -569,6 +569,77 @@ export const ModernizationRoadmapSchema = z.object({
 });
 export type ModernizationRoadmap = z.infer<typeof ModernizationRoadmapSchema>;
 
+export const ReportSectionSchema = z.object({
+  number: z.number(),
+  title: z.string(),
+  classification: z.string(),
+  summary: z.string(),
+  highlights: z.array(z.string()),
+  metrics: z.record(z.string(), z.unknown()).default({}),
+});
+export type ReportSection = z.infer<typeof ReportSectionSchema>;
+
+export const ReportSummarySchema = z.object({
+  id: z.string().uuid(),
+  workspace_id: z.string().uuid(),
+  analysis_run_id: z.string().uuid(),
+  generated_by: z.string().uuid().nullable().optional(),
+  format: z.string(),
+  storage_ref: z.string().nullable().optional(),
+  health_verdict: z.string(),
+  sections_count: z.number(),
+  created_at: z.string(),
+});
+export type ReportSummary = z.infer<typeof ReportSummarySchema>;
+
+export const ReportDetailSchema = ReportSummarySchema.extend({
+  summary_json: z.object({
+    title: z.string().optional(),
+    project_name: z.string().optional(),
+    repository_name: z.string().optional(),
+    analysis_run_id: z.string().optional(),
+    generated_at: z.string().optional(),
+    health_verdict: z.string().optional(),
+    sections: z.array(ReportSectionSchema).default([]),
+  }),
+});
+export type ReportDetail = z.infer<typeof ReportDetailSchema>;
+
+export const SnapshotCompareSchema = z.object({
+  base_run_id: z.string(),
+  target_run_id: z.string(),
+  verdict: z.string(),
+  files_delta: z.object({
+    added: z.array(z.string()),
+    removed: z.array(z.string()),
+    modified: z.array(z.string()),
+    added_count: z.number(),
+    removed_count: z.number(),
+    modified_count: z.number(),
+  }),
+  metrics_delta: z.object({
+    loc_delta: z.number(),
+    avg_complexity_delta: z.number(),
+    maintainability_delta: z.number(),
+    duplication_pct_delta: z.number(),
+    circular_dependencies_delta: z.number(),
+    api_endpoints_delta: z.number(),
+    database_entities_delta: z.number(),
+  }),
+  security_delta: z.object({
+    new_findings_count: z.number(),
+    resolved_findings_count: z.number(),
+    unchanged_findings_count: z.number(),
+    new_findings: z.array(z.record(z.string(), z.unknown())),
+    resolved_findings: z.array(z.record(z.string(), z.unknown())),
+  }),
+  dependencies_delta: z.object({
+    added: z.array(z.string()),
+    removed: z.array(z.string()),
+  }),
+});
+export type SnapshotCompare = z.infer<typeof SnapshotCompareSchema>;
+
 export const LoginInputSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),

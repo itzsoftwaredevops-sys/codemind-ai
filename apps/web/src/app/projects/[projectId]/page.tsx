@@ -563,6 +563,16 @@ export default function ProjectDetailPage(): React.ReactElement {
                                     Modernization
                                   </Button>
                                 </Link>
+                                <Link href={`/analysis/${run.id}/reports`}>
+                                  <Button variant="outline" size="sm">
+                                    Reports
+                                  </Button>
+                                </Link>
+                                <Link href={`/projects/${projectId}/compare`}>
+                                  <Button variant="outline" size="sm">
+                                    Compare
+                                  </Button>
+                                </Link>
                               </div>
                             ) : null}
 

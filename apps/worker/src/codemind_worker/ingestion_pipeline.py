@@ -42,6 +42,7 @@ from codemind_api.models import (
     ApiEndpoint,
     ArchitectureEdge,
     ArchitectureNode,
+    AssessmentReport,
     CodeEmbedding,
     DatabaseEntity,
     DatabaseRelationship,
@@ -60,6 +61,7 @@ from codemind_api.models import (
     TestRecommendation,
 )
 from codemind_api.services.audit_service import record_audit_event
+from codemind_api.services.reporting_service import assemble_run_report_payload
 from sqlalchemy.orm import Session
 
 
@@ -623,8 +625,6 @@ def execute_ingestion_run(
             )
         )
 
-        run.status = AnalysisRunStatus.COMPLETED.value
-        run.completed_at = finished_at
         run.coverage_summary = {
             "total_files": index_result.total_files,
             "analyzed_files": index_result.analyzed_files,
@@ -705,6 +705,39 @@ def execute_ingestion_run(
                 "roadmap_waves": len(roadmap.waves),
             },
         }
+        db.flush()
+
+        # Phase 8: Executive Assessment Report Stage (REPORT)
+        report_job = AnalysisJob(
+            analysis_run_id=run.id,
+            celery_task_id=celery_task_id,
+            stage=AnalysisJobStage.REPORT.value,
+            status="RUNNING",
+            progress_pct=20,
+            attempts=1,
+            started_at=datetime.now(UTC),
+        )
+        db.add(report_job)
+        db.commit()
+
+        report_summary = assemble_run_report_payload(db, run)
+        db.add(
+            AssessmentReport(
+                workspace_id=run.workspace_id,
+                analysis_run_id=run.id,
+                generated_by=run.triggered_by,
+                report_format="WEB",
+                storage_ref=None,
+                summary_json=report_summary,
+            )
+        )
+        final_time = datetime.now(UTC)
+        report_job.status = "COMPLETED"
+        report_job.progress_pct = 100
+        report_job.completed_at = final_time
+
+        run.status = AnalysisRunStatus.COMPLETED.value
+        run.completed_at = final_time
 
         record_audit_event(
             db,

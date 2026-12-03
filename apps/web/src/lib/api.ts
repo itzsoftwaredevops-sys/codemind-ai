@@ -17,11 +17,14 @@ import type {
   ProjectStatus,
   QualityPayload,
   RefactoringRecommendationsPayload,
+  ReportDetail,
+  ReportSummary,
   Repository,
   RepositoryFile,
   RepositoryFileContent,
   SecurityFinding,
   SecurityPayload,
+  SnapshotCompare,
   SupportedAiProvider,
   TechnicalDebtPayload,
   TestRecommendationsPayload,
@@ -509,4 +512,56 @@ export const apiClient = {
 
   getRunModernizationRoadmap: (runId: string) =>
     request<ModernizationRoadmap>(`/analysis-runs/${runId}/recommendations/roadmap`),
+
+  listRunReports: (runId: string) =>
+    request<ReportSummary[]>(`/analysis-runs/${runId}/reports`),
+
+  generateReport: (runId: string, format: "WEB" | "MARKDOWN" | "PDF") =>
+    request<ReportDetail>(`/analysis-runs/${runId}/reports`, {
+      method: "POST",
+      body: JSON.stringify({ format }),
+    }),
+
+  getReportDetail: (reportId: string) =>
+    request<ReportDetail>(`/reports/${reportId}`),
+
+  downloadReportArtifact: async (
+    reportId: string,
+    format: "pdf" | "markdown" | "json"
+  ): Promise<void> => {
+    const headers = new Headers();
+    if (inMemoryAccessToken) {
+      headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
+    }
+    const res = await fetch(
+      `${API_BASE}/reports/${reportId}/export?format=${format}`,
+      { headers, credentials: "include" }
+    );
+    if (!res.ok) {
+      throw new ApiClientError("EXPORT_FAILED", "Could not export report artifact.", res.status);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const ext = format === "pdf" ? "pdf" : format === "markdown" ? "md" : "json";
+    a.download = `codemind-assessment-${reportId.slice(0, 8)}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+
+  compareProjectSnapshots: (projectId: string, baseRunId: string, targetRunId: string) =>
+    request<SnapshotCompare>(
+      `/projects/${projectId}/history/compare?base_run_id=${encodeURIComponent(
+        baseRunId
+      )}&target_run_id=${encodeURIComponent(targetRunId)}`
+    ),
+
+  listWorkspaceAuditLogs: (workspaceId: string) =>
+    request<AuditEvent[]>(`/workspaces/${workspaceId}/audit-logs`),
+
+  removeWorkspaceMember: (workspaceId: string, memberUserId: string) =>
+    request<{ message: string }>(`/workspaces/${workspaceId}/members/${memberUserId}`, {
+      method: "DELETE",
+    }),
 };

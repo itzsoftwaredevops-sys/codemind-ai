@@ -2,6 +2,19 @@
 
 All notable changes across development phases are documented in this file.
 
+## [0.9.0-phase8] — 2026-12-03 (Phase 8: Reporting & Collaboration)
+
+### Added
+- **Reporting & Snapshot Diff Core (`packages/analysis-core/src/analysis_core/reporting`):**
+  - Implemented 13-section engineering assessment builder (`build_assessment_report_data`), structured Markdown generator (`render_assessment_markdown`), and Latin-1-safe multi-page PDF generator (`render_assessment_pdf_bytes`) powered by `fpdf2`.
+  - Implemented `compare_analysis_snapshots` comparing file SHAs, complexity/maintainability/duplication deltas, API/entity deltas, dependency deltas, and security finding fingerprints.
+- **Database, Worker, Collaboration & REST API (`apps/api`, `apps/worker`):**
+  - Alembic migration `0008_phase8_reports.py` adding `reports`, completing all 30 schema entities, plus worker `REPORT` pipeline stage auto-generating executive WEB report snapshots.
+  - Endpoints `GET`/`POST /api/v1/analysis-runs/{run_id}/reports`, `GET /reports/{id}`, `GET /reports/{id}/export`, `GET /projects/{id}/history/compare`, `GET /workspaces/{id}/audit-logs` (`ADMIN+`), `DELETE /workspaces/{id}/members/{user_id}` (`ADMIN+`), and `GET /admin/audit-logs` & `GET /admin/jobs` (`SUPER_ADMIN`).
+- **Reporting, Comparison & Audit Trail UI (`apps/web`, `packages/shared`):**
+  - Added `/reports`, `/analysis/[runId]/reports` (13-section viewer + Markdown/PDF exports), `/projects/[projectId]/compare` (snapshot comparison), and Workspace Audit Trail + member removal controls in `/workspaces/[workspaceId]`.
+- **Tests:** Added `tests/unit/test_phase8_reporting.py` (2 unit tests) and `tests/integration/test_phase8_reporting_api.py` (1 end-to-end report/PDF/MD/compare/RBAC/audit integration test).
+
 ## [0.8.0-phase7] — 2026-12-03 (Phase 7: Engineering Recommendations & Change-Impact Intelligence)
 
 ### Added

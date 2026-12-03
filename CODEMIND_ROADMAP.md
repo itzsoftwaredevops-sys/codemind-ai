@@ -13,8 +13,8 @@
 | Phase 4 | Security & Technical Debt | `COMPLETE` | Semgrep/OSV/CustomRule adapters, redaction, triage, technical debt register |
 | Phase 5 | Architecture, API & Database Intelligence | `COMPLETE` | Interactive graphs, API route extraction, ER schema extraction |
 | Phase 6 | AI Repository Copilot | `COMPLETE` | Multi-provider LLM, pgvector RAG, LangGraph, grounded citations |
-| Phase 7 | Engineering Recommendations | `COMPLETE` (awaiting Phase 8 auth) | Refactoring, testing gaps, change-impact, modernization roadmap |
-| Phase 8 | Reporting & Collaboration | `NOT_STARTED` | Web/PDF/MD reports, commit comparison, audit trails, sharing |
+| Phase 7 | Engineering Recommendations | `COMPLETE` | Refactoring, testing gaps, change-impact, modernization roadmap |
+| Phase 8 | Reporting & Collaboration | `COMPLETE` (awaiting Phase 9 auth) | Web/PDF/MD reports, commit comparison, audit trails, sharing |
 | Phase 9 | Research Evaluation & Production Readiness | `NOT_STARTED` | Benchmarks, P/R/F1 evaluation, security/perf testing, thesis docs |
 
 ## Phase 4 Checklist
@@ -50,3 +50,10 @@
 - [x] Static & heuristic Change-Impact blast radius analyzer (`analyze_change_impact`) computing direct/transitive dependents, impacted API routes, security context, and test targets
 - [x] 4-wave Modernization Roadmap builder (`build_modernization_roadmap`) with heuristic planning estimates (`is_estimate = True`) and Markdown export
 - [x] Alembic migration `0007_phase7` (`refactoring_recommendations`, `test_recommendations`), worker persistence, REST endpoints, and interactive 4-tab Modernization UI (`/recommendations`, `/analysis/[runId]/recommendations`)
+
+## Phase 8 Checklist
+
+- [x] 13-section engineering assessment report engine (`build_assessment_report_data`) with Web, Markdown (`.md`), and binary multi-page PDF (`fpdf2`) exporters
+- [x] Cross-commit / cross-run snapshot comparison engine (`compare_analysis_snapshots`) diffing added/modified/removed files, metrics, dependencies, and resolved vs new security fingerprints
+- [x] Alembic migration `0008_phase8` (`reports`), worker `REPORT` pipeline stage, and endpoints `/api/v1/analysis-runs/{id}/reports`, `/reports/{id}/export`, `/projects/{id}/history/compare`, `/workspaces/{id}/audit-logs`, `/admin/audit-logs`, `/admin/jobs`
+- [x] Workspace collaboration (`DELETE /workspaces/{id}/members/{uid}`, Workspace Audit Trail viewer) and Web/PDF/MD Reports + Snapshot Comparison UI (`/reports`, `/analysis/[runId]/reports`, `/projects/[projectId]/compare`)

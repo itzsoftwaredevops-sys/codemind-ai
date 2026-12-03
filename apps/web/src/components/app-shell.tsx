@@ -47,12 +47,11 @@ const ACTIVE_NAV: NavItem[] = [
   { href: "/database-schema", label: "Database Schema", icon: Database },
   { href: "/copilot", label: "AI Copilot", icon: Bot },
   { href: "/recommendations", label: "Modernization", icon: Wrench },
+  { href: "/reports", label: "Reports", icon: FileText },
   { href: "/settings", label: "Profile & Settings", icon: Settings },
 ];
 
-const UPCOMING_NAV: NavItem[] = [
-  { href: "/modules/reports", label: "Reports", icon: FileText, phaseBadge: "Phase 8" },
-];
+const UPCOMING_NAV: NavItem[] = [];
 
 export function AppShell({
   title,

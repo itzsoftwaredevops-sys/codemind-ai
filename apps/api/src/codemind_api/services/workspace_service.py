@@ -415,3 +415,54 @@ def update_workspace_member_role(
         role=member.role,
         created_at=member.created_at,
     )
+
+
+def remove_workspace_member(
+    *,
+    db: Session,
+    user: User,
+    workspace_id: uuid.UUID,
+    member_user_id: uuid.UUID,
+    ip_address: str | None,
+) -> dict[str, str]:
+    """Remove a non-owner member from a workspace (requires ADMIN+)."""
+    get_workspace_access(
+        db=db,
+        user=user,
+        workspace_id=workspace_id,
+        min_role=WorkspaceRole.ADMIN.value,
+    )
+    member = (
+        db.query(WorkspaceMember)
+        .filter(
+            WorkspaceMember.workspace_id == workspace_id,
+            WorkspaceMember.user_id == member_user_id,
+        )
+        .one_or_none()
+    )
+    if member is None:
+        raise AppError(
+            status_code=status.HTTP_404_NOT_FOUND,
+            code="MEMBER_NOT_FOUND",
+            message="Workspace member not found.",
+        )
+    if member.role == WorkspaceRole.WORKSPACE_OWNER.value:
+        raise AppError(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            code="CANNOT_REMOVE_OWNER",
+            message="Workspace owner cannot be removed from their workspace.",
+        )
+
+    db.delete(member)
+    record_audit_event(
+        db,
+        action="WORKSPACE_MEMBER_REMOVED",
+        resource_type="workspace_member",
+        resource_id=str(member_user_id),
+        workspace_id=workspace_id,
+        actor_user_id=user.id,
+        ip_address=ip_address,
+        details={"removed_user_id": str(member_user_id)},
+    )
+    db.commit()
+    return {"message": "Workspace member removed."}

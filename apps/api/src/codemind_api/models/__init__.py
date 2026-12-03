@@ -25,6 +25,7 @@ from codemind_api.models.recommendations import (
     RefactoringRecommendation,
     TestRecommendation,
 )
+from codemind_api.models.reporting import AssessmentReport
 from codemind_api.models.repository import (
     AnalysisJob,
     AnalysisJobStage,
@@ -57,6 +58,7 @@ __all__ = [
     "ApiEndpoint",
     "ArchitectureEdge",
     "ArchitectureNode",
+    "AssessmentReport",
     "AuditLog",
     "AuthToken",
     "AuthTokenType",

@@ -80,6 +80,16 @@ export default function WorkspaceDetailPage(): React.ReactElement {
     enabled: Boolean(workspaceQuery.data),
   });
 
+  const canManageAudit = workspaceQuery.data
+    ? hasMinWorkspaceRole(workspaceQuery.data.role, "ADMIN")
+    : false;
+
+  const auditLogsQuery = useQuery({
+    queryKey: ["workspace-audit-logs", workspaceId],
+    queryFn: () => apiClient.listWorkspaceAuditLogs(workspaceId),
+    enabled: Boolean(workspaceQuery.data) && canManageAudit,
+  });
+
   const createProjectMutation = useMutation({
     mutationFn: (payload: { name: string; description?: string | undefined }) =>
       apiClient.createProject(workspaceId, payload),
@@ -106,11 +116,29 @@ export default function WorkspaceDetailPage(): React.ReactElement {
       setFeedback({ tone: "success", text: "Workspace member added." });
       void queryClient.invalidateQueries({ queryKey: ["workspace-members", workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ["workspaces", workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ["workspace-audit-logs", workspaceId] });
     },
     onError: (err) => {
       setFeedback({
         tone: "error",
         text: err instanceof ApiClientError ? err.message : "Could not add member.",
+      });
+    },
+  });
+
+  const removeMemberMutation = useMutation({
+    mutationFn: (memberUserId: string) =>
+      apiClient.removeWorkspaceMember(workspaceId, memberUserId),
+    onSuccess: () => {
+      setFeedback({ tone: "success", text: "Workspace member removed." });
+      void queryClient.invalidateQueries({ queryKey: ["workspace-members", workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ["workspaces", workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ["workspace-audit-logs", workspaceId] });
+    },
+    onError: (err) => {
+      setFeedback({
+        tone: "error",
+        text: err instanceof ApiClientError ? err.message : "Could not remove member.",
       });
     },
   });
@@ -246,7 +274,19 @@ export default function WorkspaceDetailPage(): React.ReactElement {
                           <p className="font-medium text-slate-200">{m.full_name}</p>
                           <p className="text-xs text-slate-400">{m.email}</p>
                         </div>
-                        <Badge tone="blue">{formatRoleLabel(m.role)}</Badge>
+                        <div className="flex items-center gap-2">
+                          <Badge tone="blue">{formatRoleLabel(m.role)}</Badge>
+                          {canManageMembers && m.role !== "WORKSPACE_OWNER" ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={removeMemberMutation.isPending}
+                              onClick={() => removeMemberMutation.mutate(m.user_id)}
+                            >
+                              Remove
+                            </Button>
+                          ) : null}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -291,6 +331,44 @@ export default function WorkspaceDetailPage(): React.ReactElement {
                   ) : null}
                 </CardContent>
               </Card>
+
+              {canManageMembers ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Workspace Audit Trail</CardTitle>
+                    <CardDescription>
+                      Immutable security and lifecycle events recorded for this workspace (ADMIN+).
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {(auditLogsQuery.data?.length ?? 0) === 0 ? (
+                      <p className="text-xs text-slate-500">No audit events recorded yet.</p>
+                    ) : (
+                      <div className="max-h-72 divide-y divide-slate-800 overflow-y-auto rounded-md border border-slate-800">
+                        {auditLogsQuery.data?.slice(0, 25).map((ev) => (
+                          <div
+                            key={ev.id}
+                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs"
+                          >
+                            <div>
+                              <span className="font-mono font-semibold text-blue-300">
+                                {ev.action}
+                              </span>
+                              <span className="ml-2 text-slate-400">
+                                ({ev.resource_type}
+                                {ev.resource_id ? ` · ${ev.resource_id.slice(0, 8)}` : ""})
+                              </span>
+                            </div>
+                            <span className="text-slate-500">
+                              {new Date(ev.created_at).toLocaleString()}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : null}
             </div>
 
             <div className="space-y-6">

@@ -147,6 +147,11 @@ export default function RepositoryExplorerPage(): React.ReactElement {
                   Modernization
                 </Button>
               </Link>
+              <Link href={`/analysis/${latestCompletedRun.id}/reports`}>
+                <Button variant="secondary" size="sm">
+                  Reports
+                </Button>
+              </Link>
             </>
           ) : null}
           {repo ? (

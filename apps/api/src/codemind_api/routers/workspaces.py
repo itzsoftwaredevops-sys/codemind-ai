@@ -20,6 +20,7 @@ from codemind_api.services.workspace_service import (
     get_workspace_detail,
     list_user_workspaces,
     list_workspace_members,
+    remove_workspace_member,
     update_workspace,
     update_workspace_member_role,
 )
@@ -140,3 +141,22 @@ def update_member_role_route(
         ip_address=_client_ip(request),
     )
     return ok(request, item.model_dump(mode="json"))
+
+
+@router.delete("/{workspace_id}/members/{member_user_id}")
+def remove_member_route(
+    workspace_id: uuid.UUID,
+    member_user_id: uuid.UUID,
+    request: Request,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> dict[str, object]:
+    """Remove a non-owner member from a workspace (ADMIN+ required)."""
+    result = remove_workspace_member(
+        db=db,
+        user=current_user,
+        workspace_id=workspace_id,
+        member_user_id=member_user_id,
+        ip_address=_client_ip(request),
+    )
+    return ok(request, result)
