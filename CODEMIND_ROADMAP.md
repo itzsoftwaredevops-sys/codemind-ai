@@ -2,20 +2,32 @@
 
 **Tagline:** *"Understand. Analyze. Visualize. Secure. Modernize."*
 
+> Detailed workstream specifications live in [`docs/development/IMPLEMENTATION_ROADMAP.md`](./docs/development/IMPLEMENTATION_ROADMAP.md), and independent verification statuses are audited in [`docs/audit/PHASE10_CODEBASE_AUDIT.md`](./docs/audit/PHASE10_CODEBASE_AUDIT.md).
+
 ## Phase Overview
 
-| Phase | Title | Status | Gate |
+| Phase | Title | Status | Gate / Verification Basis |
 | :--- | :--- | :--- | :--- |
-| Phase 0 | Project Discovery & Foundation | `COMPLETE` | Structure, docs, Docker/CI config, smoke tests |
-| Phase 1 | Frontend, Authentication & Workspace | `COMPLETE` | Auth, RBAC, Workspaces, Projects, Landing & Shell UI |
-| Phase 2 | Repository Ingestion | `COMPLETE` | Secure ZIP upload, GitHub connector, indexing, Celery/worker jobs, Explorer UI |
-| Phase 3 | Static Analysis Engine | `COMPLETE` | Tree-sitter, Python AST, NetworkX dependency graph, complexity/duplication metrics |
-| Phase 4 | Security & Technical Debt | `COMPLETE` | Semgrep/OSV/CustomRule adapters, redaction, triage, technical debt register |
-| Phase 5 | Architecture, API & Database Intelligence | `COMPLETE` | Interactive graphs, API route extraction, ER schema extraction |
-| Phase 6 | AI Repository Copilot | `COMPLETE` | Multi-provider LLM, pgvector RAG, LangGraph, grounded citations |
-| Phase 7 | Engineering Recommendations | `COMPLETE` | Refactoring, testing gaps, change-impact, modernization roadmap |
-| Phase 8 | Reporting & Collaboration | `COMPLETE` | Web/PDF/MD reports, commit comparison, audit trails, sharing |
-| Phase 9 | Research Evaluation & Production Readiness | `COMPLETE` | Benchmarks, P/R/F1 evaluation, security/perf testing, thesis docs |
+| Phase 0 | Project Discovery & Foundation | `COMPLETE` | Monorepo layout, architecture/research docs, Docker/CI config, `verify_env.py` |
+| Phase 1 | Frontend, Authentication & Workspace | `COMPLETE` | Argon2id/JWT/CSRF Auth, RBAC, Workspaces, Projects, Landing & Shell UI |
+| Phase 2 | Repository Ingestion | `COMPLETE` | Hardened ZIP upload, GitHub REST connector, indexing, Celery/worker jobs, Explorer UI |
+| Phase 3 | Static Analysis Engine | `COMPLETE` | Tree-sitter & Python AST adapters, NetworkX dependency graph, complexity/duplication |
+| Phase 4 | Security & Technical Debt | `COMPLETE` | `CUSTOM_RULE` SAST, redaction, Semgrep/OSV subprocess adapters, triage & tech debt |
+| Phase 5 | Architecture, API & Database Intelligence | `COMPLETE` | Interactive React Flow graphs, multi-framework API routes, ER schema extraction |
+| Phase 6 | AI Repository Copilot | `COMPLETE` | Multi-provider LLM adapters, `LOCAL_EXTRACTIVE`, embeddings, LangGraph citation checks |
+| Phase 7 | Engineering Recommendations | `COMPLETE` | Refactoring suggestions, testing scaffolds, change-impact blast radius, 4-wave roadmap |
+| Phase 8 | Reporting & Collaboration | `COMPLETE` | 13-section Web/MD/PDF reports, snapshot comparison, workspace/admin audit trails |
+| Phase 9 | Research Evaluation & Production Readiness | `COMPLETE` | Labeled ground-truth benchmarks (`F1=1.0`), `PHASE9_EVALUATION_REPORT.md`, deployment guide |
+| **Phase 10** | **Production Hardening, Verification & Release Candidate** | **`IN_PROGRESS`** | Independent audit (`10.1`), doc reconciliation (`10.2`), infra/scanners, E2E, `P0`–`P2` fixes, `v1.0.0-rc.1` |
+
+> **Verification Note:** Phases 0–9 are code-complete and verified under SQLite + inline tasks + mocked external transports (`51 passed`, `next build` green). Live PostgreSQL `pgvector`, Redis/Celery runtime retries, live `semgrep`/`osv-scanner` execution, Playwright browser E2E, and security/scale hardening are the explicit gates of **Phase 10**.
+
+## Phase 0–3 Checklists (Reconciled)
+
+- [x] **Phase 0:** Monorepo structure (`apps/*`, `packages/*`), living governance documents, `docs/` specifications, `.env.example`, `docker-compose.yml`, CI workflows, `scripts/verify_env.py`
+- [x] **Phase 1:** SQLAlchemy 2.x + Alembic `0001_phase1` identity/workspace/project/audit models, Argon2id + JWT + HttpOnly refresh rotation + CSRF protection, RBAC & tenant isolation, Next.js 15 dark-first shell
+- [x] **Phase 2:** Hardened ZIP extractor (`safe_extract_zip`), read-only GitHub REST connector, language/framework detectors, Celery pipeline skeleton (`0002_phase2`), Repository Explorer UI
+- [x] **Phase 3:** `PythonAdapter` & `JsTsAdapter`, NetworkX internal dependency graph, complexity/maintainability/duplication metrics (`0003_phase3`), `/dependencies` & `/quality` UI pages
 
 ## Phase 4 Checklist
 
@@ -64,3 +76,12 @@
 - [x] Reproducible empirical benchmark runner (`scripts/run_benchmarks.py`) computing RQ1–RQ3 Precision/Recall/F1, citation validity, hallucination rejection, and stage latency (`docs/research/evidence/benchmark_results_phase9.json`)
 - [x] Empirical B.Sc. thesis evaluation summary (`docs/research/PHASE9_EVALUATION_REPORT.md`) & research log update (`CODEMIND_RESEARCH_LOG.md`)
 - [x] Dockerfiles updated to install `packages/ai-core`, production hardening test (`tests/integration/test_phase9_security_and_benchmarks.py`), and `docs/development/PRODUCTION_DEPLOYMENT.md`
+
+## Phase 10 Checklist (`IN_PROGRESS`)
+
+- [x] **Workstream 10.1:** Independent codebase & infrastructure audit (`docs/audit/PHASE10_CODEBASE_AUDIT.md`)
+- [x] **Workstream 10.2:** Documentation reconciliation (`README.md`, `CODEMIND_*.md`, `docs/development/IMPLEMENTATION_ROADMAP.md`)
+- [ ] **Workstream 10.3 & 10.4:** Live PostgreSQL/`pgvector`, Redis/Celery retry idempotency, Dockerfiles (`semgrep` + `osv-scanner`), and real scanner verification (`SECURITY_SCANNER_VERIFICATION.md`)
+- [ ] **Workstream 10.5:** Playwright browser End-to-End testing against live API + Next.js servers
+- [ ] **Workstream 10.6 & 10.7:** `P0`/`P1`/`P2` security & AI hardening (`GitHubConnector`, `GeminiProvider`, auth rate limiting, `pgvector` SQL query pushdown, `postcss`/`next` advisories, `PHASE10_SECURITY_ASSESSMENT.md`)
+- [ ] **Workstream 10.8 & 10.9:** Expanded Small (`~100`), Medium (`~1,000`), Large (`~5,000`) file benchmarks (`PHASE10_PERFORMANCE_RESULTS.md`) and production deployment kit + `v1.0.0-rc.1` release gate

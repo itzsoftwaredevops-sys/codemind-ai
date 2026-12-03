@@ -2,6 +2,16 @@
 
 All notable changes across development phases are documented in this file.
 
+## [Unreleased — Phase 10] — 2026-12-03 (Production Hardening & Independent Verification)
+
+### Added & Updated
+- **Workstream 10.1 — Independent Codebase Audit (`docs/audit/PHASE10_CODEBASE_AUDIT.md`):**
+  - Completed feature-by-feature verification inventory against commit `70bff0e` classifying every module strictly (`VERIFIED`, `PARTIALLY_IMPLEMENTED`, `IMPLEMENTED_NOT_VERIFIED`).
+  - Documented prioritized `P0`–`P3` findings, local host vs Docker/Linux tooling gaps, and `pnpm audit --prod` advisories (`5` transitive vulnerabilities in `postcss` via `next`).
+- **Workstream 10.2 — Documentation Reconciliation (`README.md`, `CODEMIND_*.md`, `docs/development/IMPLEMENTATION_ROADMAP.md`):**
+  - Replaced stale Phase 0 `README.md` with full verified platform overview, stack manifest, installation, local/Docker startup, `.env.example` contract, testing, security/privacy statement, research summary, known limitations, contribution guide, and MIT license.
+  - Synchronized root `CODEMIND_ROADMAP.md` and `docs/development/IMPLEMENTATION_ROADMAP.md`, cleared outdated `KI-002` text, fixed `KI-005` reference in `CODEMIND_TEST_REPORT.md`, and logged `P0`–`P2` remediation targets cleanly.
+
 ## [1.0.0-phase9] — 2026-12-03 (Phase 9: Research Evaluation & Production Readiness)
 
 ### Added
