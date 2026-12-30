@@ -1,55 +1,85 @@
 import * as React from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outline";
+export type ButtonSize = "sm" | "md" | "lg";
+
+export function buttonClasses({
+  variant = "primary",
+  size = "md",
+  className,
+}: {
+  variant?: ButtonVariant | undefined;
+  size?: ButtonSize | undefined;
+  className?: string | undefined;
+} = {}): string {
+  const variants: Record<ButtonVariant, string> = {
+    primary:
+      "bg-[#EFC575] text-[#201A0D] hover:bg-[#F7D794] active:bg-[#E2B45E] border border-[#EFC575] font-semibold",
+    secondary:
+      "bg-[#1B1D21] text-[#F5F4EF] hover:bg-[#24262C] active:bg-[#141518] border border-[#2C2D30] hover:border-[#686B73]",
+    outline:
+      "bg-transparent text-[#F5F4EF] hover:bg-[#1B1D21] border border-[#2C2D30] hover:border-[#686B73]",
+    ghost:
+      "bg-transparent text-[#B0B3BC] hover:bg-[#1B1D21] hover:text-[#F5F4EF] border border-transparent",
+    danger:
+      "bg-[#2C1719] text-[#FF8989] hover:bg-[#3A1E21] border border-[#6C3238] hover:border-[#FF8989]/70",
+  };
+
+  const sizes: Record<ButtonSize, string> = {
+    sm: "h-8 px-3 text-xs rounded-[6px]",
+    md: "h-9 px-4 text-sm rounded-[7px]",
+    lg: "h-11 px-5 text-sm rounded-[8px]",
+  };
+
+  return cn(
+    "inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors duration-150",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EFC575] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C0D0F]",
+    "disabled:pointer-events-none disabled:opacity-45 disabled:cursor-not-allowed",
+    variants[variant],
+    sizes[size],
+    className
+  );
+}
+
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "ghost" | "danger" | "outline";
-  size?: "sm" | "md" | "lg";
+  variant?: ButtonVariant | undefined;
+  size?: ButtonSize | undefined;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", size = "md", type = "button", ...props }, ref) => {
-    const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
-      primary:
-        "bg-blue-600 text-white hover:bg-blue-500 border border-blue-500/60 shadow-sm",
-      secondary:
-        "bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700",
-      outline:
-        "bg-transparent text-slate-200 hover:bg-slate-800/70 border border-slate-700",
-      ghost: "bg-transparent text-slate-300 hover:bg-slate-800/70 hover:text-white",
-      danger:
-        "bg-rose-600/90 text-white hover:bg-rose-500 border border-rose-500/60",
-    };
-
-    const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {
-      sm: "h-8 px-3 text-xs",
-      md: "h-9 px-4 text-sm",
-      lg: "h-11 px-5 text-sm",
-    };
-
-    return (
-      <button
-        ref={ref}
-        type={type}
-        className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
-          "disabled:pointer-events-none disabled:opacity-50",
-          variants[variant],
-          sizes[size],
-          className
-        )}
-        {...props}
-      />
-    );
-  }
+  ({ className, variant = "primary", size = "md", type = "button", ...props }, ref) => (
+    <button
+      ref={ref}
+      type={type}
+      className={buttonClasses({ variant, size, className })}
+      {...props}
+    />
+  )
 );
 Button.displayName = "Button";
+
+export interface LinkButtonProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  variant?: ButtonVariant | undefined;
+  size?: ButtonSize | undefined;
+}
+
+export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(
+  ({ className, variant = "primary", size = "md", ...props }, ref) => (
+    <a
+      ref={ref}
+      className={buttonClasses({ variant, size, className })}
+      {...props}
+    />
+  )
+);
+LinkButton.displayName = "LinkButton";
 
 export function Card({
   className,
@@ -58,7 +88,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-lg border border-slate-800 bg-slate-900/80 text-slate-100",
+        "rounded-[10px] border border-[#2C2D30] bg-[#141518] text-[#F5F4EF]",
         className
       )}
       {...props}
@@ -79,7 +109,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>): React.ReactElement {
   return (
     <h3
-      className={cn("text-base font-semibold tracking-tight text-slate-100", className)}
+      className={cn("text-base font-semibold tracking-tight text-[#F5F4EF]", className)}
       {...props}
     />
   );
@@ -89,7 +119,7 @@ export function CardDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>): React.ReactElement {
-  return <p className={cn("text-sm text-slate-400", className)} {...props} />;
+  return <p className={cn("text-sm text-[#B0B3BC] leading-relaxed", className)} {...props} />;
 }
 
 export function CardContent({
@@ -106,8 +136,9 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "flex h-9 w-full rounded-md border border-slate-700 bg-slate-950/90 px-3 py-1.5 text-sm text-slate-100",
-      "placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+      "flex h-9 w-full rounded-[7px] border border-[#2C2D30] bg-[#0C0D0F] px-3 py-1.5 text-sm text-[#F5F4EF]",
+      "placeholder:text-[#686B73] transition-colors duration-150",
+      "hover:border-[#686B73] focus-visible:border-[#EFC575] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EFC575]",
       "disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
@@ -116,6 +147,26 @@ export const Input = React.forwardRef<
 ));
 Input.displayName = "Input";
 
+export const Select = React.forwardRef<
+  HTMLSelectElement,
+  React.SelectHTMLAttributes<HTMLSelectElement>
+>(({ className, children, ...props }, ref) => (
+  <select
+    ref={ref}
+    className={cn(
+      "flex h-9 rounded-[7px] border border-[#2C2D30] bg-[#0C0D0F] px-3 py-1.5 text-sm text-[#F5F4EF]",
+      "transition-colors duration-150 hover:border-[#686B73]",
+      "focus-visible:border-[#EFC575] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EFC575]",
+      "disabled:cursor-not-allowed disabled:opacity-50",
+      className
+    )}
+    {...props}
+  >
+    {children}
+  </select>
+));
+Select.displayName = "Select";
+
 export const Textarea = React.forwardRef<
   HTMLTextAreaElement,
   React.TextareaHTMLAttributes<HTMLTextAreaElement>
@@ -123,8 +174,9 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-[84px] w-full rounded-md border border-slate-700 bg-slate-950/90 px-3 py-2 text-sm text-slate-100",
-      "placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+      "flex min-h-[84px] w-full rounded-[7px] border border-[#2C2D30] bg-[#0C0D0F] px-3 py-2 text-sm text-[#F5F4EF]",
+      "placeholder:text-[#686B73] transition-colors duration-150",
+      "hover:border-[#686B73] focus-visible:border-[#EFC575] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EFC575]",
       "disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
@@ -133,8 +185,21 @@ export const Textarea = React.forwardRef<
 ));
 Textarea.displayName = "Textarea";
 
+export type BadgeTone =
+  | "neutral"
+  | "gold"
+  | "success"
+  | "warning"
+  | "error"
+  | "info"
+  | "blue"
+  | "violet"
+  | "green"
+  | "amber"
+  | "red";
+
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  tone?: "neutral" | "blue" | "violet" | "green" | "amber" | "red";
+  tone?: BadgeTone | undefined;
 }
 
 export function Badge({
@@ -142,18 +207,24 @@ export function Badge({
   tone = "neutral",
   ...props
 }: BadgeProps): React.ReactElement {
-  const tones: Record<NonNullable<BadgeProps["tone"]>, string> = {
-    neutral: "border-slate-700 bg-slate-800/90 text-slate-300",
-    blue: "border-blue-500/40 bg-blue-500/10 text-blue-300",
-    violet: "border-violet-500/40 bg-violet-500/10 text-violet-300",
-    green: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-    amber: "border-amber-500/40 bg-amber-500/10 text-amber-300",
-    red: "border-rose-500/40 bg-rose-500/10 text-rose-300",
+  const tones: Record<BadgeTone, string> = {
+    neutral: "border-[#2C2D30] bg-[#1B1D21] text-[#B0B3BC]",
+    gold: "border-[#EFC575]/45 bg-[#28231A] text-[#EFC575]",
+    success: "border-[#89D8B4]/35 bg-[#89D8B4]/10 text-[#89D8B4]",
+    warning: "border-[#FFAE6B]/40 bg-[#FFAE6B]/10 text-[#FFAE6B]",
+    error: "border-[#FF8989]/40 bg-[#FF8989]/10 text-[#FF8989]",
+    info: "border-[#A9CAEF]/35 bg-[#A9CAEF]/10 text-[#A9CAEF]",
+    // Semantic aliases preserved for compatibility during incremental refinement
+    blue: "border-[#A9CAEF]/35 bg-[#A9CAEF]/10 text-[#A9CAEF]",
+    violet: "border-[#EFC575]/40 bg-[#28231A] text-[#F7D794]",
+    green: "border-[#89D8B4]/35 bg-[#89D8B4]/10 text-[#89D8B4]",
+    amber: "border-[#FFAE6B]/40 bg-[#FFAE6B]/10 text-[#FFAE6B]",
+    red: "border-[#FF8989]/40 bg-[#FF8989]/10 text-[#FF8989]",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-[5px] border px-2 py-0.5 text-[11px] font-medium leading-4 tabular-nums",
         tones[tone],
         className
       )}
@@ -166,26 +237,44 @@ export function StatusNotice({
   tone = "info",
   title,
   message,
+  action,
 }: {
-  tone?: "info" | "success" | "error";
-  title?: string;
+  tone?: "info" | "success" | "warning" | "error" | undefined;
+  title?: string | undefined;
   message: string;
+  action?: React.ReactNode | undefined;
 }): React.ReactElement {
   const styles = {
-    info: "border-blue-500/30 bg-blue-950/40 text-blue-200",
-    success: "border-emerald-500/30 bg-emerald-950/40 text-emerald-200",
-    error: "border-rose-500/40 bg-rose-950/50 text-rose-200",
+    info: "border-[#A9CAEF]/30 bg-[#12161D] text-[#A9CAEF]",
+    success: "border-[#89D8B4]/30 bg-[#111917] text-[#89D8B4]",
+    warning: "border-[#FFAE6B]/35 bg-[#1B1611] text-[#FFAE6B]",
+    error: "border-[#FF8989]/35 bg-[#1E1315] text-[#FF8989]",
   };
   const Icon =
-    tone === "success" ? CheckCircle2 : tone === "error" ? AlertCircle : Info;
+    tone === "success"
+      ? CheckCircle2
+      : tone === "warning"
+        ? AlertTriangle
+        : tone === "error"
+          ? AlertCircle
+          : Info;
 
   return (
-    <div className={cn("flex items-start gap-2.5 rounded-md border p-3 text-sm", styles[tone])}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
-      <div className="space-y-0.5">
-        {title ? <p className="font-medium">{title}</p> : null}
-        <p className="text-xs leading-relaxed opacity-90">{message}</p>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={cn(
+        "flex flex-wrap items-start justify-between gap-3 rounded-[8px] border px-3.5 py-3 text-sm",
+        styles[tone]
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-2.5">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="space-y-0.5">
+          {title ? <p className="text-xs font-semibold text-[#F5F4EF]">{title}</p> : null}
+          <p className="text-xs leading-relaxed text-[#D7D8DC]">{message}</p>
+        </div>
       </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
 }
@@ -199,16 +288,179 @@ export function EmptyState({
   icon: React.ReactNode;
   title: string;
   description: string;
-  action?: React.ReactNode;
+  action?: React.ReactNode | undefined;
 }): React.ReactElement {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-800 bg-slate-900/40 px-6 py-12 text-center">
-      <div className="mb-3 rounded-lg border border-slate-800 bg-slate-900 p-3 text-slate-400">
+    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#2C2D30] bg-[#141518]/60 px-6 py-12 text-center">
+      <div className="mb-3 rounded-[8px] border border-[#2C2D30] bg-[#1B1D21] p-3 text-[#EFC575]">
         {icon}
       </div>
-      <h4 className="text-sm font-semibold text-slate-200">{title}</h4>
-      <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-400">{description}</p>
+      <h4 className="text-sm font-semibold text-[#F5F4EF]">{title}</h4>
+      <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#B0B3BC]">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
+    </div>
+  );
+}
+
+export function Skeleton({
+  className,
+}: {
+  className?: string | undefined;
+}): React.ReactElement {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("animate-pulse rounded-[6px] bg-[#1B1D21]", className)}
+    />
+  );
+}
+
+export function Table({
+  className,
+  children,
+}: {
+  className?: string | undefined;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <div className="w-full overflow-x-auto rounded-[8px] border border-[#2C2D30]">
+      <table className={cn("w-full border-collapse text-left text-xs", className)}>
+        {children}
+      </table>
+    </div>
+  );
+}
+
+export function TableHead({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <thead className="border-b border-[#2C2D30] bg-[#1B1D21]/80 text-[11px] font-semibold uppercase tracking-wider text-[#B0B3BC]">
+      {children}
+    </thead>
+  );
+}
+
+export function TableBody({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactElement {
+  return <tbody className="divide-y divide-[#2C2D30] bg-[#141518]">{children}</tbody>;
+}
+
+export function TableRow({
+  className,
+  children,
+  onClick,
+}: {
+  className?: string | undefined;
+  children: React.ReactNode;
+  onClick?: (() => void) | undefined;
+}): React.ReactElement {
+  return (
+    <tr
+      onClick={onClick}
+      className={cn(
+        "transition-colors duration-150 hover:bg-[#1B1D21]/60",
+        onClick ? "cursor-pointer" : undefined,
+        className
+      )}
+    >
+      {children}
+    </tr>
+  );
+}
+
+export function TableHeaderCell({
+  className,
+  children,
+}: {
+  className?: string | undefined;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return <th className={cn("px-3.5 py-2.5 font-semibold whitespace-nowrap", className)}>{children}</th>;
+}
+
+export function TableCell({
+  className,
+  children,
+}: {
+  className?: string | undefined;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return <td className={cn("px-3.5 py-2.5 text-[#F5F4EF] align-middle", className)}>{children}</td>;
+}
+
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  className,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string | undefined;
+  children: React.ReactNode;
+  className?: string | undefined;
+}): React.ReactElement | null {
+  React.useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div
+        className="fixed inset-0 bg-[#070708]/80 backdrop-blur-[2px]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        className={cn(
+          "relative z-10 w-full max-w-lg rounded-[12px] border border-[#2C2D30] bg-[#141518] shadow-2xl",
+          className
+        )}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-[#2C2D30] px-5 py-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-[#F5F4EF]">{title}</h2>
+            {description ? (
+              <p className="text-xs text-[#B0B3BC]">{description}</p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="rounded-[6px] p-1 text-[#B0B3BC] hover:bg-[#1B1D21] hover:text-[#F5F4EF]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="p-5">{children}</div>
+      </div>
     </div>
   );
 }

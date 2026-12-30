@@ -13,6 +13,8 @@
   "dependencies": {
     "@codemind/shared": "workspace:*",
     "@codemind/ui": "workspace:*",
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.1",
     "@tanstack/react-query": "^5.66.0",
     "@xyflow/react": "^12.12.1",
     "lucide-react": "^0.475.0",
