@@ -33,6 +33,10 @@ function AuthProviderInner({ children }: { children: React.ReactNode }): React.R
 
   const setSessionUser = React.useCallback(
     (nextUser: User | null, accessToken?: string | null) => {
+      const prevUser = queryClient.getQueryData<User | null>(["auth", "me"]);
+      if (prevUser?.id && prevUser.id !== nextUser?.id) {
+        queryClient.clear();
+      }
       if (accessToken !== undefined) {
         setAccessToken(accessToken);
       }
@@ -43,9 +47,8 @@ function AuthProviderInner({ children }: { children: React.ReactNode }): React.R
 
   const logout = React.useCallback(async () => {
     await apiClient.logout();
+    queryClient.clear();
     queryClient.setQueryData(["auth", "me"], null);
-    queryClient.removeQueries({ queryKey: ["workspaces"] });
-    queryClient.removeQueries({ queryKey: ["projects"] });
   }, [queryClient]);
 
   const refetchUser = React.useCallback(async () => {

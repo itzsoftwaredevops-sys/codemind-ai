@@ -4,28 +4,37 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, GitCompare } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, GitCompare } from "lucide-react";
 import {
   Badge,
   Button,
+  buttonClasses,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
   EmptyState,
+  Select,
+  StatusNotice,
 } from "@codemind/ui";
 import { AppShell } from "@/components/app-shell";
 import { apiClient } from "@/lib/api";
 
-function DeltaBadge({ value, invert = false }: { value: number; invert?: boolean }): React.ReactElement {
+function DeltaBadge({
+  value,
+  invert = false,
+}: {
+  value: number;
+  invert?: boolean | undefined;
+}): React.ReactElement {
   const positiveGood = !invert;
   const tone =
     value === 0
       ? "neutral"
       : (value > 0 && positiveGood) || (value < 0 && !positiveGood)
-        ? "green"
-        : "red";
+        ? "success"
+        : "error";
   const prefix = value > 0 ? "+" : "";
   return (
     <Badge tone={tone}>
@@ -66,82 +75,121 @@ export default function CompareRunsPage(): React.ReactElement {
   });
 
   const diff = compareQuery.data;
+  const uncomparable = diff?.security_delta.uncomparable_scanners ?? [];
+  const unassessedCount = diff?.security_delta.unassessed_findings_count ?? 0;
 
   return (
     <AppShell
       title="Snapshot & Commit Comparison"
-      subtitle="Compare files, code quality deltas, and resolved vs introduced security findings across analysis runs"
+      subtitle="Compare files, code quality deltas, and security fingerprints without falsely resolving missing scanners"
+      breadcrumbs={[
+        { label: "Projects", href: "/projects" },
+        { label: "Project", href: `/projects/${projectId}` },
+        { label: "Compare" },
+      ]}
       actions={
-        <Link href={`/projects/${projectId}`}>
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Project
-          </Button>
+        <Link href={`/projects/${projectId}`} className={buttonClasses({ variant: "outline", size: "sm" })}>
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back to Project
         </Link>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         {completedRuns.length < 2 ? (
           <EmptyState
             icon={<GitCompare className="h-5 w-5" />}
             title="At least two completed analysis runs are required"
-            description="Upload or re-analyze a repository snapshot inside this project to compare structural, security, and quality deltas across commits."
+            description="Upload or re-analyze a repository snapshot inside this project to compare structural, security, and quality deltas across runs."
           />
         ) : (
           <>
             <Card>
               <CardHeader>
-                <CardTitle>Select Snapshots to Compare</CardTitle>
-                <CardDescription>Choose baseline run and target comparison run.</CardDescription>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <CardTitle className="text-base">Select Snapshots to Compare</CardTitle>
+                    <CardDescription className="text-xs">
+                      Choose baseline (before) and target (after) runs.
+                    </CardDescription>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const prevBase = baseRunId;
+                      setBaseRunId(targetRunId);
+                      setTargetRunId(prevBase);
+                    }}
+                  >
+                    <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    Swap direction
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-xs text-slate-400">Baseline Run (Before)</label>
-                  <select
+                  <label htmlFor="base-run" className="text-xs text-[#B0B3BC]">
+                    Baseline Run (Before)
+                  </label>
+                  <Select
+                    id="base-run"
                     value={baseRunId}
                     onChange={(e) => setBaseRunId(e.target.value)}
-                    className="w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+                    className="w-full text-xs"
                   >
                     {completedRuns.map((r) => (
                       <option key={r.id} value={r.id}>
                         {new Date(r.created_at).toLocaleString()} ({r.id.slice(0, 8)})
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-slate-400">Target Run (After)</label>
-                  <select
+                  <label htmlFor="target-run" className="text-xs text-[#B0B3BC]">
+                    Target Run (After)
+                  </label>
+                  <Select
+                    id="target-run"
                     value={targetRunId}
                     onChange={(e) => setTargetRunId(e.target.value)}
-                    className="w-full rounded-md border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+                    className="w-full text-xs"
                   >
                     {completedRuns.map((r) => (
                       <option key={r.id} value={r.id}>
                         {new Date(r.created_at).toLocaleString()} ({r.id.slice(0, 8)})
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </CardContent>
             </Card>
 
             {diff ? (
               <div className="space-y-4">
+                {uncomparable.length > 0 ? (
+                  <StatusNotice
+                    tone="warning"
+                    title="Scanner coverage changed between runs"
+                    message={`Scanner(s) ${uncomparable.join(", ")} ran in the baseline snapshot but did not execute in the target snapshot. ${unassessedCount} finding(s) are marked UNASSESSED — never resolved.`}
+                  />
+                ) : null}
+
                 <Card>
                   <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
-                    <div className="flex flex-wrap items-center gap-3 text-xs">
-                      <span>Added files: {diff.files_delta.added_count}</span>
-                      <span>Modified files: {diff.files_delta.modified_count}</span>
-                      <span>Removed files: {diff.files_delta.removed_count}</span>
+                    <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
+                      <span>Added files: <strong className="text-[#F5F4EF]">{diff.files_delta.added_count}</strong></span>
+                      <span>Modified files: <strong className="text-[#F5F4EF]">{diff.files_delta.modified_count}</strong></span>
+                      <span>Removed files: <strong className="text-[#F5F4EF]">{diff.files_delta.removed_count}</strong></span>
                     </div>
                     <Badge
                       tone={
                         diff.verdict === "IMPROVED"
-                          ? "green"
+                          ? "success"
                           : diff.verdict === "REGRESSED"
-                            ? "red"
-                            : "blue"
+                            ? "error"
+                            : diff.verdict === "INCOMPARABLE"
+                              ? "warning"
+                              : "gold"
                       }
                     >
                       VERDICT: {diff.verdict}
@@ -152,31 +200,31 @@ export default function CompareRunsPage(): React.ReactElement {
                 <div className="grid gap-4 md:grid-cols-2">
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-sm">Quality & Structural Deltas</CardTitle>
+                      <CardTitle className="text-sm">Quality &amp; Structural Deltas</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-2 text-xs">
+                    <CardContent className="space-y-2.5 text-xs tabular-nums">
                       <div className="flex items-center justify-between">
-                        <span>LOC Delta</span>
+                        <span className="text-[#B0B3BC]">LOC Delta</span>
                         <DeltaBadge value={diff.metrics_delta.loc_delta} />
                       </div>
                       <div className="flex items-center justify-between">
-                        <span>Avg Complexity Delta</span>
+                        <span className="text-[#B0B3BC]">Avg Complexity Delta</span>
                         <DeltaBadge value={diff.metrics_delta.avg_complexity_delta} invert />
                       </div>
                       <div className="flex items-center justify-between">
-                        <span>Maintainability Delta</span>
+                        <span className="text-[#B0B3BC]">Maintainability Delta</span>
                         <DeltaBadge value={diff.metrics_delta.maintainability_delta} />
                       </div>
                       <div className="flex items-center justify-between">
-                        <span>Duplication % Delta</span>
+                        <span className="text-[#B0B3BC]">Duplication % Delta</span>
                         <DeltaBadge value={diff.metrics_delta.duplication_pct_delta} invert />
                       </div>
                       <div className="flex items-center justify-between">
-                        <span>Circular Dependencies Delta</span>
+                        <span className="text-[#B0B3BC]">Circular Dependencies Delta</span>
                         <DeltaBadge value={diff.metrics_delta.circular_dependencies_delta} invert />
                       </div>
                       <div className="flex items-center justify-between">
-                        <span>API Endpoints Delta</span>
+                        <span className="text-[#B0B3BC]">API Endpoints Delta</span>
                         <DeltaBadge value={diff.metrics_delta.api_endpoints_delta} />
                       </div>
                     </CardContent>
@@ -186,38 +234,41 @@ export default function CompareRunsPage(): React.ReactElement {
                     <CardHeader>
                       <CardTitle className="text-sm">Security Fingerprint Diff</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3 text-xs">
+                    <CardContent className="space-y-3 text-xs tabular-nums">
                       <div className="flex flex-wrap gap-2">
-                        <Badge tone="green">
+                        <Badge tone="success">
                           Resolved: {diff.security_delta.resolved_findings_count}
                         </Badge>
-                        <Badge tone={diff.security_delta.new_findings_count > 0 ? "red" : "neutral"}>
+                        <Badge tone={diff.security_delta.new_findings_count > 0 ? "error" : "neutral"}>
                           New: {diff.security_delta.new_findings_count}
                         </Badge>
                         <Badge tone="neutral">
                           Unchanged: {diff.security_delta.unchanged_findings_count}
                         </Badge>
+                        <Badge tone={unassessedCount > 0 ? "warning" : "neutral"}>
+                          Unassessed: {unassessedCount}
+                        </Badge>
                       </div>
                       {diff.files_delta.added.length > 0 ? (
                         <div>
-                          <p className="font-semibold text-emerald-300">Added Files</p>
-                          <p className="font-mono text-slate-300">
+                          <p className="font-semibold text-[#89D8B4]">Added Files</p>
+                          <p className="font-mono text-[#F5F4EF]">
                             {diff.files_delta.added.join(", ")}
                           </p>
                         </div>
                       ) : null}
                       {diff.files_delta.modified.length > 0 ? (
                         <div>
-                          <p className="font-semibold text-amber-300">Modified Files</p>
-                          <p className="font-mono text-slate-300">
+                          <p className="font-semibold text-[#FFAE6B]">Modified Files</p>
+                          <p className="font-mono text-[#F5F4EF]">
                             {diff.files_delta.modified.join(", ")}
                           </p>
                         </div>
                       ) : null}
                       {diff.files_delta.removed.length > 0 ? (
                         <div>
-                          <p className="font-semibold text-red-300">Removed Files</p>
-                          <p className="font-mono text-slate-300">
+                          <p className="font-semibold text-[#FF8989]">Removed Files</p>
+                          <p className="font-mono text-[#F5F4EF]">
                             {diff.files_delta.removed.join(", ")}
                           </p>
                         </div>

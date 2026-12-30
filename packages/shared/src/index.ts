@@ -630,8 +630,11 @@ export const SnapshotCompareSchema = z.object({
     new_findings_count: z.number(),
     resolved_findings_count: z.number(),
     unchanged_findings_count: z.number(),
+    unassessed_findings_count: z.number().default(0),
+    uncomparable_scanners: z.array(z.string()).default([]),
     new_findings: z.array(z.record(z.string(), z.unknown())),
     resolved_findings: z.array(z.record(z.string(), z.unknown())),
+    unassessed_findings: z.array(z.record(z.string(), z.unknown())).default([]),
   }),
   dependencies_delta: z.object({
     added: z.array(z.string()),
@@ -639,6 +642,88 @@ export const SnapshotCompareSchema = z.object({
   }),
 });
 export type SnapshotCompare = z.infer<typeof SnapshotCompareSchema>;
+
+export const NavLanguageSummarySchema = z.object({
+  language: z.string(),
+  support_tier: z.string(),
+  file_count: z.number(),
+});
+
+export const NavProjectSummarySchema = z.object({
+  id: z.string().uuid(),
+  workspace_id: z.string().uuid(),
+  workspace_name: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  description: z.string().nullable().optional(),
+  status: z.string(),
+  repository_count: z.number(),
+  completed_runs_count: z.number(),
+  latest_run_id: z.string().uuid().nullable().optional(),
+  latest_run_status: z.string().nullable().optional(),
+  latest_run_at: z.string().nullable().optional(),
+});
+export type NavProjectSummary = z.infer<typeof NavProjectSummarySchema>;
+
+export const NavRunSummarySchema = z.object({
+  id: z.string().uuid(),
+  project_id: z.string().uuid(),
+  project_name: z.string(),
+  workspace_id: z.string().uuid(),
+  workspace_name: z.string(),
+  repository_id: z.string().uuid(),
+  repository_name: z.string(),
+  source_type: z.string(),
+  default_branch: z.string(),
+  status: z.string(),
+  error_message: z.string().nullable().optional(),
+  created_at: z.string(),
+  completed_at: z.string().nullable().optional(),
+  detected_languages: z.array(NavLanguageSummarySchema).default([]),
+});
+export type NavRunSummary = z.infer<typeof NavRunSummarySchema>;
+
+export const NavigationSummarySchema = z.object({
+  workspaces: z.array(WorkspaceSchema),
+  recent_projects: z.array(NavProjectSummarySchema),
+  recent_runs: z.array(NavRunSummarySchema),
+});
+export type NavigationSummary = z.infer<typeof NavigationSummarySchema>;
+
+export const CapabilitiesSchema = z.object({
+  ingestion_active: z.boolean(),
+  analysis_engine_active: z.boolean(),
+  invite_only_registration: z.boolean().default(false),
+  planned_initial_languages: z.array(
+    z.object({ language: z.string(), support_tier: z.string() })
+  ),
+  extensible_languages: z.array(z.string()),
+});
+export type Capabilities = z.infer<typeof CapabilitiesSchema>;
+
+export const ReadinessSchema = z.object({
+  service: z.string(),
+  status: z.string(),
+  checks: z.object({
+    database: z.string(),
+    redis: z.string(),
+    storage: z.string(),
+  }),
+});
+export type Readiness = z.infer<typeof ReadinessSchema>;
+
+export const AdminJobSchema = z.object({
+  id: z.string().uuid(),
+  analysis_run_id: z.string().uuid(),
+  stage: z.string(),
+  status: z.string(),
+  progress_pct: z.number(),
+  attempts: z.number(),
+  error_message: z.string().nullable().optional(),
+  started_at: z.string().nullable().optional(),
+  completed_at: z.string().nullable().optional(),
+});
+export type AdminJob = z.infer<typeof AdminJobSchema>;
 
 export const LoginInputSchema = z.object({
   email: z.string().email("Enter a valid email address"),

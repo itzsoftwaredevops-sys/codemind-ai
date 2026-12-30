@@ -8,6 +8,7 @@ import { ArrowLeft, Download, FileDown, FileText } from "lucide-react";
 import {
   Badge,
   Button,
+  buttonClasses,
   Card,
   CardContent,
   CardDescription,
@@ -86,40 +87,49 @@ export default function RunReportsPage(): React.ReactElement {
 
   return (
     <AppShell
-      title="13-Section Engineering Assessment Report"
-      subtitle="Comprehensive snapshot synthesis clearly distinguishing measured metrics from heuristic estimates"
+      title="Assessment Reports"
+      subtitle={`Run ${runId.slice(0, 8)} · 13-section editorial document, Markdown & white-page PDF exports`}
+      breadcrumbs={[
+        { label: "Reports", href: "/reports" },
+        { label: `Run ${runId.slice(0, 8)}` },
+      ]}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {projectId ? (
-            <Link href={`/projects/${projectId}/compare`}>
-              <Button variant="outline" size="sm">
+            <>
+              <Link
+                href={`/projects/${projectId}/compare`}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
                 Compare Runs
-              </Button>
-            </Link>
-          ) : null}
-          {projectId ? (
-            <Link href={`/projects/${projectId}`}>
-              <Button variant="outline" size="sm">
-                <ArrowLeft className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href={`/projects/${projectId}`}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Back to Project
-              </Button>
-            </Link>
+              </Link>
+            </>
           ) : null}
         </div>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         {notice ? <StatusNotice tone={notice.tone} message={notice.text} /> : null}
 
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
-            <div>
-              <p className="text-sm font-medium text-slate-100">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[#F5F4EF]">
                 {detail?.summary_json.title ?? "Executive Engineering Assessment"}
               </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Verdict: {detail?.health_verdict ?? "Loading"} · {sections.length} structured
-                sections
+              <p className="text-xs text-[#B0B3BC] tabular-nums">
+                Verdict: <span className="text-[#EFC575]">{detail?.health_verdict ?? "Loading"}</span> ·{" "}
+                {sections.length} structured sections
+                {detail?.summary_json.repository_name
+                  ? ` · ${detail.summary_json.repository_name}`
+                  : ""}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -129,7 +139,7 @@ export default function RunReportsPage(): React.ReactElement {
                 disabled={generateMutation.isPending}
                 onClick={() => generateMutation.mutate("WEB")}
               >
-                <FileText className="h-3.5 w-3.5" />
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 Refresh Web Snapshot
               </Button>
               <Button
@@ -138,7 +148,7 @@ export default function RunReportsPage(): React.ReactElement {
                 disabled={generateMutation.isPending}
                 onClick={() => generateMutation.mutate("MARKDOWN")}
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Export Markdown (.md)
               </Button>
               <Button
@@ -146,7 +156,7 @@ export default function RunReportsPage(): React.ReactElement {
                 disabled={generateMutation.isPending}
                 onClick={() => generateMutation.mutate("PDF")}
               >
-                <FileDown className="h-3.5 w-3.5" />
+                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                 Export PDF (.pdf)
               </Button>
             </div>
@@ -161,34 +171,37 @@ export default function RunReportsPage(): React.ReactElement {
           />
         ) : (
           <div className="grid gap-6 lg:grid-cols-4">
-            <Card className="lg:col-span-1">
-              <CardHeader>
+            <Card className="h-fit lg:sticky lg:top-20 lg:col-span-1">
+              <CardHeader className="pb-3">
                 <CardTitle className="text-sm">Sections Index</CardTitle>
-                <CardDescription>13 Assessment Domains</CardDescription>
+                <CardDescription className="text-xs">13 Assessment Domains</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-1.5 text-xs">
+              <CardContent className="space-y-1 text-xs">
                 {sections.map((sec) => (
                   <a
                     key={sec.number}
                     href={`#section-${sec.number}`}
-                    className="block rounded px-2 py-1.5 text-slate-300 transition-colors hover:bg-slate-800/70 hover:text-slate-100"
+                    className="block rounded-[5px] px-2 py-1.5 text-[#B0B3BC] transition-colors hover:bg-[#1B1D21] hover:text-[#F5F4EF]"
                   >
-                    {sec.number}. {sec.title}
+                    <span className="mr-1.5 font-mono text-[#EFC575]">{sec.number}.</span>
+                    {sec.title}
                   </a>
                 ))}
                 {reports.length > 0 ? (
-                  <div className="mt-4 border-t border-slate-800 pt-3">
-                    <p className="mb-2 font-semibold text-slate-400">Saved Report Artifacts</p>
+                  <div className="mt-4 border-t border-[#2C2D30] pt-3">
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#B0B3BC]">
+                      Saved Artifacts
+                    </p>
                     <div className="space-y-1.5">
                       {reports.slice(0, 6).map((r) => (
                         <button
                           key={r.id}
                           type="button"
                           onClick={() => setSelectedReportId(r.id)}
-                          className={`flex w-full items-center justify-between rounded border px-2 py-1 text-[11px] ${
+                          className={`flex w-full items-center justify-between rounded-[6px] border px-2.5 py-1.5 text-[11px] tabular-nums ${
                             selectedReportId === r.id
-                              ? "border-blue-500/60 bg-blue-500/10 text-blue-200"
-                              : "border-slate-800 text-slate-400"
+                              ? "border-[#EFC575] bg-[#28231A] text-[#F5F4EF]"
+                              : "border-[#2C2D30] text-[#B0B3BC] hover:border-[#686B73]"
                           }`}
                         >
                           <span>{r.format}</span>
@@ -204,27 +217,28 @@ export default function RunReportsPage(): React.ReactElement {
             <div className="space-y-4 lg:col-span-3">
               {sections.map((sec) => (
                 <Card key={sec.number} id={`section-${sec.number}`}>
-                  <CardHeader className="flex flex-row items-start justify-between gap-4">
-                    <div>
-                      <CardTitle className="text-base">
-                        {sec.number}. {sec.title}
-                      </CardTitle>
-                    </div>
+                  <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 border-b border-[#2C2D30] pb-3.5">
+                    <CardTitle className="text-base">
+                      <span className="mr-2 font-mono text-[#EFC575]">{sec.number}.</span>
+                      {sec.title}
+                    </CardTitle>
                     <Badge
                       tone={
                         sec.classification.includes("MEASURED")
-                          ? "green"
+                          ? "success"
                           : sec.classification.includes("HEURISTIC")
-                            ? "amber"
-                            : "blue"
+                            ? "warning"
+                            : "gold"
                       }
                     >
                       {sec.classification}
                     </Badge>
                   </CardHeader>
-                  <CardContent className="space-y-3">
-                    <p className="text-sm text-slate-200">{sec.summary}</p>
-                    <ul className="list-disc space-y-1 pl-5 text-xs text-slate-300">
+                  <CardContent className="space-y-3 pt-4">
+                    <p className="max-w-[75ch] text-sm leading-relaxed text-[#F5F4EF]">
+                      {sec.summary}
+                    </p>
+                    <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-[#B0B3BC]">
                       {sec.highlights.map((h, idx) => (
                         <li key={idx}>{h}</li>
                       ))}

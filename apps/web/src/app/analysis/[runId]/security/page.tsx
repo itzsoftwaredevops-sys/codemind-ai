@@ -9,20 +9,24 @@ import type { VerificationStatus } from "@codemind/shared";
 import {
   Badge,
   Button,
+  buttonClasses,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  Select,
+  Skeleton,
   StatusNotice,
 } from "@codemind/ui";
 import { AppShell } from "@/components/app-shell";
+import { CodeEvidenceLink } from "@/components/code-evidence-link";
 import { ApiClientError, apiClient } from "@/lib/api";
 
-function severityTone(sev: string): "red" | "amber" | "blue" | "neutral" {
-  if (sev === "CRITICAL" || sev === "HIGH") return "red";
-  if (sev === "MEDIUM") return "amber";
-  if (sev === "LOW") return "blue";
+function severityTone(sev: string): "error" | "warning" | "info" | "neutral" {
+  if (sev === "CRITICAL" || sev === "HIGH") return "error";
+  if (sev === "MEDIUM") return "warning";
+  if (sev === "LOW") return "info";
   return "neutral";
 }
 
@@ -73,18 +77,16 @@ export default function RunSecurityPage(): React.ReactElement {
   if (secQuery.error) {
     const err = secQuery.error;
     return (
-      <AppShell title="Security Intelligence">
+      <AppShell title="Security">
         <div className="space-y-4">
           <StatusNotice
             tone="error"
             title={err instanceof ApiClientError && err.status === 403 ? "Access Denied" : "Error"}
             message={err instanceof Error ? err.message : "Unable to load security scan."}
           />
-          <Link href="/security">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4" />
-              Back to Security
-            </Button>
+          <Link href="/security" className={buttonClasses({ variant: "outline", size: "sm" })}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Security
           </Link>
         </div>
       </AppShell>
@@ -92,69 +94,79 @@ export default function RunSecurityPage(): React.ReactElement {
   }
 
   const data = secQuery.data;
+  const repoId = runQuery.data?.repository_id;
+  const currentPath = `/analysis/${runId}/security`;
+  const incompleteScanners = (data?.scanners ?? []).filter((sc) => sc.status !== "EXECUTED");
 
   return (
     <AppShell
       title="Security Intelligence"
-      subtitle={`Analysis Run ${runId.slice(0, 8)} — Scanner coverage, redacted findings, and triage`}
+      subtitle={`Run ${runId.slice(0, 8)} · Scanner coverage, redacted evidence, and finding triage`}
+      breadcrumbs={[
+        { label: "Security", href: "/security" },
+        { label: `Run ${runId.slice(0, 8)}` },
+      ]}
       actions={
-        <div className="flex items-center gap-2">
-          <Link href={`/analysis/${runId}/technical-debt`}>
-            <Button variant="secondary" size="sm">
-              Technical Debt
-            </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/analysis/${runId}/technical-debt`} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+            Technical Debt
           </Link>
-          {runQuery.data ? (
-            <Link href={`/repositories/${runQuery.data.repository_id}`}>
-              <Button variant="outline" size="sm">
-                <ArrowLeft className="h-4 w-4" />
-                Explorer
-              </Button>
+          {repoId ? (
+            <Link href={`/repositories/${repoId}?run_id=${runId}`} className={buttonClasses({ variant: "outline", size: "sm" })}>
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Explorer
             </Link>
           ) : null}
         </div>
       }
     >
       {secQuery.isLoading || !data ? (
-        <p className="text-sm text-slate-400">Loading security findings...</p>
+        <Skeleton className="h-96 w-full" />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {triageError ? <StatusNotice tone="error" message={triageError} /> : null}
 
+          {incompleteScanners.length > 0 ? (
+            <StatusNotice
+              tone="warning"
+              title="Partial scanner coverage"
+              message={`${incompleteScanners
+                .map((s) => `${s.scanner} (${s.status})`)
+                .join(", ")} did not execute in this environment. Missing coverage is never treated as zero findings.`}
+            />
+          ) : null}
+
           <Card>
-            <CardHeader>
-              <CardTitle>Scanner Execution Coverage</CardTitle>
-              <CardDescription>
-                Tool availability and execution status are reported transparently without
-                fabricated findings.
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm">Scanner Execution Coverage</CardTitle>
+              <CardDescription className="text-xs">
+                Execution status reported honestly per adapter (`shell=False`, bounded timeout).
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-3 md:grid-cols-3">
               {data.scanners.map((sc) => (
                 <div
                   key={sc.scanner}
-                  className="rounded-md border border-slate-800 bg-slate-950/60 p-3 text-xs space-y-1.5"
+                  className="space-y-1.5 rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-3 text-xs"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-100">{sc.scanner}</span>
-                    <Badge tone={sc.status === "EXECUTED" ? "green" : "amber"}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#F5F4EF]">{sc.scanner}</span>
+                    <Badge tone={sc.status === "EXECUTED" ? "success" : "warning"}>
                       {sc.status}
                     </Badge>
                   </div>
-                  <p className="text-slate-400">{sc.detail}</p>
+                  <p className="text-[#B0B3BC]">{sc.detail}</p>
                 </div>
               ))}
             </CardContent>
           </Card>
 
-          <div className="grid gap-3 sm:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-5 tabular-nums">
             {["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL"].map((sev) => (
               <Card key={sev}>
-                <CardHeader>
-                  <CardDescription>{sev}</CardDescription>
-                  <CardTitle className="text-2xl">
-                    {data.severity_counts[sev] ?? 0}
-                  </CardTitle>
+                <CardHeader className="p-4">
+                  <CardDescription className="text-[11px]">{sev}</CardDescription>
+                  <CardTitle className="text-2xl">{data.severity_counts[sev] ?? 0}</CardTitle>
                 </CardHeader>
               </Card>
             ))}
@@ -164,19 +176,20 @@ export default function RunSecurityPage(): React.ReactElement {
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4 text-rose-400" />
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <ShieldAlert className="h-4 w-4 text-[#FF8989]" aria-hidden="true" />
                     Findings ({data.findings.length})
                   </CardTitle>
-                  <CardDescription>
-                    Sensitive literals are redacted prior to storage and UI display.
+                  <CardDescription className="text-xs">
+                    Sensitive literals are redacted prior to persistence and display.
                   </CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <select
+                  <Select
+                    aria-label="Filter by severity"
                     value={severityFilter}
                     onChange={(e) => setSeverityFilter(e.target.value)}
-                    className="h-9 rounded-md border border-slate-700 bg-slate-950 px-2.5 text-xs text-slate-200"
+                    className="text-xs"
                   >
                     <option value="">All severities</option>
                     <option value="CRITICAL">CRITICAL</option>
@@ -184,48 +197,60 @@ export default function RunSecurityPage(): React.ReactElement {
                     <option value="MEDIUM">MEDIUM</option>
                     <option value="LOW">LOW</option>
                     <option value="INFORMATIONAL">INFORMATIONAL</option>
-                  </select>
-                  <select
+                  </Select>
+                  <Select
+                    aria-label="Filter by triage status"
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="h-9 rounded-md border border-slate-700 bg-slate-950 px-2.5 text-xs text-slate-200"
+                    className="text-xs"
                   >
                     <option value="">All statuses</option>
                     <option value="OPEN">OPEN</option>
                     <option value="FALSE_POSITIVE">FALSE_POSITIVE</option>
                     <option value="DISMISSED">DISMISSED</option>
                     <option value="RESOLVED">RESOLVED</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
               {data.findings.length === 0 ? (
-                <p className="text-xs text-slate-400">
-                  No findings match the current filter across executed scanners.
+                <p className="text-xs text-[#B0B3BC]">
+                  {incompleteScanners.length > 0
+                    ? "No findings recorded by executed scanners. Run unavailable scanners in Linux/Docker CI before assuming zero risk."
+                    : "No findings match the current filter across all executed scanners."}
                 </p>
               ) : (
                 data.findings.map((finding) => (
                   <div
                     key={finding.id}
-                    className="space-y-3 rounded-md border border-slate-800 bg-slate-950/60 p-4 text-xs"
+                    className="space-y-3 rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-4 text-xs"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Badge tone={severityTone(finding.severity)}>{finding.severity}</Badge>
-                          <Badge tone="neutral">Confidence: {finding.confidence}</Badge>
-                          <Badge tone="blue">{finding.detection_source}</Badge>
+                          <Badge tone="neutral">Conf: {finding.confidence}</Badge>
+                          <Badge tone="info">{finding.detection_source}</Badge>
                           <Badge
-                            tone={finding.verification_status === "OPEN" ? "amber" : "green"}
+                            tone={finding.verification_status === "OPEN" ? "warning" : "success"}
                           >
                             {finding.verification_status}
                           </Badge>
                         </div>
-                        <h4 className="text-sm font-semibold text-slate-100">{finding.title}</h4>
-                        <p className="font-mono text-[11px] text-slate-400">
-                          {finding.file_path}:{finding.start_line} · {finding.rule_id}
-                        </p>
+                        <h4 className="text-sm font-semibold text-[#F5F4EF]">{finding.title}</h4>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <CodeEvidenceLink
+                            repositoryId={repoId}
+                            runId={runId}
+                            filePath={finding.file_path}
+                            startLine={finding.start_line}
+                            fromPath={currentPath}
+                          />
+                          <span className="font-mono text-[11px] text-[#686B73]">
+                            {finding.rule_id}
+                          </span>
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap gap-1.5">
@@ -278,19 +303,19 @@ export default function RunSecurityPage(): React.ReactElement {
                     </div>
 
                     {finding.evidence_snippet_redacted ? (
-                      <pre className="overflow-x-auto rounded border border-slate-800 bg-[#060b16] p-2.5 font-mono text-[11px] text-slate-300">
+                      <pre className="overflow-x-auto rounded-[6px] border border-[#2C2D30] bg-[#070708] p-2.5 font-mono text-[11px] text-[#D7D8DC]">
                         {finding.evidence_snippet_redacted}
                       </pre>
                     ) : null}
 
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <span className="font-medium text-slate-300">Explanation: </span>
-                        <span className="text-slate-400">{finding.explanation}</span>
+                        <span className="font-medium text-[#F5F4EF]">Explanation: </span>
+                        <span className="text-[#B0B3BC]">{finding.explanation}</span>
                       </div>
                       <div>
-                        <span className="font-medium text-slate-300">Remediation: </span>
-                        <span className="text-slate-400">{finding.remediation}</span>
+                        <span className="font-medium text-[#F5F4EF]">Remediation: </span>
+                        <span className="text-[#B0B3BC]">{finding.remediation}</span>
                       </div>
                     </div>
                   </div>

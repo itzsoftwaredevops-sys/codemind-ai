@@ -2,16 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Input,
-  StatusNotice,
-} from "@codemind/ui";
+import { Button, Input, StatusNotice } from "@codemind/ui";
+import { AuthSplitLayout } from "@/components/auth-layout";
 import { ApiClientError, apiClient } from "@/lib/api";
 
 export default function ForgotPasswordPage(): React.ReactElement {
@@ -70,64 +62,63 @@ export default function ForgotPasswordPage(): React.ReactElement {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#060b16] px-4 py-12">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Reset your password</CardTitle>
-          <CardDescription>
-            Request a reset token and set a new password. All existing sessions will be revoked.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {notice ? <StatusNotice tone={notice.tone} message={notice.text} /> : null}
+    <AuthSplitLayout
+      title="Reset your password"
+      description="Request a single-use reset token and set a new password. Active sessions are revoked on reset."
+      footer={
+        <p className="text-center text-xs text-[#B0B3BC]">
+          <Link href="/login" className="text-[#EFC575] hover:text-[#F7D794]">
+            Back to Sign in
+          </Link>
+        </p>
+      }
+    >
+      <div className="space-y-6">
+        {notice ? <StatusNotice tone={notice.tone} message={notice.text} /> : null}
 
-          <form onSubmit={handleRequest} className="space-y-3 border-b border-slate-800 pb-5">
-            <label htmlFor="reset-email" className="text-xs font-medium text-slate-300">
-              1. Account email
-            </label>
-            <Input
-              id="reset-email"
-              type="email"
-              placeholder="developer@company.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            <Button type="submit" variant="secondary" className="w-full" disabled={loading}>
-              Request reset token
-            </Button>
-          </form>
+        <form onSubmit={handleRequest} className="space-y-3 border-b border-[#2C2D30] pb-5">
+          <label htmlFor="reset-email" className="text-xs font-medium text-[#F5F4EF]">
+            1. Account email
+          </label>
+          <Input
+            id="reset-email"
+            type="email"
+            autoComplete="email"
+            placeholder="developer@company.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <Button type="submit" variant="secondary" className="w-full" disabled={loading}>
+            Request reset token
+          </Button>
+        </form>
 
-          <form onSubmit={handleConfirm} className="space-y-3">
-            <label htmlFor="reset-token" className="text-xs font-medium text-slate-300">
-              2. Reset token &amp; new password
-            </label>
-            <Input
-              id="reset-token"
-              placeholder="Paste reset token"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              required
-            />
-            <Input
-              type="password"
-              placeholder="New password (min 8 chars)"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-            />
-            <Button type="submit" className="w-full" disabled={loading}>
-              Reset password
-            </Button>
-          </form>
-
-          <p className="text-center text-xs text-slate-400">
-            <Link href="/login" className="text-blue-400 hover:text-blue-300">
-              Back to Sign in
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+        <form onSubmit={handleConfirm} className="space-y-3">
+          <label htmlFor="reset-token" className="text-xs font-medium text-[#F5F4EF]">
+            2. Reset token &amp; new password
+          </label>
+          <Input
+            id="reset-token"
+            autoComplete="off"
+            placeholder="Paste reset token"
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            required
+          />
+          <Input
+            type="password"
+            autoComplete="new-password"
+            placeholder="New password (min 8 chars)"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            required
+          />
+          <Button type="submit" className="w-full" disabled={loading}>
+            Reset password
+          </Button>
+        </form>
+      </div>
+    </AuthSplitLayout>
   );
 }

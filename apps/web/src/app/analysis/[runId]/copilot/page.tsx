@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { Suspense } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Bot,
-  FileCode2,
   Lock,
   MessageSquarePlus,
   Send,
@@ -17,6 +17,7 @@ import {
 import {
   Badge,
   Button,
+  buttonClasses,
   Card,
   CardContent,
   CardDescription,
@@ -28,16 +29,18 @@ import {
   Textarea,
 } from "@codemind/ui";
 import { AppShell } from "@/components/app-shell";
+import { CodeEvidenceLink } from "@/components/code-evidence-link";
 import { ApiClientError, apiClient } from "@/lib/api";
 
-export default function RunCopilotPage(): React.ReactElement {
+function CopilotInner(): React.ReactElement {
   const params = useParams<{ runId: string }>();
+  const searchParams = useSearchParams();
   const runId = params.runId;
   const queryClient = useQueryClient();
 
   const [selectedConvId, setSelectedConvId] = React.useState<string | null>(null);
   const [newTitle, setNewTitle] = React.useState("");
-  const [promptText, setPromptText] = React.useState("");
+  const [promptText, setPromptText] = React.useState(searchParams.get("prompt") ?? "");
   const [requireExternal, setRequireExternal] = React.useState(false);
   const [errorBanner, setErrorBanner] = React.useState<string | null>(null);
 
@@ -49,6 +52,8 @@ export default function RunCopilotPage(): React.ReactElement {
   const run = runQuery.data;
   const projectId = run?.project_id;
   const workspaceId = run?.workspace_id;
+  const repoId = run?.repository_id;
+  const currentPath = `/analysis/${runId}/copilot`;
 
   const aiConfigQuery = useQuery({
     queryKey: ["workspace-ai-config", workspaceId],
@@ -136,67 +141,73 @@ export default function RunCopilotPage(): React.ReactElement {
   return (
     <AppShell
       title="AI Repository Copilot"
-      subtitle="LangGraph RAG assistant anchored to indexed code embeddings and verified file/line citations"
+      subtitle={`Run ${runId.slice(0, 8)} · Grounded Q&A anchored to indexed code embeddings and verified file citations`}
+      breadcrumbs={[
+        { label: "AI Copilot", href: "/copilot" },
+        { label: `Run ${runId.slice(0, 8)}` },
+      ]}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {workspaceId ? (
-            <Link href={`/workspaces/${workspaceId}`}>
-              <Button variant="outline" size="sm">
-                <Lock className="h-3.5 w-3.5" />
-                Workspace AI Settings
-              </Button>
+            <Link
+              href={`/workspaces/${workspaceId}`}
+              className={buttonClasses({ variant: "outline", size: "sm" })}
+            >
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              Workspace AI Settings
             </Link>
           ) : null}
           {projectId ? (
-            <Link href={`/projects/${projectId}`}>
-              <Button variant="outline" size="sm">
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Project
-              </Button>
+            <Link
+              href={`/projects/${projectId}`}
+              className={buttonClasses({ variant: "outline", size: "sm" })}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Back to Project
             </Link>
           ) : null}
         </div>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         {errorBanner ? <StatusNotice tone="error" message={errorBanner} /> : null}
 
         {aiConfig ? (
           <Card>
-            <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
+            <CardContent className="flex flex-wrap items-center justify-between gap-4 py-3.5">
               <div className="flex items-center gap-3">
                 {aiConfig.allow_code_egress ? (
-                  <Sparkles className="h-5 w-5 text-violet-400" />
+                  <Sparkles className="h-4 w-4 text-[#EFC575]" aria-hidden="true" />
                 ) : (
-                  <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                  <ShieldCheck className="h-4 w-4 text-[#89D8B4]" aria-hidden="true" />
                 )}
                 <div>
-                  <p className="text-sm font-medium text-slate-100">
+                  <p className="text-xs font-semibold text-[#F5F4EF]">
                     {aiConfig.allow_code_egress
                       ? `External AI Egress Enabled (${aiConfig.provider} · ${aiConfig.model_name})`
                       : "Privacy-First Local Grounded Mode (Zero External Code Egress)"}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-[11px] text-[#B0B3BC]">
                     {aiConfig.allow_code_egress
                       ? aiConfig.has_api_key
-                        ? `Provider credentials configured (${aiConfig.key_hint ?? "active"}). Source snippets are fenced as untrusted data.`
-                        : "External egress is enabled, but no provider API key is saved yet — falling back to Local Grounded Mode."
-                      : "Workspace opt-in is disabled. Questions are answered deterministically from local code embeddings and static intelligence without external transmission."}
+                        ? `Provider credentials configured (${aiConfig.key_hint ?? "active"}). Snippets fenced as untrusted data.`
+                        : "External egress enabled without saved key — falling back to Local Grounded Mode."
+                      : "Workspace opt-in is off. Answers derive deterministically from local embeddings and static facts."}
                   </p>
                 </div>
               </div>
-              <Badge tone={aiConfig.allow_code_egress ? "violet" : "green"}>
+              <Badge tone={aiConfig.allow_code_egress ? "warning" : "success"}>
                 {aiConfig.allow_code_egress ? aiConfig.provider : "LOCAL_EXTRACTIVE"}
               </Badge>
             </CardContent>
           </Card>
         ) : null}
 
-        <div className="grid gap-6 lg:grid-cols-4">
+        <div className="grid gap-5 lg:grid-cols-4">
           <Card className="lg:col-span-1">
-            <CardHeader>
-              <CardTitle className="text-base">Conversations</CardTitle>
-              <CardDescription>Scoped to this project and repository run.</CardDescription>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm">Conversations</CardTitle>
+              <CardDescription className="text-xs">Scoped to this project.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <form
@@ -219,16 +230,15 @@ export default function RunCopilotPage(): React.ReactElement {
                   className="w-full"
                   disabled={!projectId || createConvMutation.isPending}
                 >
-                  <MessageSquarePlus className="h-3.5 w-3.5" />
+                  <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
                   New Conversation
                 </Button>
               </form>
 
               <div className="space-y-2">
                 {conversations.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                    No conversations yet. Ask your first question on the right to start one
-                    automatically.
+                  <p className="text-xs text-[#686B73]">
+                    No conversations yet. Ask your first question on the right.
                   </p>
                 ) : (
                   conversations.map((conv) => (
@@ -236,14 +246,14 @@ export default function RunCopilotPage(): React.ReactElement {
                       key={conv.id}
                       type="button"
                       onClick={() => setSelectedConvId(conv.id)}
-                      className={`w-full rounded-md border p-2.5 text-left text-xs transition-colors ${
+                      className={`w-full rounded-[7px] border p-2.5 text-left text-xs transition-colors ${
                         selectedConvId === conv.id
-                          ? "border-blue-500/60 bg-blue-500/10 text-slate-100"
-                          : "border-slate-800 bg-slate-950/50 text-slate-300 hover:border-slate-700"
+                          ? "border-[#EFC575] bg-[#28231A] text-[#F5F4EF]"
+                          : "border-[#2C2D30] bg-[#0C0D0F] text-[#B0B3BC] hover:border-[#686B73]"
                       }`}
                     >
                       <p className="truncate font-medium">{conv.title}</p>
-                      <p className="mt-1 text-[11px] text-slate-500">
+                      <p className="mt-1 text-[11px] text-[#686B73] tabular-nums">
                         {conv.message_count} messages
                       </p>
                     </button>
@@ -254,17 +264,16 @@ export default function RunCopilotPage(): React.ReactElement {
           </Card>
 
           <Card className="lg:col-span-3">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Bot className="h-4 w-4 text-blue-400" />
+            <CardHeader className="border-b border-[#2C2D30] pb-3.5">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Bot className="h-4 w-4 text-[#EFC575]" aria-hidden="true" />
                 {activeConvQuery.data?.conversation.title ?? "Repository Q&A Thread"}
               </CardTitle>
-              <CardDescription>
-                Every citation is verified against real indexed files and line bounds before
-                display.
+              <CardDescription className="text-xs">
+                Every citation is checked against indexed repository files and line bounds before display.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 pt-4">
               <div className="max-h-[480px] space-y-4 overflow-y-auto pr-1">
                 {messages.length === 0 ? (
                   <EmptyState
@@ -276,54 +285,60 @@ export default function RunCopilotPage(): React.ReactElement {
                   messages.map((msg) => (
                     <div
                       key={msg.id}
-                      className={`rounded-lg border p-4 ${
+                      className={`rounded-[9px] border p-4 ${
                         msg.role === "USER"
-                          ? "border-blue-500/30 bg-blue-950/20"
-                          : "border-slate-800 bg-slate-950/70"
+                          ? "border-[#EFC575]/35 bg-[#28231A]/45"
+                          : "border-[#2C2D30] bg-[#0C0D0F]"
                       }`}
                     >
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex items-center gap-2">
-                          <Badge tone={msg.role === "USER" ? "blue" : "violet"}>{msg.role}</Badge>
+                          <Badge tone={msg.role === "USER" ? "gold" : "info"}>
+                            {msg.role}
+                          </Badge>
                           {msg.role === "ASSISTANT" ? (
-                            <span className="font-mono text-[11px] text-slate-400">
+                            <span className="font-mono text-[11px] text-[#B0B3BC]">
                               {msg.provider} · {msg.model}
                             </span>
                           ) : null}
                         </div>
                         {msg.role === "ASSISTANT" ? (
-                          <span className="font-mono text-[11px] text-slate-500">
+                          <span className="font-mono text-[11px] text-[#686B73] tabular-nums">
                             tokens: {msg.prompt_tokens} in / {msg.completion_tokens} out
                           </span>
                         ) : null}
                       </div>
 
-                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-100">
+                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#F5F4EF]">
                         {msg.content}
                       </p>
 
                       {msg.citations.length > 0 ? (
-                        <div className="mt-3 space-y-2 border-t border-slate-800/80 pt-3">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <div className="mt-3 space-y-2 border-t border-[#2C2D30] pt-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B0B3BC]">
                             Verified Evidence Citations ({msg.citations.length})
                           </p>
                           <div className="grid gap-2 md:grid-cols-2">
                             {msg.citations.map((cite, idx) => (
                               <div
                                 key={`${cite.file_path}:${cite.start_line}:${idx}`}
-                                className="rounded border border-slate-800 bg-slate-900/70 p-2.5 text-xs"
+                                className="space-y-1.5 rounded-[7px] border border-[#2C2D30] bg-[#141518] p-2.5 text-xs"
                               >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="flex items-center gap-1.5 font-mono text-[11px] text-blue-300">
-                                    <FileCode2 className="h-3.5 w-3.5 shrink-0" />
-                                    {cite.file_path}:{cite.start_line}-{cite.end_line}
-                                  </span>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <CodeEvidenceLink
+                                    repositoryId={repoId}
+                                    runId={runId}
+                                    filePath={cite.file_path}
+                                    startLine={cite.start_line}
+                                    endLine={cite.end_line}
+                                    fromPath={currentPath}
+                                  />
                                   {cite.symbol_name ? (
                                     <Badge tone="neutral">{cite.symbol_name}</Badge>
                                   ) : null}
                                 </div>
                                 {cite.excerpt ? (
-                                  <pre className="mt-2 max-h-24 overflow-auto rounded bg-slate-950 p-2 font-mono text-[11px] text-slate-300">
+                                  <pre className="max-h-24 overflow-auto rounded-[5px] border border-[#2C2D30] bg-[#070708] p-2 font-mono text-[11px] text-[#D7D8DC]">
                                     {cite.excerpt}
                                   </pre>
                                 ) : null}
@@ -346,7 +361,7 @@ export default function RunCopilotPage(): React.ReactElement {
                     require_external_llm: requireExternal,
                   });
                 }}
-                className="space-y-3 border-t border-slate-800 pt-4"
+                className="space-y-3 border-t border-[#2C2D30] pt-4"
               >
                 <Textarea
                   rows={3}
@@ -357,12 +372,12 @@ export default function RunCopilotPage(): React.ReactElement {
                   required
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className="flex items-center gap-2 text-xs text-slate-400">
+                  <label className="flex items-center gap-2 text-xs text-[#B0B3BC]">
                     <input
                       type="checkbox"
                       checked={requireExternal}
                       onChange={(e) => setRequireExternal(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900"
+                      className="h-3.5 w-3.5 accent-[#EFC575]"
                     />
                     Require external LLM provider (rejects if egress is disabled)
                   </label>
@@ -371,7 +386,7 @@ export default function RunCopilotPage(): React.ReactElement {
                     size="sm"
                     disabled={sendMessageMutation.isPending || !projectId || !promptText.trim()}
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
                     {sendMessageMutation.isPending ? "Analyzing..." : "Ask Copilot"}
                   </Button>
                 </div>
@@ -381,5 +396,13 @@ export default function RunCopilotPage(): React.ReactElement {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+export default function RunCopilotPage(): React.ReactElement {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#0C0D0F]" />}>
+      <CopilotInner />
+    </Suspense>
   );
 }
