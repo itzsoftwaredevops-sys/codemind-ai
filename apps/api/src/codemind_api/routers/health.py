@@ -100,13 +100,14 @@ def readiness_check(
 
 
 @router.get("/capabilities")
-def language_capabilities(request: Request) -> dict[str, object]:
-    """Return language support matrix (ingestion & static AST analysis active)."""
+def language_capabilities(request: Request, settings: ActiveSettings) -> dict[str, object]:
+    """Return language support matrix and registration access policy (non-sensitive)."""
     return ok(
         request,
         {
             "ingestion_active": True,
             "analysis_engine_active": True,
+            "invite_only_registration": settings.invite_only_registration,
             "planned_initial_languages": [
                 {"language": "Python", "support_tier": "FULL"},
                 {"language": "TypeScript", "support_tier": "FULL"},

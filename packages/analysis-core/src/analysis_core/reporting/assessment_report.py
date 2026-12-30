@@ -483,43 +483,139 @@ def render_assessment_markdown(report_data: Mapping[str, Any]) -> str:
     return "\n".join(lines)
 
 
+class _AssessmentPDF(FPDF):
+    """Editorial white-page PDF layout with dark text, gold rule, and page numbering."""
+
+    def __init__(self, report_title: str, run_id: str) -> None:
+        super().__init__()
+        self._report_title = _pdf_safe_text(report_title)
+        self._run_short = _pdf_safe_text(run_id[:8])
+        self.alias_nb_pages()
+
+    def header(self) -> None:
+        if self.page_no() == 1:
+            return
+        self.set_font("Helvetica", style="B", size=8)
+        self.set_text_color(74, 77, 85)
+        self.cell(0, 5, f"CODEMIND AI  |  {self._report_title}  (Run {self._run_short})", align="L")
+        self.ln(6)
+        self.set_draw_color(184, 138, 56)
+        self.set_line_width(0.35)
+        self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
+        self.ln(4)
+
+    def footer(self) -> None:
+        self.set_y(-13)
+        self.set_draw_color(218, 220, 224)
+        self.set_line_width(0.25)
+        self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
+        self.ln(2)
+        self.set_font("Helvetica", size=8)
+        self.set_text_color(95, 99, 108)
+        self.cell(0, 5, "CODEMIND AI - Engineering Assessment (Confidential)", align="L")
+        self.cell(0, 5, f"Page {self.page_no()}/{{nb}}", align="R")
+
+
 def render_assessment_pdf_bytes(report_data: Mapping[str, Any]) -> bytes:
-    """Render the 13-section engineering assessment report as a multi-page PDF document."""
-    pdf = FPDF()
-    pdf.set_auto_page_break(auto=True, margin=15)
+    """Render the 13-section engineering assessment report as a white-page editorial PDF."""
+    title = str(report_data.get("title", "CODEMIND AI Engineering Assessment"))
+    run_id = str(report_data.get("analysis_run_id", "unknown"))
+    pdf = _AssessmentPDF(report_title=title, run_id=run_id)
+    pdf.set_margins(15, 16, 15)
+    pdf.set_auto_page_break(auto=True, margin=18)
     pdf.add_page()
 
-    pdf.set_font("Helvetica", style="B", size=16)
-    pdf.multi_cell(0, 8, _pdf_safe_text(str(report_data["title"])))
-    pdf.set_font("Helvetica", size=10)
-    pdf.set_x(pdf.l_margin)
-    pdf.multi_cell(
+    # Editorial cover header band on white paper
+    pdf.set_font("Helvetica", style="B", size=9)
+    pdf.set_text_color(142, 101, 28)
+    pdf.cell(
         0,
         5,
-        _pdf_safe_text(
-            f"Repository: {report_data['repository_name']}  |  "
-            f"Verdict: {report_data['health_verdict']}  |  "
-            f"Run: {report_data['analysis_run_id']}"
-        ),
+        "CODEMIND AI  *  ENGINEERING ASSESSMENT REPORT",
+        new_x="LMARGIN",
+        new_y="NEXT",
     )
+    pdf.ln(1)
+
+    pdf.set_font("Helvetica", style="B", size=17)
+    pdf.set_text_color(20, 21, 24)
+    pdf.multi_cell(0, 8, _pdf_safe_text(title))
+    pdf.ln(2)
+
+    pdf.set_draw_color(184, 138, 56)
+    pdf.set_line_width(0.8)
+    pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
     pdf.ln(4)
 
+    # Compact scope metadata table block
+    pdf.set_fill_color(246, 246, 248)
+    pdf.set_draw_color(218, 220, 224)
+    pdf.set_line_width(0.25)
+    pdf.set_font("Helvetica", size=9)
+    pdf.set_text_color(45, 48, 54)
+    meta_lines = [
+        (
+            f"Repository: {report_data.get('repository_name', 'Unknown')}   |   "
+            f"Branch: {report_data.get('default_branch', 'main')}   |   "
+            f"Source: {report_data.get('source_type', 'ZIP')}"
+        ),
+        (
+            f"Analysis Run: {run_id}   |   "
+            f"Run Status: {report_data.get('run_status', 'COMPLETED')}   |   "
+            f"Verdict: {report_data.get('health_verdict', 'UNKNOWN')}"
+        ),
+        f"Generated At: {report_data.get('generated_at', '')}",
+    ]
+    for line in meta_lines:
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(0, 5.2, _pdf_safe_text(line), fill=True)
+    pdf.ln(3)
+
+    # Explicit limitation notice if partial run or external scanners unavailable
+    scanners = list(report_data.get("scanner_coverage") or [])
+    unavailable = [
+        str(s.get("scanner", "UNKNOWN"))
+        for s in scanners
+        if isinstance(s, Mapping) and str(s.get("status", "")).upper() != "EXECUTED"
+    ]
+    run_status = str(report_data.get("run_status", "COMPLETED")).upper()
+    if run_status != "COMPLETED" or unavailable:
+        notes: list[str] = []
+        if run_status != "COMPLETED":
+            notes.append(f"Run status is {run_status} (partial snapshot).")
+        if unavailable:
+            notes.append(f"Unavailable or unexecuted scanners: {', '.join(unavailable)}.")
+        notes.append("Missing scanner coverage must not be interpreted as zero risk.")
+        pdf.set_fill_color(255, 248, 236)
+        pdf.set_text_color(120, 74, 15)
+        pdf.set_font("Helvetica", style="B", size=8.5)
+        pdf.set_x(pdf.l_margin)
+        pdf.multi_cell(0, 5, _pdf_safe_text("SCOPE & LIMITATIONS: " + " ".join(notes)), fill=True)
+        pdf.ln(3)
+
     for sec in report_data.get("sections", []):
+        if pdf.get_y() > 245:
+            pdf.add_page()
         pdf.set_x(pdf.l_margin)
         pdf.set_font("Helvetica", style="B", size=12)
-        pdf.multi_cell(0, 7, _pdf_safe_text(f"{sec['number']}. {sec['title']}"))
+        pdf.set_text_color(20, 21, 24)
+        pdf.multi_cell(0, 6.5, _pdf_safe_text(f"{sec['number']}. {sec['title']}"))
 
         pdf.set_x(pdf.l_margin)
-        pdf.set_font("Helvetica", style="I", size=9)
-        pdf.multi_cell(0, 5, _pdf_safe_text(f"Basis: {sec['classification']}"))
+        pdf.set_font("Helvetica", style="I", size=8.5)
+        pdf.set_text_color(95, 99, 108)
+        pdf.multi_cell(0, 4.5, _pdf_safe_text(f"Data Basis: {sec['classification']}"))
 
         pdf.set_x(pdf.l_margin)
-        pdf.set_font("Helvetica", size=10)
-        pdf.multi_cell(0, 5.5, _pdf_safe_text(str(sec["summary"])))
+        pdf.set_font("Helvetica", size=9.5)
+        pdf.set_text_color(32, 34, 38)
+        pdf.multi_cell(0, 5.2, _pdf_safe_text(str(sec["summary"])))
 
         for item in sec.get("highlights", []):
             pdf.set_x(pdf.l_margin + 3)
-            pdf.multi_cell(0, 5, _pdf_safe_text(f"- {item}"))
+            pdf.set_font("Helvetica", size=9)
+            pdf.set_text_color(52, 55, 62)
+            pdf.multi_cell(0, 4.8, _pdf_safe_text(f"- {item}"))
         pdf.ln(3)
 
     return bytes(pdf.output())

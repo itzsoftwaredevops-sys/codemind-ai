@@ -13,13 +13,21 @@ from sqlalchemy.orm import Session
 from codemind_api.core.dependencies import get_workspace_access
 from codemind_api.core.exceptions import AppError
 from codemind_api.models import (
+    AnalysisRun,
+    AnalysisRunStatus,
+    DetectedLanguage,
     Project,
+    Repository,
     User,
     Workspace,
     WorkspaceMember,
     WorkspaceRole,
 )
 from codemind_api.schemas.workspace import (
+    NavigationSummaryOut,
+    NavLanguageSummary,
+    NavProjectSummary,
+    NavRunSummary,
     WorkspaceCreate,
     WorkspaceMemberAddRequest,
     WorkspaceMemberOut,
@@ -466,3 +474,145 @@ def remove_workspace_member(
     )
     db.commit()
     return {"message": "Workspace member removed."}
+
+
+def get_navigation_summary(
+    *,
+    db: Session,
+    user: User,
+    project_limit: int = 50,
+    run_limit: int = 40,
+) -> NavigationSummaryOut:
+    """Return bounded, tenant-scoped workspaces, projects, and runs in one query payload."""
+    workspaces = list_user_workspaces(db=db, user=user)
+    if not workspaces:
+        return NavigationSummaryOut(workspaces=[], recent_projects=[], recent_runs=[])
+
+    ws_name_by_id = {ws.id: ws.name for ws in workspaces}
+    ws_ids = list(ws_name_by_id.keys())
+
+    projects = (
+        db.query(Project)
+        .filter(Project.workspace_id.in_(ws_ids))
+        .order_by(Project.updated_at.desc())
+        .limit(max(1, min(project_limit, 100)))
+        .all()
+    )
+    proj_map = {p.id: p for p in projects}
+
+    repo_counts: dict[uuid.UUID, int] = {}
+    if projects:
+        for pid, cnt in (
+            db.query(Repository.project_id, func.count(Repository.id))
+            .filter(Repository.project_id.in_(list(proj_map.keys())))
+            .group_by(Repository.project_id)
+            .all()
+        ):
+            repo_counts[pid] = int(cnt)
+
+    runs = (
+        db.query(AnalysisRun)
+        .filter(AnalysisRun.workspace_id.in_(ws_ids))
+        .order_by(AnalysisRun.created_at.desc())
+        .limit(max(1, min(run_limit, 100)))
+        .all()
+    )
+
+    repo_ids = list({r.repository_id for r in runs})
+    repo_map: dict[uuid.UUID, Repository] = {}
+    if repo_ids:
+        repo_map = {
+            repo.id: repo
+            for repo in db.query(Repository).filter(Repository.id.in_(repo_ids)).all()
+        }
+
+    # Include names for any project referenced by a recent run outside project_limit
+    missing_pids = {r.project_id for r in runs if r.project_id not in proj_map}
+    extra_proj_map: dict[uuid.UUID, Project] = {}
+    if missing_pids:
+        extra_proj_map = {
+            p.id: p
+            for p in db.query(Project).filter(Project.id.in_(list(missing_pids))).all()
+        }
+
+    run_ids = [r.id for r in runs]
+    langs_by_run: dict[uuid.UUID, list[NavLanguageSummary]] = {rid: [] for rid in run_ids}
+    if run_ids:
+        for dl in (
+            db.query(DetectedLanguage)
+            .filter(DetectedLanguage.analysis_run_id.in_(run_ids))
+            .all()
+        ):
+            langs_by_run.setdefault(dl.analysis_run_id, []).append(
+                NavLanguageSummary(
+                    language=dl.language,
+                    support_tier=dl.support_tier,
+                    file_count=dl.file_count,
+                )
+            )
+
+    completed_counts: dict[uuid.UUID, int] = {}
+    latest_run_by_proj: dict[uuid.UUID, AnalysisRun] = {}
+    if projects:
+        for pid, cnt in (
+            db.query(AnalysisRun.project_id, func.count(AnalysisRun.id))
+            .filter(
+                AnalysisRun.project_id.in_(list(proj_map.keys())),
+                AnalysisRun.status == AnalysisRunStatus.COMPLETED.value,
+            )
+            .group_by(AnalysisRun.project_id)
+            .all()
+        ):
+            completed_counts[pid] = int(cnt)
+    for r in runs:
+        if r.project_id not in latest_run_by_proj:
+            latest_run_by_proj[r.project_id] = r
+
+    recent_projects: list[NavProjectSummary] = []
+    for p in projects:
+        latest = latest_run_by_proj.get(p.id)
+        recent_projects.append(
+            NavProjectSummary(
+                id=p.id,
+                workspace_id=p.workspace_id,
+                workspace_name=ws_name_by_id.get(p.workspace_id, "Workspace"),
+                name=p.name,
+                slug=p.slug,
+                description=p.description,
+                status=p.status,
+                repository_count=repo_counts.get(p.id, 0),
+                completed_runs_count=completed_counts.get(p.id, 0),
+                latest_run_id=latest.id if latest else None,
+                latest_run_status=latest.status if latest else None,
+                latest_run_at=latest.created_at if latest else None,
+            )
+        )
+
+    recent_runs: list[NavRunSummary] = []
+    for r in runs:
+        proj = proj_map.get(r.project_id) or extra_proj_map.get(r.project_id)
+        repo = repo_map.get(r.repository_id)
+        recent_runs.append(
+            NavRunSummary(
+                id=r.id,
+                project_id=r.project_id,
+                project_name=proj.name if proj else "Project",
+                workspace_id=r.workspace_id,
+                workspace_name=ws_name_by_id.get(r.workspace_id, "Workspace"),
+                repository_id=r.repository_id,
+                repository_name=repo.name if repo else "Repository",
+                source_type=repo.source_type if repo else "ZIP",
+                default_branch=repo.default_branch if repo else "main",
+                status=r.status,
+                error_message=r.error_message,
+                created_at=r.created_at,
+                completed_at=r.completed_at,
+                detected_languages=langs_by_run.get(r.id, []),
+            )
+        )
+
+    return NavigationSummaryOut(
+        workspaces=workspaces,
+        recent_projects=recent_projects,
+        recent_runs=recent_runs,
+    )
