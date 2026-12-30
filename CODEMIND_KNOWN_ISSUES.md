@@ -18,7 +18,28 @@
    - `pnpm audit --prod` reports `1 high` vulnerability in `zod < 4.6.6` (`GHSA-mrhx-c7xc-m3w5`); `zod@^3.24.2` is retained until a planned `zod@4` migration across `@codemind/shared` and `@codemind/web`. Backend Pydantic constraints validate all input payloads independently.
 
 5. **Local `gcloud` & `docker` CLI Absence + Pending Cloud Provisioning (`KI-008`):**
-   - Neither `gcloud` CLI nor `docker` Desktop is installed on the local Windows workstation, and billable Stage 11C GCP/Firebase resources have not yet been provisioned (awaiting explicit owner authorization). Deployment templates, `firebase.json`, `apphosting.yaml`, and staging scripts (`scripts/gcp/deploy_staging.sh`, `.github/workflows/deploy-gcp-staging.yml`) are prepared for execution via Cloud Shell or GitHub Actions WIF once authorized.
+   - Neither `gcloud` CLI nor `docker` Desktop is installed on the local Windows workstation, and billable Stage 11C GCP/Firebase resources have not yet been provisioned (**PAUSED BY OWNER, ₦0 authorized**). Deployment templates, `firebase.json`, `apphosting.yaml`, and staging scripts (`scripts/gcp/deploy_staging.sh`, `.github/workflows/deploy-gcp-staging.yml`) are prepared for execution via Cloud Shell or GitHub Actions WIF once authorized.
+
+6. **Windows `NEXT_OUTPUT_STANDALONE=true` Symlink `EPERM` (`KI-009`):**
+   - Running `next build` with `NEXT_OUTPUT_STANDALONE=true` on Windows without Developer Mode/elevated symlink privileges logs `EPERM: operation not permitted, symlink` warnings while copying pnpm-linked packages into `.next/standalone`. `next.config.ts` therefore gates standalone output behind `NEXT_OUTPUT_STANDALONE === "true" || Boolean(process.env.FIREBASE_APP_HOSTING)`, keeping Linux container/App Hosting builds standalone while local Windows builds stay clean.
+
+7. **Minor Visual Polish Note — ER Diagram Edge Label Spacing (`KI-010`):**
+   - In `/analysis/[runId]/database` (`tmp/ux-evidence/after/database-1440x900.png`), the `"declared FK"` edge label sits slightly close to the `invoices` table box on a 3-column layout. Purely cosmetic; table view and inspector display full relationship details clearly.
+
+8. **ESLint `@next/next/no-img-element` Warnings on Local Brand Assets (`KI-011`):**
+   - `next lint` reports `7` warnings on intentional `<img>` tags for pre-optimized byte-exact local WebP brand assets (`icon.webp`, `logo.webp`, `cover-banner.webp`) to preserve SHA-256 identity without runtime image optimization overhead.
+
+---
+
+## Resolved in Local Redesign & Functional Parity Pass (Verified 2026-12-30)
+
+- **Express Inline Callback Handler Name (`api_extractor.py`):** Fixed regex tail parsing so `(req, res) =>` emits `"<inline>"` instead of `"res"`.
+- **Snapshot Diff Missing-Scanner Safety (`commit_diff.py`):** Findings owned by a scanner `EXECUTED` in base but missing/`TOOL_UNAVAILABLE`/`ERROR` in target now report as `unassessed_findings` (`INCOMPARABLE`), never `resolved_findings`.
+- **Anonymous Unknown `/modules/[slug]` Redirect:** Switched unknown slugs to call Next.js `notFound()` directly instead of wrapping in `<AppShell>` (which redirected unauthenticated visitors to `/login`).
+- **Cross-Account Query Cache Leak (`providers.tsx`):** Now calls `queryClient.clear()` on logout and user switch.
+- **Responsive Overflows & Architecture MiniMap Overlap:** Fixed `audit.ts` node label width, `/` `320–390px` and Explorer `320–768px` horizontal overflows (`0` overflows across `320–1920px`), MiniMap overlap, and added `FitOnResize`.
+- **Workspace Rename & Member Role Controls:** Added Workspace Settings rename/description form and inline member role `<Select>` in `/workspaces/[workspaceId]`.
+- **Bounded Navigation Summary & Editorial PDF:** Added `GET /api/v1/workspaces/navigation-summary` (eliminating N×M fan-out) and upgraded `assessment_report.py` PDF to white-page editorial layout with page numbering and scope/limitation banner.
 
 ---
 

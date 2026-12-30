@@ -35,13 +35,16 @@ def main() -> None:
     storage_dir.mkdir(parents=True, exist_ok=True)
     db_url = f"sqlite:///{db_file.as_posix()}"
 
+    port = int(os.environ.get("E2E_API_PORT", "8100"))
+    web_port = int(os.environ.get("E2E_WEB_PORT", "3100"))
+
     env_overrides = {
         "APP_ENV": "development",
         "DEV_EXPOSE_AUTH_TOKENS": "true",
         "DATABASE_URL": db_url,
         "STORAGE_ROOT": str(storage_dir),
         "JOB_DISPATCH_MODE": "inline",
-        "CORS_ORIGINS": "http://localhost:3100,http://127.0.0.1:3100",
+        "CORS_ORIGINS": f"http://localhost:{web_port},http://127.0.0.1:{web_port}",
         "COOKIE_SECURE": "false",
         "JWT_SECRET_KEY": "codemind-playwright-e2e-jwt-secret-key-32b",
         "APP_ENCRYPTION_KEY": "codemind-playwright-e2e-encryption-key-32b",
@@ -64,7 +67,7 @@ def main() -> None:
     get_settings.cache_clear()
     reset_db_cache()
 
-    uvicorn.run("codemind_api.main:app", host="localhost", port=8100, log_level="warning")
+    uvicorn.run("codemind_api.main:app", host="localhost", port=port, log_level="warning")
 
 
 if __name__ == "__main__":

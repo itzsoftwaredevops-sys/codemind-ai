@@ -91,3 +91,27 @@ This document records **only actually executed tests, linters, type checks, and 
 
 - **Live GCP Bucket / Cloud Run / App Hosting Rollout:** Not executed because no billable cloud resources or Firebase Blaze projects have been provisioned without owner approval (`KI-008`).
 - **`api.Dockerfile` & `next build` (`NEXT_OUTPUT_STANDALONE=true`) Linux Container Build:** Not built locally (`docker` CLI absent on Windows host; `NEXT_OUTPUT_STANDALONE=true` deferred to Linux App Hosting buildpacks due to Windows `EPERM` symlink restrictions).
+
+---
+
+## Latest Run: Local Cinematic Redesign & Functional Parity Pass (`feat/codemind-ui-functional-parity`)
+
+- **Date:** 2026-12-30
+- **Branch / Base SHA:** `feat/codemind-ui-functional-parity` (base `ec774bd972d32f1da3b472964636da5828e69eaa`; preserved as 4 local commits)
+- **Environment:** Windows 11, Python `3.14.5` (`.venv`), Node.js `v24.19.0`, pnpm `12.8.1`, Playwright `1.65.2`, Chrome
+
+| Check | Command | Result | Scope & Observed Output |
+| :--- | :--- | :---: | :--- |
+| Monorepo & Hygiene | `.\.venv\Scripts\python.exe scripts/verify_env.py` | PASS (exit 0) | Verified `20` directories and `29` files |
+| Python Lint | `.\.venv\Scripts\ruff.exe check .` | PASS (exit 0) | `All checks passed!` (after fixing `E501` in `reporting_service.py` / `test_functional_parity_api.py` and `I001` in `test_phase11_reporting_and_diff.py`) |
+| Python Type Check | `.\.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src` | PASS (exit 0) | `Success: no issues found in 107 source files` |
+| Python Unit & Integration Tests | `.\.venv\Scripts\python.exe -m pytest tests -v` | `77 passed, 1 skipped` (exit 0) | `57.63s`; includes new `test_public_sample_provenance.py` (`2`), `test_phase11_reporting_and_diff.py` (`3`), `test_functional_parity_api.py` (`3`); `test_live_infra_postgres_celery.py` skipped (`RUN_LIVE_INFRA_TESTS != 1`) |
+| Frontend Type Check | `pnpm run typecheck:web` | PASS (exit 0) | Strict `tsc --noEmit` across `@codemind/shared`, `@codemind/ui`, `@codemind/web` |
+| Frontend Lint | `pnpm run lint:web` | PASS (exit 0) | `0` errors, `7` expected `@next/next/no-img-element` warnings on local pre-optimized WebP brand assets |
+| Frontend Production Build | `pnpm run build:web` | PASS (exit 0) | Next.js `15.5.29` built all `37` routes (`/` = `10.5 kB` / `140 kB` First Load JS, zero `metadataBase` warning) |
+| Windows Standalone Check | `$env:NEXT_OUTPUT_STANDALONE="true"; pnpm run build:web` | WARNING (`EPERM`) | `Failed to copy traced files ... EPERM: operation not permitted, symlink` on Windows pnpm store; normal `pnpm run build:web` restored (`exit 0`) |
+| Playwright Browser E2E | `pnpm run test:e2e` | PASS (`4 passed`, `5.1m`) | Workflows `0` (landing/sample/reduced-motion/brand/redirects/404, `23.8s`), `A` (auth, `22.2s`), `B-F` (upload/analysis/Architecture->Explorer->Return/`Ctrl+K`/tabs/Copilot/PDF+MD/Compare swap, `2.9m`), `G` (cross-tenant `403`, `11.7s`) |
+| Production-Mode Smoke Test | `node scripts/verify_prod_smoke.mjs` | PASS (exit 0) | HTTP `200` on `/`, webpack JS chunk, `icon.webp` (`29726 B`), `logo.webp` (`19006 B`), `cover-banner.webp` (`24950 B`), `favicon.ico` (`6751 B`), proxied `/api/v1/ready` (`"ready"`) & `/api/v1/capabilities` |
+| Visual & Responsive Audit | `node scripts/verify_responsive_ui.mjs` | PASS (exit 0) | `0` horizontal overflows across `320×640` through `1920×1080`; lab `LCP = 796 ms`, `CLS = 0`, `jsTransfer = 169,782 B` (`562,638 B` decoded) |
+| Brand Asset Integrity | `.\.venv\Scripts\python.exe -m pytest tests/unit/test_brand_assets_integrity.py -v` | PASS (exit 0) | Verified exact SHA-256 byte-for-byte identity for all 3 original WebP marks & lowercase runtime copies plus valid PNG/ICO headers |
+| Diff Hygiene | `git diff --check` | PASS (exit 0) | Zero whitespace/conflict marker errors |
