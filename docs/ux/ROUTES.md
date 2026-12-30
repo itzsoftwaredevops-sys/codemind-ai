@@ -1,8 +1,8 @@
 # CODEMIND AI — Route Inventory (`ROUTES.md`)
 
-**Branch:** `feat/codemind-ui-functional-parity`  
-**Base Commit:** `ec774bd972d32f1da3b472964636da5828e69eaa` (`main`)  
-**Total App Router Page Templates (After):** `35` `page.tsx` templates + `1` explicit `not-found.tsx` + `1` API proxy route handler (`apps/web/src/app/api/v1/[...path]/route.ts`) = `37` entries.
+- **Branch:** `feat/codemind-ui-functional-parity`
+- **Base Commit:** `ec774bd972d32f1da3b472964636da5828e69eaa` (`main`)
+- **Total App Router Page Templates (After):** `35` `page.tsx` templates + `1` explicit `not-found.tsx` + `1` API proxy route handler (`apps/web/src/app/api/v1/[...path]/route.ts`) = `37` entries.
 
 > **Verification Notes:** Responsive horizontal-overflow sweep across `320×640`, `360×800`, `390×844`, `768×1024`, `1024×768`, `1366×768`, `1440×900`, and `1920×1080` passed with `0` overflows on `/`, `/dashboard`, `/repositories/[repoId]`, `/analysis/[runId]/architecture`, `/analysis/[runId]/security`, and `/analysis/[runId]/reports` (`tmp/ux-evidence/after/after-metrics.json`). Screenshots inspected via `read_file`.
 

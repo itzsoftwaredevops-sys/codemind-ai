@@ -1,10 +1,10 @@
 # CODEMIND AI — Functional Verification Matrix (`FUNCTIONAL_MATRIX.md`)
 
-**Branch:** `feat/codemind-ui-functional-parity`  
-**Base Commit:** `ec774bd972d32f1da3b472964636da5828e69eaa` (`main`)  
-**Row Reconciliation:** Baseline = `42` rows -> Final = `42` rows (`0` dropped, `0` hidden).  
-**Status Summary (Final Candidate):** `38` `PASS`, `4` `BLOCKED` (external/cloud/SMTP/live-infra services unavailable locally or paused by owner), `0` `FAIL`, `0` `NOT RUN`.  
-**Proof Classes:** `local` (live FastAPI + SQLite + Next.js + Chromium), `mocked` (explicit `httpx.MockTransport` / fake GCS client contract test), `historical CI` (GitHub Actions Run `47128551348` / `47147038075`), `live` (external internet / cloud service).
+- **Branch:** `feat/codemind-ui-functional-parity`
+- **Base Commit:** `ec774bd972d32f1da3b472964636da5828e69eaa` (`main`)
+- **Row Reconciliation:** Baseline = `42` rows -> Final = `42` rows (`0` dropped, `0` hidden).
+- **Status Summary (Final Candidate):** `38` `PASS`, `4` `BLOCKED` (external/cloud/SMTP/live-infra services unavailable locally or paused by owner), `0` `FAIL`, `0` `NOT RUN`.
+- **Proof Classes:** `local` (live FastAPI + SQLite + Next.js + Chromium), `mocked` (explicit `httpx.MockTransport` / fake GCS client contract test), `historical CI` (GitHub Actions Run `47128551348` / `47147038075`), `live` (external internet / cloud service).
 
 | Req ID | Group | Actor | UI Entry | Action | API / Service | Persisted / Observable Result | Expected Failure | Test ID | Proof Class | Observed Result | Evidence | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
