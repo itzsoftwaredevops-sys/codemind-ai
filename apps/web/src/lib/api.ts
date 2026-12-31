@@ -1,4 +1,5 @@
 import type {
+  AdminJob,
   AiConfig,
   AiConversation,
   AiConversationDetail,
@@ -8,14 +9,17 @@ import type {
   ArchitecturePayload,
   AuditEvent,
   AuthSessionData,
+  Capabilities,
   ChangeImpact,
   DatabaseSchemaPayload,
   DependenciesPayload,
   GitHubInspect,
   ModernizationRoadmap,
+  NavigationSummary,
   Project,
   ProjectStatus,
   QualityPayload,
+  Readiness,
   RefactoringRecommendationsPayload,
   ReportDetail,
   ReportSummary,
@@ -196,6 +200,13 @@ export const apiClient = {
       {},
       false
     ),
+
+  getReadiness: () => request<Readiness>("/ready", {}, false),
+
+  getCapabilities: () => request<Capabilities>("/capabilities", {}, false),
+
+  getNavigationSummary: () =>
+    request<NavigationSummary>("/workspaces/navigation-summary"),
 
   register: async (payload: {
     full_name: string;
@@ -396,9 +407,14 @@ export const apiClient = {
 
   getRepositoryTree: (
     repoId: string,
-    params?: { search?: string | undefined; language?: string | undefined }
+    params?: {
+      run_id?: string | undefined;
+      search?: string | undefined;
+      language?: string | undefined;
+    }
   ) => {
     const qs = new URLSearchParams();
+    if (params?.run_id) qs.set("run_id", params.run_id);
     if (params?.search) qs.set("search", params.search);
     if (params?.language) qs.set("language", params.language);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
@@ -572,6 +588,10 @@ export const apiClient = {
 
   listWorkspaceAuditLogs: (workspaceId: string) =>
     request<AuditEvent[]>(`/workspaces/${workspaceId}/audit-logs`),
+
+  listAdminAuditLogs: () => request<AuditEvent[]>("/admin/audit-logs"),
+
+  listAdminJobs: () => request<AdminJob[]>("/admin/jobs"),
 
   removeWorkspaceMember: (workspaceId: string, memberUserId: string) =>
     request<{ message: string }>(`/workspaces/${workspaceId}/members/${memberUserId}`, {

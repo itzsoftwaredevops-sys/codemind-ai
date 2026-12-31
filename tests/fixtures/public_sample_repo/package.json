@@ -1,0 +1,9 @@
+{
+  "name": "billing-sample-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Redistributable synthetic TypeScript sample repository for CODEMIND AI public walkthrough.",
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

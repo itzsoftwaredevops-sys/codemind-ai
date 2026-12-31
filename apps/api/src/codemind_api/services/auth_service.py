@@ -36,6 +36,12 @@ from codemind_api.schemas.auth import (
 )
 from codemind_api.schemas.user import UserOut
 from codemind_api.services.audit_service import record_audit_event
+from codemind_api.services.email_service import EmailPayload, send_transactional_email
+from codemind_api.services.email_templates import (
+    render_password_changed_email,
+    render_password_reset_email,
+    render_verification_email,
+)
 from codemind_api.services.workspace_service import create_default_workspace_for_user
 
 
@@ -204,6 +210,25 @@ def register_user(
     )
     db.commit()
     db.refresh(user)
+
+    base_url = settings.email_public_app_url.rstrip("/")
+    verify_url = f"{base_url}/verify-email?token={raw_verify_token}"
+    tpl = render_verification_email(
+        recipient_name=user.full_name,
+        verify_url=verify_url,
+        expires_hours=24,
+    )
+    send_transactional_email(
+        settings=settings,
+        payload=EmailPayload(
+            to_email=user.email,
+            subject=tpl.subject,
+            html_body=tpl.html_body,
+            text_body=tpl.text_body,
+            idempotency_key=f"verify:{verify_token.id}",
+            category="email_verification",
+        ),
+    )
 
     return AuthSessionData(
         access_token=access_token,
@@ -429,6 +454,24 @@ def request_password_reset(
             ip_address=ip_address,
         )
         db.commit()
+        base_url = settings.email_public_app_url.rstrip("/")
+        reset_url = f"{base_url}/forgot-password?token={raw_token}"
+        tpl = render_password_reset_email(
+            recipient_name=user.full_name,
+            reset_url=reset_url,
+            expires_hours=1,
+        )
+        send_transactional_email(
+            settings=settings,
+            payload=EmailPayload(
+                to_email=user.email,
+                subject=tpl.subject,
+                html_body=tpl.html_body,
+                text_body=tpl.text_body,
+                idempotency_key=f"reset:{reset_row.id}",
+                category="password_reset",
+            ),
+        )
         if settings.can_expose_dev_tokens:
             dev_token = raw_token
 
@@ -443,6 +486,7 @@ def confirm_password_reset(
     db: Session,
     payload: PasswordResetConfirmRequest,
     ip_address: str | None,
+    settings: PlatformSettings | None = None,
 ) -> TokenActionMessage:
     """Reset user password using a valid token and revoke existing sessions."""
     token_row = (
@@ -494,4 +538,21 @@ def confirm_password_reset(
         ip_address=ip_address,
     )
     db.commit()
+    if settings is not None:
+        base_url = settings.email_public_app_url.rstrip("/")
+        tpl = render_password_changed_email(
+            recipient_name=user.full_name,
+            login_url=f"{base_url}/login",
+        )
+        send_transactional_email(
+            settings=settings,
+            payload=EmailPayload(
+                to_email=user.email,
+                subject=tpl.subject,
+                html_body=tpl.html_body,
+                text_body=tpl.text_body,
+                idempotency_key=f"pwchanged:{token_row.id}",
+                category="security_notification",
+            ),
+        )
     return TokenActionMessage(message="Password has been reset successfully.")

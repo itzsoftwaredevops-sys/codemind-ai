@@ -289,8 +289,11 @@ def _extract_js_ts_endpoints(file_path: str, source_text: str) -> list[ApiEndpoi
                 tok in tail.lower()
                 for tok in ("auth", "protect", "guard", "jwt", "verify", "session")
             )
-            handler_match = re.search(r",\s*([A-Za-z_][A-Za-z0-9_.]*)\s*$", tail)
-            handler_name = handler_match.group(1) if handler_match else "<inline>"
+            handler_name = "<inline>"
+            if "(" not in tail and "=>" not in tail and "function" not in tail:
+                handler_match = re.search(r",\s*([A-Za-z_][A-Za-z0-9_.]*)\s*$", tail)
+                if handler_match:
+                    handler_name = handler_match.group(1)
             endpoints.append(
                 ApiEndpointRecord(
                     http_method=method,

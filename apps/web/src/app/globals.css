@@ -4,10 +4,134 @@
 
 :root {
   color-scheme: dark;
+  --cm-stage: #070708;
+  --cm-canvas: #0c0d0f;
+  --cm-panel: #141518;
+  --cm-raised: #1b1d21;
+  --cm-hairline: #2c2d30;
+  --cm-boundary: #686b73;
+  --cm-ink: #f5f4ef;
+  --cm-ink-muted: #b0b3bc;
+  --cm-gold: #efc575;
+  --cm-gold-hover: #f7d794;
+  --cm-gold-ink: #201a0d;
+  --cm-gold-selected: #28231a;
+  --cm-success: #89d8b4;
+  --cm-warning: #ffae6b;
+  --cm-error: #ff8989;
+  --cm-info: #a9caef;
 }
 
-body {
-  background-color: #060b16;
-  color: #f1f5f9;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+@layer base {
+  html {
+    background-color: var(--cm-canvas);
+    color: var(--cm-ink);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--cm-canvas);
+    color: var(--cm-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cm-gold);
+    outline-offset: 2px;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: "JetBrains Mono", Consolas, ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Restrained dark scrollbars matching the canvas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2c2d30 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #2c2d30;
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #686b73;
+}
+
+/* React Flow dark champagne-gold control styling */
+.react-flow__controls {
+  background: #141518 !important;
+  border: 1px solid #2c2d30 !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+.react-flow__controls-button {
+  background: #141518 !important;
+  border-bottom: 1px solid #2c2d30 !important;
+  color: #f5f4ef !important;
+  fill: #f5f4ef !important;
+}
+.react-flow__controls-button:hover {
+  background: #1b1d21 !important;
+}
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+.react-flow__attribution {
+  background: rgba(12, 13, 15, 0.85) !important;
+  color: #b0b3bc !important;
+  font-size: 9px !important;
+  border-top-left-radius: 4px;
+}
+.react-flow__attribution a {
+  color: #b0b3bc !important;
+}
+
+/* Cinematic hero trace reveal animation (pure CSS + native SVG stroke) */
+@keyframes cm-trace-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cm-settle-up {
+  from {
+    opacity: 0.72;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

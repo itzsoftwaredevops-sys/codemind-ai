@@ -6,16 +6,20 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   backend-checks:
     name: Backend Lint, Types & Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -33,11 +37,15 @@ jobs:
       - name: Run mypy type check
         run: mypy apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src
 
-      - name: Run unit & integration tests
+      - name: Run unit & integration tests (incl. brand, sample provenance, SMTP, KI-013 controls)
         run: pytest tests -v
 
       - name: Validate Docker Compose syntax
         run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Validate GitHub Actions workflow YAML syntax
+        run: |
+          python -c "import pathlib, yaml; [yaml.safe_load(p.read_text(encoding='utf-8')) for p in pathlib.Path('.github/workflows').glob('*.yml')]; print('WORKFLOW_YAML_OK')"
 
       - name: Check no .env file committed
         run: |
@@ -49,20 +57,31 @@ jobs:
   frontend-checks:
     name: Frontend Typecheck, Lint & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install JS/TS dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Run Zod v4 schema regression tests
+        run: node --test tests/unit/test_shared_zod_schemas.mjs
+
+      - name: Audit production JS dependencies (gate on high/critical)
+        run: pnpm audit --prod --audit-level=high
+
+      - name: Report full JS dependency audit summary (informational)
+        run: pnpm audit --json > /tmp/pnpm-audit-full.json || true
+        shell: bash
 
       - name: Run TypeScript strict typecheck
         run: pnpm run typecheck:web
@@ -72,3 +91,67 @@ jobs:
 
       - name: Build Next.js application
         run: pnpm run build:web
+
+  playwright-prod-smoke:
+    name: Production Smoke & Playwright E2E (Linux Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [backend-checks, frontend-checks]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Python runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ./packages/language-adapters -e ./packages/analysis-core -e ./packages/ai-core -e ./apps/worker -e ./apps/api
+
+      - name: Install JS/TS dependencies & Playwright Chromium
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Build Next.js production app for E2E & smoke verification
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8100/api/v1
+        run: pnpm run build:web
+
+      - name: Run production smoke & Playwright E2E against compiled servers
+        run: |
+          set -euo pipefail
+          E2E_API_PORT=8100 E2E_WEB_PORT=3100 python3 scripts/e2e_api_server.py &
+          API_PID=$!
+          API_UPSTREAM_URL=http://localhost:8100 pnpm --filter @codemind/web exec next start -p 3100 &
+          WEB_PID=$!
+          trap 'kill "$WEB_PID" "$API_PID" 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8100/api/v1/health >/dev/null && break
+            if [ "$i" -eq 60 ]; then echo "API server readiness timeout"; exit 1; fi
+            sleep 1
+          done
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3100/ >/dev/null && break
+            if [ "$i" -eq 60 ]; then echo "Web server readiness timeout"; exit 1; fi
+            sleep 1
+          done
+
+          E2E_REUSE_SERVER=1 pnpm exec playwright test
+          kill "$WEB_PID" "$API_PID" 2>/dev/null || true
+          wait "$WEB_PID" "$API_PID" 2>/dev/null || true
+          trap - EXIT
+
+          node scripts/verify_prod_smoke.mjs

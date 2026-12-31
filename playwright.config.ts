@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const reuseExistingServer = !process.env.CI || process.env.E2E_REUSE_SERVER === "1";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
@@ -33,7 +35,7 @@ export default defineConfig({
           ? ".\\.venv\\Scripts\\python.exe scripts/e2e_api_server.py"
           : "python3 scripts/e2e_api_server.py",
       url: "http://localhost:8100/api/v1/health",
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer,
       timeout: 90_000,
     },
     {
@@ -42,7 +44,7 @@ export default defineConfig({
       env: {
         NEXT_PUBLIC_API_BASE_URL: "http://localhost:8100/api/v1",
       },
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer,
       timeout: 120_000,
     },
   ],

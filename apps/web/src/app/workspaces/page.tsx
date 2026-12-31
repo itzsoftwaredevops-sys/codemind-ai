@@ -8,6 +8,7 @@ import { WorkspaceCreateInputSchema, formatRoleLabel } from "@codemind/shared";
 import {
   Badge,
   Button,
+  buttonClasses,
   Card,
   CardContent,
   CardDescription,
@@ -15,6 +16,7 @@ import {
   CardTitle,
   EmptyState,
   Input,
+  Skeleton,
   StatusNotice,
   Textarea,
 } from "@codemind/ui";
@@ -40,6 +42,7 @@ export default function WorkspacesPage(): React.ReactElement {
       setDescription("");
       setFormError(null);
       void queryClient.invalidateQueries({ queryKey: ["workspaces"] });
+      void queryClient.invalidateQueries({ queryKey: ["navigation-summary"] });
     },
     onError: (err) => {
       setFormError(err instanceof ApiClientError ? err.message : "Failed to create workspace.");
@@ -77,7 +80,7 @@ export default function WorkspacesPage(): React.ReactElement {
             <form onSubmit={handleCreate} className="space-y-4">
               {formError ? <StatusNotice tone="error" message={formError} /> : null}
               <div className="space-y-1.5">
-                <label htmlFor="ws-name" className="text-xs font-medium text-slate-300">
+                <label htmlFor="ws-name" className="text-xs font-medium text-[#F5F4EF]">
                   Workspace name
                 </label>
                 <Input
@@ -89,7 +92,7 @@ export default function WorkspacesPage(): React.ReactElement {
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="ws-desc" className="text-xs font-medium text-slate-300">
+                <label htmlFor="ws-desc" className="text-xs font-medium text-[#F5F4EF]">
                   Description (optional)
                 </label>
                 <Textarea
@@ -100,14 +103,14 @@ export default function WorkspacesPage(): React.ReactElement {
                 />
               </div>
               <Button type="submit" className="w-full" disabled={createMutation.isPending}>
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 {createMutation.isPending ? "Creating..." : "Create Workspace"}
               </Button>
             </form>
           </CardContent>
         </Card>
 
-        <div className="space-y-4 lg:col-span-2">
+        <div className="space-y-3 lg:col-span-2">
           {error ? (
             <StatusNotice
               tone="error"
@@ -116,11 +119,10 @@ export default function WorkspacesPage(): React.ReactElement {
           ) : null}
 
           {isLoading ? (
-            <Card>
-              <CardContent className="py-8 text-sm text-slate-400">
-                Loading workspaces...
-              </CardContent>
-            </Card>
+            <div className="space-y-3">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+            </div>
           ) : workspaces.length === 0 ? (
             <EmptyState
               icon={<Layers className="h-5 w-5" />}
@@ -128,33 +130,32 @@ export default function WorkspacesPage(): React.ReactElement {
               description="Create your first workspace on the left to start organizing projects."
             />
           ) : (
-            <div className="space-y-3">
-              {workspaces.map((ws) => (
-                <Card key={ws.id} className="transition-colors hover:border-slate-700">
-                  <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-slate-100">{ws.name}</h3>
-                        <Badge tone="blue">{formatRoleLabel(ws.role)}</Badge>
-                        <Badge tone={ws.ai_sharing_enabled ? "violet" : "neutral"}>
-                          {ws.ai_sharing_enabled ? "AI Sharing Opted In" : "Local Only"}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-slate-400">
-                        {ws.description ?? "No description provided."} · {ws.project_count} projects
-                        · {ws.member_count} members
-                      </p>
+            workspaces.map((ws) => (
+              <Card key={ws.id} className="transition-colors hover:border-[#686B73]">
+                <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-semibold text-[#F5F4EF]">{ws.name}</h3>
+                      <Badge tone="gold">{formatRoleLabel(ws.role)}</Badge>
+                      <Badge tone={ws.ai_sharing_enabled ? "warning" : "success"}>
+                        {ws.ai_sharing_enabled ? "External AI Opt-In" : "Local Only"}
+                      </Badge>
                     </div>
-                    <Link href={`/workspaces/${ws.id}`}>
-                      <Button variant="secondary" size="sm">
-                        Open Workspace
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                    <p className="text-xs text-[#B0B3BC] tabular-nums">
+                      {ws.description ?? "No description provided."} · {ws.project_count} project(s)
+                      · {ws.member_count} member(s)
+                    </p>
+                  </div>
+                  <Link
+                    href={`/workspaces/${ws.id}`}
+                    className={buttonClasses({ variant: "secondary", size: "sm" })}
+                  >
+                    Open Workspace
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </CardContent>
+              </Card>
+            ))
           )}
         </div>
       </div>

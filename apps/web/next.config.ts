@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const enableStandalone =
@@ -6,6 +7,7 @@ const enableStandalone =
 
 const nextConfig: NextConfig = {
   ...(enableStandalone ? { output: "standalone" as const } : {}),
+  outputFileTracingRoot: path.join(__dirname, "../../"),
   reactStrictMode: true,
   transpilePackages: ["@codemind/shared", "@codemind/ui"],
 };

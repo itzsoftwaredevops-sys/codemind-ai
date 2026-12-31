@@ -6,7 +6,7 @@ import uuid
 
 from fastapi import APIRouter, Request, status
 
-from codemind_api.core.dependencies import CurrentUser, DbSession
+from codemind_api.core.dependencies import ActiveSettings, CurrentUser, DbSession
 from codemind_api.schemas.common import ok
 from codemind_api.schemas.workspace import (
     WorkspaceCreate,
@@ -17,6 +17,7 @@ from codemind_api.schemas.workspace import (
 from codemind_api.services.workspace_service import (
     add_workspace_member,
     create_workspace,
+    get_navigation_summary,
     get_workspace_detail,
     list_user_workspaces,
     list_workspace_members,
@@ -58,6 +59,17 @@ def create_workspace_route(
         ip_address=_client_ip(request),
     )
     return ok(request, item.model_dump(mode="json"))
+
+
+@router.get("/navigation-summary")
+def navigation_summary_route(
+    request: Request,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> dict[str, object]:
+    """Return bounded authorized workspaces, recent projects, and recent analysis runs."""
+    data = get_navigation_summary(db=db, user=current_user)
+    return ok(request, data.model_dump(mode="json"))
 
 
 @router.get("/{workspace_id}")
@@ -110,6 +122,7 @@ def add_member_route(
     request: Request,
     db: DbSession,
     current_user: CurrentUser,
+    settings: ActiveSettings,
 ) -> dict[str, object]:
     """Add an existing user to a workspace (ADMIN+ required)."""
     item = add_workspace_member(
@@ -118,6 +131,7 @@ def add_member_route(
         workspace_id=workspace_id,
         payload=payload,
         ip_address=_client_ip(request),
+        settings=settings,
     )
     return ok(request, item.model_dump(mode="json"))
 

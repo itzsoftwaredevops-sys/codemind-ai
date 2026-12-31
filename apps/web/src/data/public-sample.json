@@ -1,0 +1,401 @@
+{
+  "fixture_name": "billing-sample-service",
+  "fixture_source": "tests/fixtures/public_sample_repo",
+  "generator": "scripts/generate_public_sample.py",
+  "label": "Sample repository",
+  "is_isolated_static_fixture": true,
+  "summary": {
+    "files_indexed": 5,
+    "modules_parsed": 4,
+    "internal_edges": 3,
+    "api_endpoints": 2,
+    "security_findings_custom_rules": 0,
+    "pricing_fan_in": 2,
+    "pricing_function_complexity": 8,
+    "impact_direct_dependents": [
+      "src/routes/checkout.ts",
+      "src/routes/invoices.ts"
+    ],
+    "impact_endpoints_count": 2,
+    "test_recommendations_count": 3
+  },
+  "files": [
+    {
+      "path": "package.json",
+      "language": "JSON",
+      "line_count": 9,
+      "size_bytes": 241,
+      "sha256_short": "edb6c6f75d04",
+      "is_manifest": true
+    },
+    {
+      "path": "src/lib/pricing.ts",
+      "language": "TypeScript",
+      "line_count": 44,
+      "size_bytes": 1198,
+      "sha256_short": "c85669c34e7b",
+      "is_manifest": false
+    },
+    {
+      "path": "src/routes/checkout.ts",
+      "language": "TypeScript",
+      "line_count": 28,
+      "size_bytes": 821,
+      "sha256_short": "37dce4b9aa41",
+      "is_manifest": false
+    },
+    {
+      "path": "src/routes/invoices.ts",
+      "language": "TypeScript",
+      "line_count": 25,
+      "size_bytes": 817,
+      "sha256_short": "14db0715e895",
+      "is_manifest": false
+    },
+    {
+      "path": "src/services/audit.ts",
+      "language": "TypeScript",
+      "line_count": 21,
+      "size_bytes": 504,
+      "sha256_short": "949e8de401bc",
+      "is_manifest": false
+    }
+  ],
+  "nodes": [
+    {
+      "id": "src/lib/pricing.ts",
+      "label": "pricing.ts",
+      "path": "src/lib/pricing.ts",
+      "node_type": "MODULE",
+      "layer": "CORE",
+      "fan_in": 2,
+      "fan_out": 0,
+      "metrics": {
+        "loc": 44,
+        "max_complexity": 8,
+        "maintainability": 61.0
+      }
+    },
+    {
+      "id": "src/routes/checkout.ts",
+      "label": "checkout.ts",
+      "path": "src/routes/checkout.ts",
+      "node_type": "ROUTE",
+      "layer": "API",
+      "fan_in": 0,
+      "fan_out": 2,
+      "metrics": {
+        "loc": 28,
+        "max_complexity": 1,
+        "maintainability": 85.52
+      }
+    },
+    {
+      "id": "src/routes/invoices.ts",
+      "label": "invoices.ts",
+      "path": "src/routes/invoices.ts",
+      "node_type": "ROUTE",
+      "layer": "API",
+      "fan_in": 0,
+      "fan_out": 1,
+      "metrics": {
+        "loc": 25,
+        "max_complexity": 1,
+        "maintainability": 86.09
+      }
+    },
+    {
+      "id": "src/services/audit.ts",
+      "label": "audit.ts",
+      "path": "src/services/audit.ts",
+      "node_type": "SERVICE",
+      "layer": "APPLICATION",
+      "fan_in": 1,
+      "fan_out": 0,
+      "metrics": {
+        "loc": 21,
+        "max_complexity": 1,
+        "maintainability": 86.75
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "src/routes/checkout.ts->src/lib/pricing.ts:1",
+      "source": "src/routes/checkout.ts",
+      "target": "src/lib/pricing.ts",
+      "edge_type": "IMPORTS",
+      "evidence_file": "src/routes/checkout.ts",
+      "evidence_line": 1,
+      "is_inferred": false
+    },
+    {
+      "id": "src/routes/checkout.ts->src/services/audit.ts:2",
+      "source": "src/routes/checkout.ts",
+      "target": "src/services/audit.ts",
+      "edge_type": "IMPORTS",
+      "evidence_file": "src/routes/checkout.ts",
+      "evidence_line": 2,
+      "is_inferred": false
+    },
+    {
+      "id": "src/routes/invoices.ts->src/lib/pricing.ts:1",
+      "source": "src/routes/invoices.ts",
+      "target": "src/lib/pricing.ts",
+      "edge_type": "IMPORTS",
+      "evidence_file": "src/routes/invoices.ts",
+      "evidence_line": 1,
+      "is_inferred": false
+    }
+  ],
+  "endpoints": [
+    {
+      "http_method": "POST",
+      "route_path": "/checkout",
+      "handler_name": "<inline>",
+      "file_path": "src/routes/checkout.ts",
+      "line_number": 17
+    },
+    {
+      "http_method": "GET",
+      "route_path": "/invoices/:id/preview",
+      "handler_name": "<inline>",
+      "file_path": "src/routes/invoices.ts",
+      "line_number": 18
+    }
+  ],
+  "steps": [
+    {
+      "id": "repository",
+      "number": "01",
+      "label": "Repository",
+      "title": "Sample TypeScript service indexed locally",
+      "summary": "Indexed 5 redistributable files (4 TypeScript modules parsed statically; zero code executed).",
+      "selected_node": "src/lib/pricing.ts",
+      "highlighted_edges": [],
+      "evidence_file": "src/lib/pricing.ts",
+      "evidence_start_line": 14,
+      "evidence_end_line": 20,
+      "excerpt": [
+        {
+          "line": 14,
+          "text": ""
+        },
+        {
+          "line": 15,
+          "text": "export function calculateOrderTotal("
+        },
+        {
+          "line": 16,
+          "text": "  items: LineItem[],"
+        },
+        {
+          "line": 17,
+          "text": "  discountPct: number,"
+        },
+        {
+          "line": 18,
+          "text": "  taxRate: number,"
+        },
+        {
+          "line": 19,
+          "text": "  applyRounding = true"
+        },
+        {
+          "line": 20,
+          "text": "): OrderTotalBreakdown {"
+        }
+      ],
+      "classification": "MEASURED FACT"
+    },
+    {
+      "id": "static",
+      "number": "02",
+      "label": "Static analysis",
+      "title": "Verified AST import statement located",
+      "summary": "Tree-sitter resolves `calculateOrderTotal` imported on line 1 of `src/routes/checkout.ts` and line 1 of `src/routes/invoices.ts`.",
+      "selected_node": "src/routes/checkout.ts",
+      "highlighted_edges": [
+        "src/routes/checkout.ts->src/lib/pricing.ts:1"
+      ],
+      "evidence_file": "src/routes/checkout.ts",
+      "evidence_start_line": 1,
+      "evidence_end_line": 5,
+      "excerpt": [
+        {
+          "line": 1,
+          "text": "import { calculateOrderTotal, type LineItem } from \"../lib/pricing\";"
+        },
+        {
+          "line": 2,
+          "text": "import { recordBillingEvent } from \"../services/audit\";"
+        },
+        {
+          "line": 3,
+          "text": ""
+        },
+        {
+          "line": 4,
+          "text": "interface HttpRequest {"
+        },
+        {
+          "line": 5,
+          "text": "  body: { items: LineItem[]; discountPct?: number; taxRate?: number };"
+        }
+      ],
+      "classification": "MEASURED FACT"
+    },
+    {
+      "id": "architecture",
+      "number": "03",
+      "label": "Architecture",
+      "title": "Two routes share one pricing module",
+      "summary": "`src/lib/pricing.ts` has fan-in 2 and fan-out 0. Both checkout and invoice preview depend on it directly.",
+      "selected_node": "src/lib/pricing.ts",
+      "highlighted_edges": [
+        "src/routes/checkout.ts->src/lib/pricing.ts:1",
+        "src/routes/invoices.ts->src/lib/pricing.ts:1"
+      ],
+      "evidence_file": "src/routes/invoices.ts",
+      "evidence_start_line": 1,
+      "evidence_end_line": 6,
+      "excerpt": [
+        {
+          "line": 1,
+          "text": "import { calculateOrderTotal, type LineItem } from \"../lib/pricing\";"
+        },
+        {
+          "line": 2,
+          "text": ""
+        },
+        {
+          "line": 3,
+          "text": "interface HttpRequest {"
+        },
+        {
+          "line": 4,
+          "text": "  params: { id: string };"
+        },
+        {
+          "line": 5,
+          "text": "  query: { discountPct?: string; taxRate?: string };"
+        },
+        {
+          "line": 6,
+          "text": "  body?: { items?: LineItem[] };"
+        }
+      ],
+      "classification": "MEASURED FACT"
+    },
+    {
+      "id": "risk",
+      "number": "04",
+      "label": "Risk detection",
+      "title": "Shared rounding logic amplifies change impact",
+      "summary": "Static analysis measured cyclomatic complexity 8 in `calculateOrderTotal` with 2 direct dependents (src/routes/checkout.ts, src/routes/invoices.ts) and 2 endpoint(s) exposed. Potential blast radius is distinct from a confirmed security defect.",
+      "selected_node": "src/lib/pricing.ts",
+      "highlighted_edges": [
+        "src/routes/checkout.ts->src/lib/pricing.ts:1",
+        "src/routes/invoices.ts->src/lib/pricing.ts:1"
+      ],
+      "evidence_file": "src/lib/pricing.ts",
+      "evidence_start_line": 34,
+      "evidence_end_line": 42,
+      "excerpt": [
+        {
+          "line": 34,
+          "text": ""
+        },
+        {
+          "line": 35,
+          "text": "  const safeDiscountPct ="
+        },
+        {
+          "line": 36,
+          "text": "    discountPct > 50 ? 50 : discountPct < 0 ? 0 : discountPct;"
+        },
+        {
+          "line": 37,
+          "text": "  const discountCents = Math.round(subtotalCents * (safeDiscountPct / 100));"
+        },
+        {
+          "line": 38,
+          "text": "  const netTaxable = Math.max(0, taxableSubtotal - discountCents);"
+        },
+        {
+          "line": 39,
+          "text": "  const rawTax = netTaxable * Math.max(0, taxRate);"
+        },
+        {
+          "line": 40,
+          "text": "  const taxCents = applyRounding ? Math.round(rawTax) : Math.floor(rawTax);"
+        },
+        {
+          "line": 41,
+          "text": "  const totalCents = subtotalCents - discountCents + taxCents;"
+        },
+        {
+          "line": 42,
+          "text": ""
+        }
+      ],
+      "classification": "HEURISTIC IMPACT"
+    },
+    {
+      "id": "recommendations",
+      "number": "05",
+      "label": "Recommendations",
+      "title": "Add boundary tests before modifying pricing math",
+      "summary": "No test reference detected in repository test files; cyclomatic complexity is 8.",
+      "selected_node": "src/lib/pricing.ts",
+      "highlighted_edges": [
+        "src/routes/checkout.ts->src/lib/pricing.ts:1",
+        "src/routes/invoices.ts->src/lib/pricing.ts:1"
+      ],
+      "evidence_file": "src/lib/pricing.ts",
+      "evidence_start_line": 14,
+      "evidence_end_line": 22,
+      "excerpt": [
+        {
+          "line": 14,
+          "text": ""
+        },
+        {
+          "line": 15,
+          "text": "export function calculateOrderTotal("
+        },
+        {
+          "line": 16,
+          "text": "  items: LineItem[],"
+        },
+        {
+          "line": 17,
+          "text": "  discountPct: number,"
+        },
+        {
+          "line": 18,
+          "text": "  taxRate: number,"
+        },
+        {
+          "line": 19,
+          "text": "  applyRounding = true"
+        },
+        {
+          "line": 20,
+          "text": "): OrderTotalBreakdown {"
+        },
+        {
+          "line": 21,
+          "text": "  let subtotalCents = 0;"
+        },
+        {
+          "line": 22,
+          "text": "  let taxableSubtotal = 0;"
+        }
+      ],
+      "classification": "EVIDENCE-BACKED SUGGESTION",
+      "action_detail": "Apply early-return guard clauses to flatten nested conditionals and extract cohesive validation/calculation helpers into pure functions.",
+      "debt_note": "Potentially unused dependency: express (est. 0.25-1.0h)"
+    }
+  ]
+}

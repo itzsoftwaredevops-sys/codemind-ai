@@ -228,7 +228,14 @@ def assemble_run_report_payload(db: Session, run: AnalysisRun) -> dict[str, Any]
         roadmap=roadmap_data,
         ai_chunks_count=chunks_count,
         ai_conversations_count=conv_count,
-    )
+    ) | {
+        "run_status": run.status,
+        "source_type": repo.source_type if repo else "ZIP",
+        "default_branch": repo.default_branch if repo else "main",
+        "scanner_coverage": list(
+            (run.coverage_summary or {}).get("security_scan", {}).get("scanners") or []
+        ),
+    }
 
 
 def _report_to_out(rep: AssessmentReport) -> ReportOut:
@@ -423,6 +430,7 @@ def compare_project_snapshots(
                 "title": f.title,
                 "severity": f.severity,
                 "file_path": f.file_path,
+                "detection_source": f.detection_source,
             }
             for f in db.query(SecurityFinding)
             .filter(SecurityFinding.analysis_run_id == rid)

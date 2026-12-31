@@ -65,3 +65,55 @@ class WorkspaceMemberRoleUpdate(BaseModel):
     """Change a workspace member's RBAC role."""
 
     role: WorkspaceRole
+
+
+class NavProjectSummary(BaseModel):
+    """Bounded project entry for dashboard, pickers, and command palette."""
+
+    id: uuid.UUID
+    workspace_id: uuid.UUID
+    workspace_name: str
+    name: str
+    slug: str
+    description: str | None = None
+    status: str
+    repository_count: int
+    completed_runs_count: int
+    latest_run_id: uuid.UUID | None = None
+    latest_run_status: str | None = None
+    latest_run_at: datetime | None = None
+
+
+class NavLanguageSummary(BaseModel):
+    """Compact detected language pill for navigation run summaries."""
+
+    language: str
+    support_tier: str
+    file_count: int
+
+
+class NavRunSummary(BaseModel):
+    """Bounded analysis run entry for module pickers and dashboard recents."""
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    project_name: str
+    workspace_id: uuid.UUID
+    workspace_name: str
+    repository_id: uuid.UUID
+    repository_name: str
+    source_type: str
+    default_branch: str
+    status: str
+    error_message: str | None = None
+    created_at: datetime
+    completed_at: datetime | None = None
+    detected_languages: list[NavLanguageSummary] = Field(default_factory=list)
+
+
+class NavigationSummaryOut(BaseModel):
+    """Single bounded query replacing N*M workspace/project/run fan-out."""
+
+    workspaces: list[WorkspaceOut]
+    recent_projects: list[NavProjectSummary]
+    recent_runs: list[NavRunSummary]

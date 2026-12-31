@@ -59,9 +59,58 @@ test.describe.serial("CODEMIND AI Real-Stack Browser End-to-End Verification (Wo
     }
   });
 
+  test("0. Public Landing, Sample Walkthrough, Reduced Motion, Brand Assets & Legacy Redirects", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const privateApiCalls: string[] = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/api/v1/workspaces") || req.url().includes("/api/v1/projects")) {
+        privateApiCalls.push(req.url());
+      }
+    });
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByText("Sample repository").first()).toBeVisible();
+    await expect(page.getByText("billing-sample-service").first()).toBeVisible();
+    expect(privateApiCalls).toEqual([]);
+
+    // Step selector switching (01 -> 05) & replay & accessible list view
+    await page.getByRole("button", { name: /01.*Repository/i }).click();
+    await expect(page.locator("text=src/lib/pricing.ts >> visible=true").first()).toBeVisible();
+    await page.getByRole("button", { name: /05.*Recommendations/i }).click();
+    await expect(page.locator("text=/RECOMMENDATION|boundary test/i >> visible=true").first()).toBeVisible();
+    await page.getByRole("button", { name: "Replay trace" }).click();
+    await page.getByRole("button", { name: /Switch to accessible list view/i }).click();
+    await expect(page.getByText(/Verified Module Relationships/i)).toBeVisible();
+    await page.getByRole("button", { name: /Switch to trace diagram view/i }).click();
+
+    // Brand assets load cleanly with non-zero dimensions
+    for (const asset of [
+      "/favicon.ico",
+      "/brand/icon.webp",
+      "/brand/logo.webp",
+      "/brand/cover-banner.webp",
+    ]) {
+      const resp = await page.request.get(asset);
+      expect(resp.status(), `${asset} status`).toBe(200);
+      const buf = await resp.body();
+      expect(buf.length, `${asset} bytes`).toBeGreaterThan(200);
+    }
+
+    // Legacy module redirect & unknown slug 404
+    await page.goto("/modules/architecture");
+    await expect(page).toHaveURL(/\/architecture|\/login/);
+
+    await page.goto("/modules/unknown-nonexistent-module-xyz");
+    await expect(page.getByText(/404|not found/i).first()).toBeVisible();
+  });
+
   test("A. Authentication: Register, Verify Email, Persistence, Logout, Invalid Login & Password Recovery", async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     await page.goto("/register");
     await page.locator("#full_name").fill("E2E Owner");
     await page.locator("#email").fill(ownerEmail);
@@ -69,7 +118,7 @@ test.describe.serial("CODEMIND AI Real-Stack Browser End-to-End Verification (Wo
     await page.getByRole("button", { name: /create account/i }).click();
 
     await expect(page.getByText("Account created")).toBeVisible();
-    await page.getByRole("button", { name: "Verify email" }).click();
+    await page.getByRole("link", { name: "Verify email" }).click();
     await expect(page).toHaveURL(/\/verify-email\?token=/);
     await page.getByRole("button", { name: "Confirm email verification" }).click();
     await expect(page.getByText(/verified/i)).toBeVisible();
@@ -115,7 +164,7 @@ test.describe.serial("CODEMIND AI Real-Stack Browser End-to-End Verification (Wo
   test("B-F. Workspaces, Projects, Repo Upload/Rejection, Analysis Intelligence, Copilot & Reports", async ({
     page,
   }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(240_000);
     // Sign in via real UI
     await page.goto("/login");
     await page.locator("#email").fill(ownerEmail);
@@ -134,7 +183,7 @@ test.describe.serial("CODEMIND AI Real-Stack Browser End-to-End Verification (Wo
     await page
       .locator("div")
       .filter({ hasText: "E2E Intelligence Org" })
-      .getByRole("button", { name: "Open Workspace" })
+      .getByRole("link", { name: "Open Workspace" })
       .first()
       .click();
     await expect(page).toHaveURL(/\/workspaces\/[0-9a-f-]+$/);
@@ -161,11 +210,11 @@ test.describe.serial("CODEMIND AI Real-Stack Browser End-to-End Verification (Wo
     await expect(page.getByText("Uploaded file is not a valid ZIP archive.")).toBeVisible();
 
     // C. GitHub Connector Tab Validation (UI rejects HTTP / non-GitHub SSRF host cleanly)
-    await page.getByRole("button", { name: "GitHub Repo" }).click();
+    await page.getByRole("tab", { name: "GitHub Repo" }).click();
     await page.getByPlaceholder("https://github.com/fastapi/fastapi").fill("http://127.0.0.1/evil/repo");
     await page.getByRole("button", { name: "Inspect" }).click();
     await expect(page.getByText(/Only https:\/\/github\.com\/<owner>\/<repo> URLs are permitted\./)).toBeVisible();
-    await page.getByRole("button", { name: "ZIP Upload" }).click();
+    await page.getByRole("tab", { name: "ZIP Upload" }).click();
 
     // C. Upload Real Repository ZIP & Wait for Completion
     await fileInput.setInputFiles(validZipPath);
@@ -185,7 +234,7 @@ test.describe.serial("CODEMIND AI Real-Stack Browser End-to-End Verification (Wo
 
     // Explorer inspection
     await main.getByRole("link", { name: "Explorer" }).first().click();
-    await expect(page).toHaveURL(/\/repositories\/[0-9a-f-]+/);
+    await expect(page).toHaveURL(/\/repositories\/[0-9a-f-]+/, { timeout: 30_000 });
     await expect(page.getByText(/Indexed Files \(\d+\)/)).toBeVisible();
     await page.getByRole("button", { name: /src\/routes\.py/ }).first().click();
     await expect(page.getByText(/APIRouter/).first()).toBeVisible();
@@ -208,6 +257,31 @@ test.describe.serial("CODEMIND AI Real-Stack Browser End-to-End Verification (Wo
 
     await page.goto(`/analysis/${sharedRunId}/architecture`);
     await expect(page.locator(".react-flow").first()).toBeVisible();
+    // Active nav highlight on nested run route
+    const activeArchNav = page.locator("aside a[href='/architecture']").first();
+    await expect(activeArchNav).toHaveAttribute("aria-current", "page");
+    // Open Relationships table -> click evidence link -> Explorer -> Return
+    await page.getByRole("tab", { name: "Relationships" }).click();
+    const evidenceLink = page.locator("main a[href*='/repositories/']").first();
+    await expect(evidenceLink).toBeVisible();
+    await evidenceLink.click();
+    await expect(page).toHaveURL(/\/repositories\/[0-9a-f-]+\?.*path=/, { timeout: 30_000 });
+    await expect(page.getByRole("link", { name: "Return to previous view" })).toBeVisible();
+    await page.getByRole("link", { name: "Return to previous view" }).click();
+    await expect(page).toHaveURL(new RegExp(`/analysis/${sharedRunId}/architecture`), { timeout: 30_000 });
+
+    // Ctrl+K Command Palette opens and navigates
+    await page.keyboard.press("Control+k");
+    await expect(page.getByPlaceholder(/Search workspaces, projects/i)).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Recommendations tabs (?tab=testing, ?tab=impact, ?tab=roadmap)
+    await page.goto(`/analysis/${sharedRunId}/recommendations?tab=testing`);
+    await expect(page).toHaveURL(/\?tab=testing/);
+    await page.getByRole("tab", { name: /Impact/i }).first().click();
+    await expect(page).toHaveURL(/\?tab=impact/);
+    await page.getByRole("tab", { name: /Roadmap/i }).first().click();
+    await expect(page).toHaveURL(/\?tab=roadmap/);
 
     await page.goto(`/analysis/${sharedRunId}/api`);
     await expect(page.getByRole("heading", { name: "API Intelligence" })).toBeVisible();
@@ -267,7 +341,9 @@ test.describe.serial("CODEMIND AI Real-Stack Browser End-to-End Verification (Wo
     await expect(page.getByText("Analysis run started.")).toBeVisible();
     await expect(page.getByRole("link", { name: "Compare" })).toHaveCount(2, { timeout: 30_000 });
     await page.getByRole("link", { name: "Compare" }).first().click();
-    await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/compare/);
+    await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/compare/, { timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: /Snapshot & Commit Comparison/i })).toBeVisible();
+    await page.getByRole("button", { name: /Swap direction/i }).click();
     await expect(page.getByRole("heading", { name: /Snapshot & Commit Comparison/i })).toBeVisible();
   });
 

@@ -96,7 +96,7 @@ codemind-ai/
 ### Prerequisites
 
 * **Python:** `3.12+` (Docker images pin `python:3.12-slim`; local tests verified on Python `3.14.5` and CI Python `3.12`)
-* **Node.js:** `20+` or `22+` / `24+` with **pnpm** `10+` (`12.8.1` configured in `package.json`)
+* **Node.js:** `20+` or `22+` / `24+` with **pnpm** `10+` (`12.31.0` configured in `package.json`)
 * **Docker & Docker Compose** (for PostgreSQL + `pgvector`, Redis, and Celery worker stack)
 
 ### 1. Python Workspace Packages (Local Virtual Environment)
@@ -241,7 +241,7 @@ Key tracked limitations from [`CODEMIND_KNOWN_ISSUES.md`](./CODEMIND_KNOWN_ISSUE
 * **`KI-003` (No Outbound SMTP):** Email verification and password recovery rely on stored SHA-256 `auth_tokens` (with guarded dev preview only when `APP_ENV!=production` and `DEV_EXPOSE_AUTH_TOKENS=true`).
 * **`KI-005` (External Security Binaries on Windows):** `semgrep` and `osv-scanner` (`v2.7.1`) are installed inside `infrastructure/docker/worker.Dockerfile` and verified in Linux container CI; native Windows dev falls back transparently to `TOOL_UNAVAILABLE` alongside `CUSTOM_RULE`.
 * **Language Support Scope:** Full static AST/CST & intelligence extraction currently covers **JavaScript, TypeScript, and Python**.
-* **`KI-007` (Open `zod@3` Frontend Advisory):** All `postcss` vulnerabilities were cleared via `pnpm-workspace.yaml`; `1 high` advisory remains in `zod < 4.6.6` (`zod@3.24.2`) until a planned `zod@4` migration.
+* **`KI-007` (JS Production Advisories Cleared; Dev-Only Tooling Residuals):** Both `zod < 4.6.6` (`GHSA-mrhx-c7xc-m3w5`) and repository-pinned `pnpm` (`GHSA-jg5c-8mvg-5wph` / `CVE-2026-145650`, now pinned to `pnpm@12.31.0`) are cleared (`pnpm audit --prod`: `0/0/0/0/0`). Full `pnpm audit` retains `7` dev-only ESLint transitive advisories (`minimatch`, `@isaacs/nonrecursive-glob-match`, `js-yaml`). Isolated `pip-audit` identified `5` distinct transitive Python advisories with no published upstream fix (`orjson==3.13.0`, `pillow==13.0.0`; `KI-013`).
 
 ---
 

@@ -23,12 +23,15 @@ import {
 import {
   Badge,
   Button,
+  buttonClasses,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
   Input,
+  Select,
+  Skeleton,
   StatusNotice,
   Textarea,
 } from "@codemind/ui";
@@ -100,6 +103,13 @@ export default function ProjectDetailPage(): React.ReactElement {
     }
   }, [project]);
 
+  const invalidateProject = (): void => {
+    void queryClient.invalidateQueries({ queryKey: ["project-repos", projectId] });
+    void queryClient.invalidateQueries({ queryKey: ["project-runs", projectId] });
+    void queryClient.invalidateQueries({ queryKey: ["project-history", projectId] });
+    void queryClient.invalidateQueries({ queryKey: ["navigation-summary"] });
+  };
+
   const uploadZipMutation = useMutation({
     mutationFn: () => {
       if (!zipFile) throw new Error("Choose a .zip archive first.");
@@ -109,8 +119,7 @@ export default function ProjectDetailPage(): React.ReactElement {
       setZipFile(null);
       setRepoNameOverride("");
       setFeedback({ tone: "success", text: "Repository ZIP uploaded and queued for ingestion." });
-      void queryClient.invalidateQueries({ queryKey: ["project-repos", projectId] });
-      void queryClient.invalidateQueries({ queryKey: ["project-runs", projectId] });
+      invalidateProject();
     },
     onError: (err) => {
       setFeedback({
@@ -153,8 +162,7 @@ export default function ProjectDetailPage(): React.ReactElement {
     onSuccess: () => {
       setGithubToken("");
       setFeedback({ tone: "success", text: "GitHub repository connected and ingestion started." });
-      void queryClient.invalidateQueries({ queryKey: ["project-repos", projectId] });
-      void queryClient.invalidateQueries({ queryKey: ["project-runs", projectId] });
+      invalidateProject();
     },
     onError: (err) => {
       setFeedback({
@@ -168,7 +176,7 @@ export default function ProjectDetailPage(): React.ReactElement {
     mutationFn: (repoId: string) => apiClient.triggerAnalyze(repoId),
     onSuccess: () => {
       setFeedback({ tone: "success", text: "Analysis run started." });
-      void queryClient.invalidateQueries({ queryKey: ["project-runs", projectId] });
+      invalidateProject();
     },
     onError: (err) => {
       setFeedback({
@@ -187,7 +195,7 @@ export default function ProjectDetailPage(): React.ReactElement {
     onSuccess: () => {
       setFeedback({ tone: "success", text: "Project updated." });
       void queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      void queryClient.invalidateQueries({ queryKey: ["project-history", projectId] });
+      invalidateProject();
       if (project) {
         void queryClient.invalidateQueries({ queryKey: ["projects", project.workspace_id] });
       }
@@ -203,6 +211,7 @@ export default function ProjectDetailPage(): React.ReactElement {
   const deleteMutation = useMutation({
     mutationFn: () => apiClient.deleteProject(projectId),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["navigation-summary"] });
       if (project) {
         void queryClient.invalidateQueries({ queryKey: ["projects", project.workspace_id] });
         router.push(`/workspaces/${project.workspace_id}`);
@@ -228,11 +237,9 @@ export default function ProjectDetailPage(): React.ReactElement {
             title={err instanceof ApiClientError && err.status === 403 ? "Access Denied" : "Error"}
             message={err instanceof Error ? err.message : "Unable to load project."}
           />
-          <Link href="/projects">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4" />
-              Back to Projects
-            </Button>
+          <Link href="/projects" className={buttonClasses({ variant: "outline", size: "sm" })}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Projects
           </Link>
         </div>
       </AppShell>
@@ -248,20 +255,28 @@ export default function ProjectDetailPage(): React.ReactElement {
   return (
     <AppShell
       title={project?.name ?? "Loading Project..."}
-      subtitle={project ? `Slug: ${project.slug}` : undefined}
+      subtitle={project ? `${project.slug} · ${project.status}` : undefined}
+      breadcrumbs={[
+        { label: "Projects", href: "/projects" },
+        ...(workspaceQuery.data
+          ? [{ label: workspaceQuery.data.name, href: `/workspaces/${workspaceQuery.data.id}` }]
+          : []),
+        { label: project?.name ?? "Project" },
+      ]}
       actions={
         project ? (
-          <Link href={`/workspaces/${project.workspace_id}`}>
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4" />
-              Workspace
-            </Button>
+          <Link
+            href={`/workspaces/${project.workspace_id}`}
+            className={buttonClasses({ variant: "outline", size: "sm" })}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Workspace
           </Link>
         ) : null
       }
     >
       {projectQuery.isLoading || !project ? (
-        <p className="text-sm text-slate-400">Loading project...</p>
+        <Skeleton className="h-96 w-full" />
       ) : (
         <div className="space-y-6">
           {feedback ? <StatusNotice tone={feedback.tone} message={feedback.text} /> : null}
@@ -270,33 +285,36 @@ export default function ProjectDetailPage(): React.ReactElement {
             <div className="space-y-6 lg:col-span-2">
               <Card>
                 <CardHeader>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <CardTitle>Repository Ingestion</CardTitle>
                       <CardDescription>
-                        Upload a ZIP archive or connect a GitHub repository. Source is never
-                        executed.
+                        Upload a ZIP archive (max 100 MB, 25,000 files) or connect a read-only GitHub snapshot. Source is never executed.
                       </CardDescription>
                     </div>
-                    <div className="flex rounded-md border border-slate-800 bg-slate-950 p-1">
+                    <div className="inline-flex rounded-[7px] border border-[#2C2D30] bg-[#070708] p-0.5" role="tablist">
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={ingestTab === "zip"}
                         onClick={() => setIngestTab("zip")}
-                        className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
+                        className={`rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors ${
                           ingestTab === "zip"
-                            ? "bg-blue-600 text-white"
-                            : "text-slate-400 hover:text-slate-200"
+                            ? "bg-[#28231A] text-[#EFC575]"
+                            : "text-[#B0B3BC] hover:text-[#F5F4EF]"
                         }`}
                       >
                         ZIP Upload
                       </button>
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={ingestTab === "github"}
                         onClick={() => setIngestTab("github")}
-                        className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
+                        className={`rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors ${
                           ingestTab === "github"
-                            ? "bg-blue-600 text-white"
-                            : "text-slate-400 hover:text-slate-200"
+                            ? "bg-[#28231A] text-[#EFC575]"
+                            : "text-[#B0B3BC] hover:text-[#F5F4EF]"
                         }`}
                       >
                         GitHub Repo
@@ -314,27 +332,30 @@ export default function ProjectDetailPage(): React.ReactElement {
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
+                        if (uploadZipMutation.isPending) return;
                         uploadZipMutation.mutate();
                       }}
                       className="space-y-4"
                     >
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-slate-300">
+                        <label htmlFor="zip-upload-input" className="text-xs font-medium text-[#F5F4EF]">
                           Repository ZIP archive (.zip)
                         </label>
                         <input
+                          id="zip-upload-input"
                           type="file"
                           accept=".zip"
                           onChange={(e) => setZipFile(e.target.files?.[0] ?? null)}
-                          className="block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-300 file:mr-3 file:rounded file:border-0 file:bg-slate-800 file:px-3 file:py-1 file:text-xs file:font-medium file:text-slate-200"
+                          className="block w-full rounded-[7px] border border-[#2C2D30] bg-[#0C0D0F] px-3 py-2 text-xs text-[#B0B3BC] file:mr-3 file:rounded-[5px] file:border-0 file:bg-[#1B1D21] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#F5F4EF]"
                           required
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-slate-300">
+                        <label htmlFor="repo-name-override" className="text-xs font-medium text-[#F5F4EF]">
                           Repository display name (optional)
                         </label>
                         <Input
+                          id="repo-name-override"
                           placeholder="e.g. billing-service"
                           value={repoNameOverride}
                           onChange={(e) => setRepoNameOverride(e.target.value)}
@@ -344,18 +365,19 @@ export default function ProjectDetailPage(): React.ReactElement {
                         type="submit"
                         disabled={!zipFile || uploadZipMutation.isPending}
                       >
-                        <UploadCloud className="h-4 w-4" />
+                        <UploadCloud className="h-4 w-4" aria-hidden="true" />
                         {uploadZipMutation.isPending ? "Uploading..." : "Upload & Index ZIP"}
                       </Button>
                     </form>
                   ) : (
                     <div className="space-y-4">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-slate-300">
+                        <label htmlFor="gh-url" className="text-xs font-medium text-[#F5F4EF]">
                           GitHub repository URL or owner/repo
                         </label>
                         <div className="flex gap-2">
                           <Input
+                            id="gh-url"
                             placeholder="https://github.com/fastapi/fastapi"
                             value={githubUrl}
                             onChange={(e) => setGithubUrl(e.target.value)}
@@ -370,11 +392,13 @@ export default function ProjectDetailPage(): React.ReactElement {
                         </div>
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-slate-300">
+                        <label htmlFor="gh-token" className="text-xs font-medium text-[#F5F4EF]">
                           Personal Access Token (optional, private repos only — never stored)
                         </label>
                         <Input
+                          id="gh-token"
                           type="password"
+                          autoComplete="off"
                           placeholder="github_pat_..."
                           value={githubToken}
                           onChange={(e) => setGithubToken(e.target.value)}
@@ -382,28 +406,29 @@ export default function ProjectDetailPage(): React.ReactElement {
                       </div>
 
                       {inspectedGitHub ? (
-                        <div className="space-y-3 rounded-md border border-slate-800 bg-slate-950/70 p-3 text-xs">
+                        <div className="space-y-3 rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-3 text-xs">
                           <div className="flex items-center justify-between">
-                            <span className="font-medium text-slate-200">
+                            <span className="font-medium text-[#F5F4EF]">
                               {inspectedGitHub.full_name}
                             </span>
-                            <Badge tone={inspectedGitHub.is_private ? "amber" : "green"}>
+                            <Badge tone={inspectedGitHub.is_private ? "warning" : "success"}>
                               {inspectedGitHub.is_private ? "Private" : "Public"}
                             </Badge>
                           </div>
                           <div className="space-y-1">
-                            <label className="text-slate-400">Branch</label>
-                            <select
+                            <label htmlFor="gh-branch" className="text-[#B0B3BC]">Branch</label>
+                            <Select
+                              id="gh-branch"
                               value={githubBranch}
                               onChange={(e) => setGithubBranch(e.target.value)}
-                              className="h-9 w-full rounded-md border border-slate-700 bg-slate-900 px-3 text-xs text-slate-100"
+                              className="w-full text-xs"
                             >
                               {inspectedGitHub.branches.map((b) => (
                                 <option key={b.name} value={b.name}>
                                   {b.name}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                           </div>
                         </div>
                       ) : null}
@@ -412,7 +437,7 @@ export default function ProjectDetailPage(): React.ReactElement {
                         disabled={!githubUrl.trim() || connectGitHubMutation.isPending}
                         onClick={() => connectGitHubMutation.mutate()}
                       >
-                        <GitBranch className="h-4 w-4" />
+                        <GitBranch className="h-4 w-4" aria-hidden="true" />
                         {connectGitHubMutation.isPending ? "Connecting..." : "Connect & Ingest"}
                       </Button>
                     </div>
@@ -422,14 +447,14 @@ export default function ProjectDetailPage(): React.ReactElement {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Repositories &amp; Ingestion Runs</CardTitle>
+                  <CardTitle>Repositories &amp; Analysis Runs</CardTitle>
                   <CardDescription>
-                    Real indexed files, detected languages, frameworks, and job progress.
+                    Indexed files, detected languages, frameworks, and per-stage progress.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {repositories.length === 0 ? (
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#B0B3BC]">
                       No repositories ingested for this project yet.
                     </p>
                   ) : (
@@ -437,19 +462,19 @@ export default function ProjectDetailPage(): React.ReactElement {
                       {repositories.map((repo) => (
                         <div
                           key={repo.id}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-800 bg-slate-950/60 p-4"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-4"
                         >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <FolderGit2 className="h-4 w-4 text-blue-400" />
-                              <span className="font-medium text-slate-100">{repo.name}</span>
-                              <Badge tone={repo.source_type === "GITHUB" ? "violet" : "blue"}>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <FolderGit2 className="h-4 w-4 text-[#EFC575]" aria-hidden="true" />
+                              <span className="truncate font-medium text-[#F5F4EF]">{repo.name}</span>
+                              <Badge tone={repo.source_type === "GITHUB" ? "gold" : "info"}>
                                 {repo.source_type}
                               </Badge>
                               <Badge tone="neutral">{repo.default_branch}</Badge>
                             </div>
                             {repo.remote_url ? (
-                              <p className="mt-1 text-xs text-slate-400">{repo.remote_url}</p>
+                              <p className="mt-1 truncate text-xs text-[#B0B3BC]">{repo.remote_url}</p>
                             ) : null}
                           </div>
                           <div className="flex items-center gap-2">
@@ -460,15 +485,16 @@ export default function ProjectDetailPage(): React.ReactElement {
                                 disabled={reanalyzeMutation.isPending}
                                 onClick={() => reanalyzeMutation.mutate(repo.id)}
                               >
-                                <RefreshCw className="h-3.5 w-3.5" />
+                                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                                 Re-index
                               </Button>
                             ) : null}
-                            <Link href={`/repositories/${repo.id}`}>
-                              <Button size="sm">
-                                Explorer
-                                <ArrowRight className="h-3.5 w-3.5" />
-                              </Button>
+                            <Link
+                              href={`/repositories/${repo.id}`}
+                              className={buttonClasses({ variant: "secondary", size: "sm" })}
+                            >
+                              Explorer
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                           </div>
                         </div>
@@ -477,102 +503,80 @@ export default function ProjectDetailPage(): React.ReactElement {
                   )}
 
                   {runs.length > 0 ? (
-                    <div className="space-y-3 border-t border-slate-800 pt-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                        Recent Ingestion Runs
+                    <div className="space-y-3 border-t border-[#2C2D30] pt-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B0B3BC]">
+                        Recent Analysis Runs
                       </p>
                       {runs.map((run) => {
                         const job = run.jobs[0];
                         return (
                           <div
                             key={run.id}
-                            className="space-y-2 rounded-md border border-slate-800 bg-slate-950/50 p-3 text-xs"
+                            className="space-y-2.5 rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-3.5 text-xs"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <Badge
                                   tone={
                                     run.status === "COMPLETED"
-                                      ? "green"
+                                      ? "success"
                                       : run.status === "FAILED"
-                                      ? "red"
-                                      : "blue"
+                                        ? "error"
+                                        : "info"
                                   }
                                 >
                                   {run.status}
                                 </Badge>
+                                <span className="font-mono text-[11px] text-[#B0B3BC] tabular-nums">
+                                  run {run.id.slice(0, 8)}
+                                </span>
                                 {job ? (
-                                  <span className="text-slate-400">
+                                  <span className="text-[#B0B3BC] tabular-nums">
                                     {job.stage}: {job.progress_pct}%
                                   </span>
                                 ) : null}
                               </div>
-                              <span className="text-slate-500">
+                              <span className="text-[#686B73] tabular-nums">
                                 {new Date(run.created_at).toLocaleString()}
                               </span>
                             </div>
 
+                            {run.status === "QUEUED" || run.status === "RUNNING" ? (
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1B1D21]">
+                                <div
+                                  className="h-full bg-[#EFC575] transition-[width] duration-300"
+                                  style={{ width: `${Math.max(8, job?.progress_pct ?? 10)}%` }}
+                                />
+                              </div>
+                            ) : null}
+
                             {run.error_message ? (
-                              <p className="text-rose-300">{run.error_message}</p>
+                              <p className="text-[#FF8989]">{run.error_message}</p>
                             ) : null}
 
                             {run.status === "COMPLETED" ? (
-                              <div className="flex flex-wrap gap-2 pt-1">
-                                <Link href={`/analysis/${run.id}/dependencies`}>
-                                  <Button variant="outline" size="sm">
-                                    Dependencies
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/quality`}>
-                                  <Button variant="outline" size="sm">
-                                    Code Quality
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/security`}>
-                                  <Button variant="outline" size="sm">
-                                    Security
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/technical-debt`}>
-                                  <Button variant="outline" size="sm">
-                                    Tech Debt
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/architecture`}>
-                                  <Button variant="outline" size="sm">
-                                    Architecture
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/api`}>
-                                  <Button variant="outline" size="sm">
-                                    API Docs
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/database`}>
-                                  <Button variant="outline" size="sm">
-                                    DB Schema
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/copilot`}>
-                                  <Button variant="outline" size="sm">
-                                    AI Copilot
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/recommendations`}>
-                                  <Button variant="outline" size="sm">
-                                    Modernization
-                                  </Button>
-                                </Link>
-                                <Link href={`/analysis/${run.id}/reports`}>
-                                  <Button variant="outline" size="sm">
-                                    Reports
-                                  </Button>
-                                </Link>
-                                <Link href={`/projects/${projectId}/compare`}>
-                                  <Button variant="outline" size="sm">
-                                    Compare
-                                  </Button>
-                                </Link>
+                              <div className="flex flex-wrap gap-1.5 pt-1">
+                                {[
+                                  [`/analysis/${run.id}/dependencies`, "Dependencies"],
+                                  [`/analysis/${run.id}/quality`, "Code Quality"],
+                                  [`/analysis/${run.id}/security`, "Security"],
+                                  [`/analysis/${run.id}/technical-debt`, "Tech Debt"],
+                                  [`/analysis/${run.id}/architecture`, "Architecture"],
+                                  [`/analysis/${run.id}/api`, "API Docs"],
+                                  [`/analysis/${run.id}/database`, "DB Schema"],
+                                  [`/analysis/${run.id}/copilot`, "AI Copilot"],
+                                  [`/analysis/${run.id}/recommendations`, "Modernization"],
+                                  [`/analysis/${run.id}/reports`, "Reports"],
+                                  [`/projects/${projectId}/compare`, "Compare"],
+                                ].map(([href, label]) => (
+                                  <Link
+                                    key={href}
+                                    href={href!}
+                                    className={buttonClasses({ variant: "outline", size: "sm" })}
+                                  >
+                                    {label}
+                                  </Link>
+                                ))}
                               </div>
                             ) : null}
 
@@ -581,7 +585,7 @@ export default function ProjectDetailPage(): React.ReactElement {
                                 {run.detected_languages.map((dl) => (
                                   <Badge
                                     key={dl.id}
-                                    tone={dl.support_tier === "FULL" ? "blue" : "neutral"}
+                                    tone={dl.support_tier === "FULL" ? "success" : "neutral"}
                                   >
                                     {dl.language} ({dl.file_count} files) · {dl.support_tier}
                                     {dl.frameworks.length > 0
@@ -602,7 +606,7 @@ export default function ProjectDetailPage(): React.ReactElement {
               <Card>
                 <CardHeader>
                   <div className="flex items-center gap-2">
-                    <History className="h-4 w-4 text-slate-400" />
+                    <History className="h-4 w-4 text-[#B0B3BC]" aria-hidden="true" />
                     <CardTitle>Project Audit History</CardTitle>
                   </div>
                   <CardDescription>
@@ -611,23 +615,23 @@ export default function ProjectDetailPage(): React.ReactElement {
                 </CardHeader>
                 <CardContent>
                   {historyQuery.isLoading ? (
-                    <p className="text-sm text-slate-400">Loading history...</p>
+                    <Skeleton className="h-20 w-full" />
                   ) : (historyQuery.data?.length ?? 0) === 0 ? (
-                    <p className="text-xs text-slate-500">No events recorded yet.</p>
+                    <p className="text-xs text-[#686B73]">No events recorded yet.</p>
                   ) : (
-                    <div className="divide-y divide-slate-800 rounded-md border border-slate-800">
+                    <div className="max-h-64 divide-y divide-[#2C2D30] overflow-y-auto rounded-[8px] border border-[#2C2D30]">
                       {historyQuery.data?.map((ev) => (
                         <div
                           key={ev.id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs"
                         >
-                          <div>
-                            <span className="font-medium text-slate-200">{ev.action}</span>
-                            <span className="ml-2 text-slate-400">
+                          <div className="min-w-0">
+                            <span className="font-mono font-medium text-[#EFC575]">{ev.action}</span>
+                            <span className="ml-2 break-all text-[#B0B3BC]">
                               {JSON.stringify(ev.details)}
                             </span>
                           </div>
-                          <span className="text-slate-500">
+                          <span className="shrink-0 text-[#686B73] tabular-nums">
                             {new Date(ev.created_at).toLocaleString()}
                           </span>
                         </div>
@@ -643,7 +647,7 @@ export default function ProjectDetailPage(): React.ReactElement {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle>Project Settings</CardTitle>
-                    <Badge tone={project.status === "ACTIVE" ? "green" : "amber"}>
+                    <Badge tone={project.status === "ACTIVE" ? "success" : "warning"}>
                       {project.status}
                     </Badge>
                   </div>
@@ -657,8 +661,11 @@ export default function ProjectDetailPage(): React.ReactElement {
                     className="space-y-3"
                   >
                     <div className="space-y-1">
-                      <label className="text-xs text-slate-400">Project name</label>
+                      <label htmlFor="proj-settings-name" className="text-xs text-[#B0B3BC]">
+                        Project name
+                      </label>
                       <Input
+                        id="proj-settings-name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         disabled={!canEdit}
@@ -666,8 +673,11 @@ export default function ProjectDetailPage(): React.ReactElement {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-slate-400">Description</label>
+                      <label htmlFor="proj-settings-desc" className="text-xs text-[#B0B3BC]">
+                        Description
+                      </label>
                       <Textarea
+                        id="proj-settings-desc"
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         disabled={!canEdit}
@@ -693,16 +703,16 @@ export default function ProjectDetailPage(): React.ReactElement {
                       }
                       disabled={updateMutation.isPending}
                     >
-                      <Archive className="h-4 w-4" />
+                      <Archive className="h-4 w-4" aria-hidden="true" />
                       {project.status === "ACTIVE" ? "Archive Project" : "Restore Project"}
                     </Button>
                   ) : null}
                 </CardContent>
               </Card>
 
-              <Card className="border-rose-900/50">
+              <Card className="border-[#6C3238]">
                 <CardHeader>
-                  <CardTitle className="text-rose-300">Danger Zone</CardTitle>
+                  <CardTitle className="text-[#FF8989]">Danger Zone</CardTitle>
                   <CardDescription>
                     {canDelete
                       ? `Type "${project.name}" to permanently delete this project.`
@@ -715,6 +725,7 @@ export default function ProjectDetailPage(): React.ReactElement {
                     value={confirmDeleteText}
                     onChange={(e) => setConfirmDeleteText(e.target.value)}
                     disabled={!canDelete}
+                    aria-label="Confirm project name for deletion"
                   />
                   <Button
                     variant="danger"
@@ -726,7 +737,7 @@ export default function ProjectDetailPage(): React.ReactElement {
                     }
                     onClick={() => deleteMutation.mutate()}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
                     Delete Project
                   </Button>
                 </CardContent>

@@ -3,17 +3,25 @@
 import * as React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FolderGit2, Layers, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  FolderGit2,
+  GitBranch,
+  Layers,
+  UploadCloud,
+} from "lucide-react";
 import { formatRoleLabel } from "@codemind/shared";
 import {
   Badge,
-  Button,
+  buttonClasses,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
   EmptyState,
+  Skeleton,
   StatusNotice,
 } from "@codemind/ui";
 import { AppShell } from "@/components/app-shell";
@@ -22,143 +30,303 @@ import { apiClient } from "@/lib/api";
 
 export default function DashboardPage(): React.ReactElement {
   const { user } = useAuth();
-  const {
-    data: workspaces = [],
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ["workspaces"],
-    queryFn: () => apiClient.listWorkspaces(),
+  const summaryQuery = useQuery({
+    queryKey: ["navigation-summary"],
+    queryFn: () => apiClient.getNavigationSummary(),
     enabled: Boolean(user),
+    staleTime: 15_000,
   });
 
-  const totalProjects = workspaces.reduce((sum, ws) => sum + ws.project_count, 0);
-  const totalMemberships = workspaces.reduce((sum, ws) => sum + ws.member_count, 0);
+  const data = summaryQuery.data;
+  const workspaces = data?.workspaces ?? [];
+  const projects = data?.recent_projects ?? [];
+  const runs = data?.recent_runs ?? [];
+  const failedRuns = runs.filter((r) => r.status === "FAILED");
+  const isNewAccount = !summaryQuery.isLoading && projects.length === 0 && runs.length === 0;
 
   return (
     <AppShell
-      title="Engineering Overview"
-      subtitle="Workspaces, projects, and tenant security posture"
+      title="Overview"
+      subtitle="Continue recent repository work or start a new static analysis"
       actions={
-        <Link href="/workspaces">
-          <Button size="sm">Manage Workspaces</Button>
+        <Link
+          href="/workspaces"
+          className={buttonClasses({ variant: "primary", size: "sm" })}
+        >
+          Manage Workspaces
         </Link>
       }
     >
       <div className="space-y-6">
         {user && !user.is_verified ? (
           <StatusNotice
-            tone="info"
+            tone="warning"
             title="Email verification pending"
-            message="Verify your email address using a verification token to complete account security setup."
+            message="Confirm your verification token to complete account security setup."
+            action={
+              <Link
+                href="/verify-email"
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                Verify email
+              </Link>
+            }
           />
         ) : null}
 
-        {error ? (
+        {summaryQuery.error ? (
           <StatusNotice
             tone="error"
-            title="Failed to load workspaces"
-            message={error instanceof Error ? error.message : "Unknown error"}
+            title="Failed to load workspace overview"
+            message={
+              summaryQuery.error instanceof Error
+                ? summaryQuery.error.message
+                : "Unable to load summary."
+            }
+            action={
+              <button
+                type="button"
+                onClick={() => void summaryQuery.refetch()}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                Retry
+              </button>
+            }
           />
         ) : null}
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        {isNewAccount ? (
           <Card>
             <CardHeader>
-              <CardDescription>Workspaces</CardDescription>
-              <CardTitle className="text-2xl">{isLoading ? "..." : workspaces.length}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardDescription>Total Projects</CardDescription>
-              <CardTitle className="text-2xl">{isLoading ? "..." : totalProjects}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardDescription>Workspace Seats</CardDescription>
-              <CardTitle className="text-2xl">{isLoading ? "..." : totalMemberships}</CardTitle>
-            </CardHeader>
-          </Card>
-        </div>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Your Workspaces</CardTitle>
+              <CardTitle>Start your first repository analysis</CardTitle>
               <CardDescription>
-                Select a workspace to manage projects, RBAC roles, and AI sharing policy.
+                Follow three steps to inspect architecture, dependencies, security posture, and
+                grounded recommendations. Submitted code is never executed.
               </CardDescription>
-            </div>
-            <Link href="/workspaces">
-              <Button variant="outline" size="sm">
-                View all
-              </Button>
-            </Link>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <p className="text-sm text-slate-400">Loading workspaces...</p>
-            ) : workspaces.length === 0 ? (
-              <EmptyState
-                icon={<Layers className="h-5 w-5" />}
-                title="No workspaces found"
-                description="Create a workspace to organize software repositories and analysis runs."
-                action={
-                  <Link href="/workspaces">
-                    <Button size="sm">Create Workspace</Button>
-                  </Link>
-                }
-              />
-            ) : (
-              <div className="grid gap-3 md:grid-cols-2">
-                {workspaces.map((ws) => (
-                  <Link
-                    key={ws.id}
-                    href={`/workspaces/${ws.id}`}
-                    className="group rounded-lg border border-slate-800 bg-slate-950/60 p-4 transition-colors hover:border-blue-500/40"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h4 className="font-medium text-slate-100 group-hover:text-blue-300">
-                          {ws.name}
-                        </h4>
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-400">
-                          {ws.description ?? "No description"}
-                        </p>
-                      </div>
-                      <Badge tone="blue">{formatRoleLabel(ws.role)}</Badge>
-                    </div>
-                    <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
-                      <span className="flex items-center gap-1.5">
-                        <FolderGit2 className="h-3.5 w-3.5" />
-                        {ws.project_count} projects
-                      </span>
-                      <span className="flex items-center gap-1 text-blue-400">
-                        Open <ArrowRight className="h-3 w-3" />
-                      </span>
-                    </div>
-                  </Link>
-                ))}
+            </CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-3">
+              <div className="rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-4 space-y-2">
+                <span className="font-mono text-xs text-[#EFC575]">01</span>
+                <h4 className="text-sm font-semibold text-[#F5F4EF]">Select a workspace</h4>
+                <p className="text-xs text-[#B0B3BC]">
+                  Your personal workspace is ready ({workspaces[0]?.name ?? "Workspace"}).
+                </p>
+                <Link
+                  href={workspaces[0] ? `/workspaces/${workspaces[0].id}` : "/workspaces"}
+                  className={buttonClasses({ variant: "secondary", size: "sm", className: "mt-2" })}
+                >
+                  Open workspace
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
-            )}
-          </CardContent>
-        </Card>
+              <div className="rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-4 space-y-2">
+                <span className="font-mono text-xs text-[#EFC575]">02</span>
+                <h4 className="text-sm font-semibold text-[#F5F4EF]">Create a project</h4>
+                <p className="text-xs text-[#B0B3BC]">
+                  Group repository snapshots, analyses, comparisons, and reports cleanly.
+                </p>
+              </div>
+              <div className="rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-4 space-y-2">
+                <span className="font-mono text-xs text-[#EFC575]">03</span>
+                <h4 className="text-sm font-semibold text-[#F5F4EF]">Import ZIP or GitHub</h4>
+                <p className="text-xs text-[#B0B3BC]">
+                  Upload a repository archive to generate architecture, quality, and security views.
+                </p>
+                <span className="inline-flex items-center gap-1 pt-1 text-[11px] text-[#B0B3BC]">
+                  <UploadCloud className="h-3.5 w-3.5 text-[#EFC575]" aria-hidden="true" />
+                  JS · TS · Python full AST support
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              <CardTitle>Phase 1 Foundation Active</CardTitle>
-            </div>
-            <CardDescription>
-              Repository ingestion (ZIP &amp; GitHub), static AST analysis, Semgrep/OSV security
-              scanning, and AI Copilot activate sequentially in Phases 2–6. No synthetic analysis
-              data is displayed.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        {failedRuns.length > 0 ? (
+          <StatusNotice
+            tone="error"
+            title={`${failedRuns.length} analysis run(s) need attention`}
+            message={`${failedRuns[0]!.repository_name}: ${
+              failedRuns[0]!.error_message ?? "Stage failed during ingestion."
+            }`}
+            action={
+              <Link
+                href={`/projects/${failedRuns[0]!.project_id}`}
+                className={buttonClasses({ variant: "outline", size: "sm" })}
+              >
+                Inspect project
+              </Link>
+            }
+          />
+        ) : null}
+
+        {summaryQuery.isLoading ? (
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Skeleton className="h-44 lg:col-span-2" />
+            <Skeleton className="h-44" />
+          </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Recent Runs & Continue Work */}
+            <Card className="lg:col-span-8">
+              <CardHeader className="flex flex-row items-center justify-between gap-4">
+                <div>
+                  <CardTitle>Recent Repositories &amp; Runs</CardTitle>
+                  <CardDescription>
+                    Jump directly into completed architecture maps, security findings, or reports.
+                  </CardDescription>
+                </div>
+                <Link
+                  href="/projects"
+                  className={buttonClasses({ variant: "outline", size: "sm" })}
+                >
+                  All projects
+                </Link>
+              </CardHeader>
+              <CardContent>
+                {runs.length === 0 ? (
+                  <EmptyState
+                    icon={<GitBranch className="h-5 w-5" />}
+                    title="No analysis runs yet"
+                    description="Upload a ZIP archive or connect a GitHub repository inside a project to populate engineering intelligence views."
+                    action={
+                      <Link
+                        href={workspaces[0] ? `/workspaces/${workspaces[0].id}` : "/workspaces"}
+                        className={buttonClasses({ variant: "primary", size: "sm" })}
+                      >
+                        Go to Workspace
+                      </Link>
+                    }
+                  />
+                ) : (
+                  <div className="divide-y divide-[#2C2D30] rounded-[8px] border border-[#2C2D30]">
+                    {runs.slice(0, 8).map((run) => (
+                      <div
+                        key={run.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs transition-colors hover:bg-[#1B1D21]/50"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="truncate text-sm font-medium text-[#F5F4EF]">
+                              {run.repository_name}
+                            </span>
+                            <Badge
+                              tone={
+                                run.status === "COMPLETED"
+                                  ? "success"
+                                  : run.status === "FAILED"
+                                    ? "error"
+                                    : "info"
+                              }
+                            >
+                              {run.status === "FAILED" ? (
+                                <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                              ) : null}
+                              {run.status}
+                            </Badge>
+                          </div>
+                          <p className="text-[#B0B3BC]">
+                            {run.project_name} · {run.workspace_name} ·{" "}
+                            <span className="font-mono text-[11px] tabular-nums">
+                              {run.default_branch} · {run.id.slice(0, 8)}
+                            </span>
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {run.status === "COMPLETED" ? (
+                            <>
+                              <Link
+                                href={`/analysis/${run.id}/architecture`}
+                                className={buttonClasses({ variant: "secondary", size: "sm" })}
+                              >
+                                Architecture
+                              </Link>
+                              <Link
+                                href={`/analysis/${run.id}/security`}
+                                className={buttonClasses({ variant: "outline", size: "sm" })}
+                              >
+                                Security
+                              </Link>
+                              <Link
+                                href={`/repositories/${run.repository_id}`}
+                                className={buttonClasses({ variant: "ghost", size: "sm" })}
+                              >
+                                Explorer
+                              </Link>
+                            </>
+                          ) : (
+                            <Link
+                              href={`/projects/${run.project_id}`}
+                              className={buttonClasses({ variant: "outline", size: "sm" })}
+                            >
+                              Open project
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Right Rail: Workspaces */}
+            <Card className="lg:col-span-4">
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <div>
+                  <CardTitle>Workspaces</CardTitle>
+                  <CardDescription>{workspaces.length} accessible</CardDescription>
+                </div>
+                <Link
+                  href="/workspaces"
+                  className={buttonClasses({ variant: "ghost", size: "sm" })}
+                >
+                  View all
+                </Link>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {workspaces.length === 0 ? (
+                  <EmptyState
+                    icon={<Layers className="h-5 w-5" />}
+                    title="No workspaces"
+                    description="Create a workspace to organize projects."
+                    action={
+                      <Link
+                        href="/workspaces"
+                        className={buttonClasses({ variant: "primary", size: "sm" })}
+                      >
+                        Create Workspace
+                      </Link>
+                    }
+                  />
+                ) : (
+                  workspaces.map((ws) => (
+                    <Link
+                      key={ws.id}
+                      href={`/workspaces/${ws.id}`}
+                      className="group block rounded-[8px] border border-[#2C2D30] bg-[#0C0D0F] p-3.5 transition-colors hover:border-[#686B73]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="truncate text-sm font-medium text-[#F5F4EF] group-hover:text-[#EFC575]">
+                          {ws.name}
+                        </span>
+                        <Badge tone="gold">{formatRoleLabel(ws.role)}</Badge>
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between text-xs text-[#B0B3BC] tabular-nums">
+                        <span className="inline-flex items-center gap-1.5">
+                          <FolderGit2 className="h-3.5 w-3.5 text-[#686B73]" aria-hidden="true" />
+                          {ws.project_count} project(s)
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[#EFC575]">
+                          Open <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </Link>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </AppShell>
   );

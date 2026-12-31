@@ -78,6 +78,24 @@ class PlatformSettings(BaseSettings):
     auth_register_max_attempts: int = Field(default=10, alias="AUTH_REGISTER_MAX_ATTEMPTS")
     auth_reset_max_attempts: int = Field(default=5, alias="AUTH_RESET_MAX_ATTEMPTS")
 
+    email_transport: str = Field(default="disabled", alias="EMAIL_TRANSPORT")
+    email_from_address: str = Field(
+        default="no-reply@codemind.local", alias="EMAIL_FROM_ADDRESS"
+    )
+    email_from_name: str = Field(default="CODEMIND AI", alias="EMAIL_FROM_NAME")
+    email_public_app_url: str = Field(
+        default="http://localhost:3000", alias="EMAIL_PUBLIC_APP_URL"
+    )
+    email_capture_dir: str = Field(default="", alias="EMAIL_CAPTURE_DIR")
+    smtp_host: str = Field(default="", alias="SMTP_HOST")
+    smtp_port: int = Field(default=587, alias="SMTP_PORT")
+    smtp_username: str = Field(default="", alias="SMTP_USERNAME")
+    smtp_password: str = Field(default="", alias="SMTP_PASSWORD")
+    smtp_use_tls: bool = Field(default=True, alias="SMTP_USE_TLS")
+    smtp_use_ssl: bool = Field(default=False, alias="SMTP_USE_SSL")
+    smtp_timeout_seconds: float = Field(default=10.0, alias="SMTP_TIMEOUT_SECONDS")
+    smtp_max_retries: int = Field(default=2, alias="SMTP_MAX_RETRIES")
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Parse comma-separated CORS origins into a clean list."""
@@ -164,6 +182,19 @@ class PlatformSettings(BaseSettings):
             "AUTH_LOGIN_MAX_ATTEMPTS": "AUTH_LOGIN_MAX_ATTEMPTS",
             "AUTH_REGISTER_MAX_ATTEMPTS": "AUTH_REGISTER_MAX_ATTEMPTS",
             "AUTH_RESET_MAX_ATTEMPTS": "AUTH_RESET_MAX_ATTEMPTS",
+            "EMAIL_TRANSPORT": "EMAIL_TRANSPORT",
+            "EMAIL_FROM_ADDRESS": "EMAIL_FROM_ADDRESS",
+            "EMAIL_FROM_NAME": "EMAIL_FROM_NAME",
+            "EMAIL_PUBLIC_APP_URL": "EMAIL_PUBLIC_APP_URL",
+            "EMAIL_CAPTURE_DIR": "EMAIL_CAPTURE_DIR",
+            "SMTP_HOST": "SMTP_HOST",
+            "SMTP_PORT": "SMTP_PORT",
+            "SMTP_USERNAME": "SMTP_USERNAME",
+            "SMTP_PASSWORD": "SMTP_PASSWORD",
+            "SMTP_USE_TLS": "SMTP_USE_TLS",
+            "SMTP_USE_SSL": "SMTP_USE_SSL",
+            "SMTP_TIMEOUT_SECONDS": "SMTP_TIMEOUT_SECONDS",
+            "SMTP_MAX_RETRIES": "SMTP_MAX_RETRIES",
         }
         for env_key, field_alias in mapping_keys.items():
             if env_key in source:

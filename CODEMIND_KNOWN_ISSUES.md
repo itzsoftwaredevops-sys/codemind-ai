@@ -6,19 +6,57 @@
    - `docker` (`Docker Desktop`), WSL Linux distros, `psql`, and `redis-cli` are not installed on the local Windows workstation; local dev runs use SQLite + `JOB_DISPATCH_MODE=inline`.
    - **Verified Mitigation:** Live `PostgreSQL 16 + pgvector`, `Redis 7`, and Celery worker execution passed in GitHub Actions Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348) via [`tests/integration/test_live_infra_postgres_celery.py`](./tests/integration/test_live_infra_postgres_celery.py).
 
-2. **SMTP Email Delivery Not Configured (`KI-003`):**
-   - Outbound SMTP/transactional email delivery is not wired yet.
-   - **Mitigation:** Verification and password-reset tokens are SHA-256 hashed in `auth_tokens`. Dev token previews remain strictly gated (`APP_ENV` in `development`/`test` AND `DEV_EXPOSE_AUTH_TOKENS=true`), verified suppressed in `production`.
+2. **External SMTP Email Delivery Not Yet Verified (`KI-003` — Local Implementation & Loopback Verified):**
+   - Provider-independent transactional email service (`email_service.py` + `email_templates.py`, 4 branded HTML/text templates, `disabled`/`memory`/`file`/`smtp` transports with TLS/SSL, timeout, retries, idempotency) is now implemented and **verified locally** via in-process RFC-5321 loopback SMTP and `.eml` file capture (`tests/integration/test_email_workflows.py`, `2/2` passed).
+   - **Remaining Gap:** Real **external SMTP inbox delivery** remains **`NOT VERIFIED`** (`EXT-2`, `₦0` authorized budget, no external credentials configured). Dev token previews stay strictly gated (`APP_ENV` in `development`/`test` AND `DEV_EXPOSE_AUTH_TOKENS=true`).
 
 3. **`semgrep` & `osv-scanner` Unavailable on Native Windows Host (`KI-005`):**
    - Neither native binary is installed on the local Windows host (`Semgrep` CLI targets Linux/macOS/WSL).
    - **Verified Mitigation:** `infrastructure/docker/worker.Dockerfile` installs `semgrep` (`1.188.0`) and `osv-scanner` (`2.7.1`) under non-root user `codemind`, verified against positive & clean negative control repos in CI Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348). Missing binaries transparently report `TOOL_UNAVAILABLE`.
 
-4. **Remaining Frontend Dependency Advisory (`KI-007`):**
-   - `pnpm audit --prod` reports `1 high` vulnerability in `zod < 4.6.6` (`GHSA-mrhx-c7xc-m3w5`); `zod@^3.24.2` is retained until a planned `zod@4` migration across `@codemind/shared` and `@codemind/web`. Backend Pydantic constraints validate all input payloads independently.
+4. **JS Dependency Advisories Fully Cleared; ESLint 9 Deprecation Noted (`KI-007` — RESOLVED):**
+   - **Resolved in Stage 11B.2:** Upgraded `zod` `3.25.76 -> 4.6.7`, clearing `GHSA-mrhx-c7xc-m3w5` (`High`).
+   - **Resolved in Stage 11B.2.1 (`fc796e6`):** Pinned repository `packageManager` to `pnpm@12.31.0`, clearing `GHSA-jg5c-8mvg-5wph` / `CVE-2026-145650` (`Critical`).
+   - **Resolved in Stage 11B.3.1:** Added version-scoped overrides in `pnpm-workspace.yaml` (`minimatch@^11.0.0: ">=11.0.25"` -> `11.0.31`, `@isaacs/nonrecursive-glob-match@^1.1.0: ">=1.1.11"` -> `1.1.14`, `js-yaml@^4.0.0: ">=4.3.3 <5.0.0"` -> `4.3.3`, preserving `minimatch@3.1.5`). **Both `pnpm audit --prod --json` (`98` pkgs) and full `pnpm audit --json` (`449` pkgs) now exit `0` with `0/0/0/0/0`.**
+   - **Informational Notice:** `pnpm 12.31.0` reports `eslint@9.39.5` is deprecated (non-security; address during a future Next.js 16 migration). *(Workstation global `pnpm` remains `12.8.1` outside repo scope.)*
 
 5. **Local `gcloud` & `docker` CLI Absence + Pending Cloud Provisioning (`KI-008`):**
-   - Neither `gcloud` CLI nor `docker` Desktop is installed on the local Windows workstation, and billable Stage 11C GCP/Firebase resources have not yet been provisioned (awaiting explicit owner authorization). Deployment templates, `firebase.json`, `apphosting.yaml`, and staging scripts (`scripts/gcp/deploy_staging.sh`, `.github/workflows/deploy-gcp-staging.yml`) are prepared for execution via Cloud Shell or GitHub Actions WIF once authorized.
+   - Neither `gcloud` CLI nor `docker` Desktop is installed on the local Windows workstation, and billable Stage 11C GCP/Firebase resources have not yet been provisioned (**PAUSED BY OWNER, ₦0 authorized**). Deployment templates, `firebase.json`, `apphosting.yaml`, and staging scripts (`scripts/gcp/deploy_staging.sh`, `.github/workflows/deploy-gcp-staging.yml`) are prepared for execution via Cloud Shell or GitHub Actions WIF once authorized.
+
+6. **Windows Native `NEXT_OUTPUT_STANDALONE=true` Symlink `EPERM` (`KI-009` — Portable Package Verified):**
+   - Running `next build` with `NEXT_OUTPUT_STANDALONE=true` on Windows without Developer Mode/elevated symlink privileges logs `EPERM: operation not permitted, symlink` while tracing pnpm virtual stores.
+   - **Stage 11B.2 Mitigation (Verified):** Added `outputFileTracingRoot` in `apps/web/next.config.ts` plus zero-symlink portable packager [`scripts/package_web_portable.mjs`](./scripts/package_web_portable.mjs) & [`scripts/verify_portable_web.mjs`](./scripts/verify_portable_web.mjs), verified passing in an isolated temp directory (`symlinkCount: 0`, HTTP `200` on all `12` runtime/proxy checks, zero `DEP0190`; see `docs/deployment/WINDOWS_PORTABLE_BUILD.md`).
+
+7. **Python `langsmith` Upstream Deprecation Warnings (`KI-012` — Low / Upstream):**
+   - `pytest` emits `17` `DeprecationWarning` messages from `.venv/Lib/site-packages/langsmith/_internal/_beta_decorator.py:92` (`asyncio.iscoroutinefunction` deprecated on Python `3.14.5`, slated for removal in Python `3.16`). First-party Alembic (`path_separator = os`) and Starlette `422` (`HTTP_422_UNPROCESSABLE_CONTENT`) warnings were eliminated (total Python warnings `39 -> 17`).
+
+8. **Transitive Python Advisories With No Published Upstream Fix (`KI-013` — OPEN, Temporarily Accepted / Actively Monitored):**
+   - Isolated `pip-audit 2.10.1` (`107` evaluated) + direct `api.osv.dev` check on `packaging==26.4` (`0` advisories) accounted for all `108/108` non-editable packages (`0` direct runtime advisories, `0` dev QA advisories, `1` editable excluded). Reported `9` entries (`5` distinct advisories) across `2` transitive packages with no published PyPI fix as of `2026-12-31`:
+     - `orjson==3.13.0` (transitive via `langgraph-checkpoint`/`langsmith`, `4` unique CVEs: `CVE-2026-111182`, `CVE-2026-111186`, `CVE-2026-111189`, `CVE-2026-120506`; `PYSEC-2026-4406` references upstream git commit `506b3fa44aee9c6e2eb09255270a7d40a5fd5e45`, no PyPI release `> 3.13.0`): API routes do not use `ORJSONResponse` directly.
+     - `pillow==13.0.0` (transitive via `fpdf2`, `CVE-2026-137940` / `GHSA-rr9w-vmjp-9cg9`; `13.1.0` not yet on PyPI): `ImageMath` `INT32_MIN / -1` crash on crafted mode-`I` TIFF; CODEMIND AI generates PDFs strictly from internal text/tables and never processes untrusted TIFFs or calls `ImageMath`.
+   - **Recorded Owner Disposition ([`docs/security/KI_013_RISK_DISPOSITION.md`](./docs/security/KI_013_RISK_DISPOSITION.md)):** Owner **Abdulganiyyu Mustapha Muhammad** recorded **Option 1 — Temporary Monitored Risk Acceptance** on **`2026-12-31`**, expiring **`2027-01-30`** (30 days unless renewed or resolved sooner). Scope is strictly academic submission, local development, and controlled private-beta preparation — **NOT** public production deployment or unrestricted onboarding. These findings remain **OPEN / NOT RESOLVED** and unsuppressed, with `tests/unit/test_dependency_safety_controls.py` active and a fresh dependency audit required before public launch.
+
+---
+
+## Resolved in Stage 11B.2 (Verified 2026-12-30)
+
+- **`KI-007` (`zod` High Advisory `GHSA-mrhx-c7xc-m3w5`):** Upgraded to `zod 4.6.7`, migrated 12 `z.record(...)` calls, verified `4/4` schema tests and `typecheck:web`.
+- **`KI-010` (ER Diagram Edge Label Spacing & Skip-Row Crossing):** Upgraded `er-diagram-flow.tsx` with `ErEntityNode`, `430×310` grid (`158px` channel), bordered label pills, and `ErSkipArcEdge` so non-adjacent same-row edges arc cleanly below/above intermediate cards (`sparse`/`medium`/`dense`/`mobile` verified).
+- **`KI-011` (`7` ESLint `@next/next/no-img-element` Warnings):** Introduced `<BrandImage />` (`next/image` `unoptimized`), achieving `0` ESLint warnings and `0` errors with byte-exact SHA-256 identity preserved.
+- **Landing Layout Shifts (`CLS = 0.099 -> 0.0012`):** Reserved hero header/summary/excerpt heights, balanced 2-line `lg:text-[52px]` headline, `items-start` grid alignment, and single-row `lg:flex-nowrap` step bar (`reducedMotionCls: 0.1125 -> 0.0012`).
+- **Node `DEP0190` Warnings:** Eliminated `shell: true` with args arrays across `verify_prod_smoke.mjs`, `verify_responsive_ui.mjs`, `benchmark_web_vitals.mjs`, and `package_web_portable.mjs`.
+
+---
+
+## Resolved in Local Redesign & Functional Parity Pass (Verified 2026-12-30)
+
+- **Express Inline Callback Handler Name (`api_extractor.py`):** Fixed regex tail parsing so `(req, res) =>` emits `"<inline>"` instead of `"res"`.
+- **Snapshot Diff Missing-Scanner Safety (`commit_diff.py`):** Findings owned by a scanner `EXECUTED` in base but missing/`TOOL_UNAVAILABLE`/`ERROR` in target now report as `unassessed_findings` (`INCOMPARABLE`), never `resolved_findings`.
+- **Anonymous Unknown `/modules/[slug]` Redirect:** Switched unknown slugs to call Next.js `notFound()` directly instead of wrapping in `<AppShell>` (which redirected unauthenticated visitors to `/login`).
+- **Cross-Account Query Cache Leak (`providers.tsx`):** Now calls `queryClient.clear()` on logout and user switch.
+- **Responsive Overflows & Architecture MiniMap Overlap:** Fixed `audit.ts` node label width, `/` `320–390px` and Explorer `320–768px` horizontal overflows (`0` overflows across `320–1920px`), MiniMap overlap, and added `FitOnResize`.
+- **Workspace Rename & Member Role Controls:** Added Workspace Settings rename/description form and inline member role `<Select>` in `/workspaces/[workspaceId]`.
+- **Bounded Navigation Summary & Editorial PDF:** Added `GET /api/v1/workspaces/navigation-summary` (eliminating N×M fan-out) and upgraded `assessment_report.py` PDF to white-page editorial layout with page numbering and scope/limitation banner.
 
 ---
 
