@@ -115,3 +115,38 @@ This document records **only actually executed tests, linters, type checks, and 
 | Visual & Responsive Audit | `node scripts/verify_responsive_ui.mjs` | PASS (exit 0) | `0` horizontal overflows across `320×640` through `1920×1080`; lab `LCP = 796 ms`, `CLS = 0`, `jsTransfer = 169,782 B` (`562,638 B` decoded) |
 | Brand Asset Integrity | `.\.venv\Scripts\python.exe -m pytest tests/unit/test_brand_assets_integrity.py -v` | PASS (exit 0) | Verified exact SHA-256 byte-for-byte identity for all 3 original WebP marks & lowercase runtime copies plus valid PNG/ICO headers |
 | Diff Hygiene | `git diff --check` | PASS (exit 0) | Zero whitespace/conflict marker errors |
+
+---
+
+## Latest Run: Stage 11B.2 Local Remediation & Verification Suite (Unstaged)
+
+- **Date:** 2026-12-30
+- **Branch / Base HEAD:** `feat/codemind-ui-functional-parity` (`53e51b607c16ebe5fa37ea2acdee053adf141e16`, tree `eb38889197af177d97d4ce7af896ab810abc6a66`, **zero staged / zero committed**)
+- **Environment:** Windows, Python `3.14.5` (`.venv`), Node.js `v24.19.0`, pnpm `12.8.1`, Chrome `159.0.8154.113`, Playwright `1.65.2`
+
+| Check | Command | Exit Code | Observed Result & Scope |
+| :--- | :--- | :---: | :--- |
+| Monorepo & Hygiene | `.\.venv\Scripts\python.exe scripts/verify_env.py` | `0` | `Verified 20 directories and 29 files.` |
+| Python Lint | `.\.venv\Scripts\ruff.exe check .` | `0` | `All checks passed!` |
+| Python Type Check | `.\.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src` | `0` | `Success: no issues found in 109 source files` |
+| Python Unit & Integration Suite | `.\.venv\Scripts\python.exe -m pytest tests -v` | `0` | **`81 passed, 1 skipped, 17 warnings in 40.58s`** (includes new `test_email_workflows.py` `2/2` loopback SMTP + file capture + revocation; `1` skipped = `test_live_infra_postgres_celery.py`; all `17` warnings upstream `langsmith`) |
+| Brand & Sample Provenance | `.\.venv\Scripts\python.exe -m pytest tests/unit/test_brand_assets_integrity.py tests/unit/test_public_sample_provenance.py -v` | `0` | `4 passed, 17 warnings in 4.46s`; exact SHA-256 confirmed for all 11 brand/icon files |
+| Shared Zod v4 Schema Tests | `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | **`4/4 passed`** (`445.5 ms`; Node `MODULE_TYPELESS_PACKAGE_JSON` warning disclosed) |
+| Frontend Dependency Audit | `pnpm audit --prod --json` | `1` | `info: 0, low: 0, moderate: 0, high: 0` (`GHSA-mrhx-c7xc-m3w5` cleared); `critical: 1` (`GHSA-jg5c-8mvg-5wph` on global CLI `pnpm 12.8.1`, non-runtime) |
+| Frontend Type Check | `pnpm run typecheck:web` | `0` | Strict `tsc --noEmit` across `@codemind/shared`, `@codemind/ui`, `@codemind/web` |
+| Frontend Lint | `pnpm run lint:web` | `0` | **`✔ No ESLint warnings or errors`** (`0` errors, `0` warnings; `next lint` deprecation noted) |
+| Frontend Production Build | `pnpm run build:web` | `0` | Next.js `15.5.29` compiled `37` routes (`/` `10.6 kB` / `145 kB` First Load JS) |
+| Production Smoke Test | `node scripts/verify_prod_smoke.mjs` | `0` | `PROD_SMOKE_OK`, zero `DEP0190`, HTTP `200` on `/`, chunks, brand assets, `favicon.ico`, proxied `/ready` & `/capabilities` |
+| Portable Windows Package | `node scripts/verify_portable_web.mjs` | `0` | `PORTABLE_VERIFY_OK`, `strategy: "resolved-closure-copy"`, **`symlinkCount: 0`**, zero `DEP0190`, all `12` isolated temp-dir HTTP `200` checks passed |
+| Responsive UI Audit | `node scripts/verify_responsive_ui.mjs` | `0` | `RESPONSIVE_VERIFY_OK`, `overflowCount: 0`, `pageErrorCount: 0`, `failedReqCount: 0`, `cls: 0.0012`, `lcpMs: 940` |
+| Web Vitals Benchmark | `node scripts/benchmark_web_vitals.mjs --label=after` | `0` | Desktop LCP median `380 ms` (`max 960 ms`), CLS **`0.0012`** (from `0.099`); Mobile LCP median `360 ms` (`max 408 ms`), CLS **`0`**; Reduced-Motion CLS **`0.0012`** (from `0.1125`); `0` post-idle shifts/mutations |
+| ER Multi-Density Check | `node tmp/ux-evidence/stage-11b-2/verify_er_densities.mjs` | `0` | `ER_DENSITY_VERIFY_OK`: `sparse` (`2`/`1`), `medium` (`3`/`2`), `dense` (`8`/`7`), exact graph-to-table equivalence, `mobileOverflow: false` |
+| Playwright Browser E2E | `pnpm run test:e2e` | `0` | **`4 passed (5.0m)`** across Workflows `0`, `A`, `B-F`, `G` |
+
+### Not Verified Locally in Stage 11B.2
+- External SMTP inbox delivery (`KI-003` / `EXT-2` — `₦0` budget, no credentials).
+- Live LLM provider API calls (Gemini/Claude/OpenAI — `httpx.MockTransport` contract tests only).
+- Live GitHub OAuth / remote zipball imports (`mocked` SSRF/contract checks only).
+- Live PostgreSQL `pgvector`, Redis, Celery, `Semgrep`, and `OSV-Scanner` on this Windows host (historically verified on Linux in GitHub Actions Run `47128551348`; **not** re-run on the Stage 11B.2 candidate).
+- Python `pip-audit` / `safety` scan (neither package installed in `.venv`).
+- Cloud provisioning / Firebase Blaze / GCP deployment (`EXT-1` — paused by owner, `₦0` authorized).

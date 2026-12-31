@@ -6,28 +6,37 @@
    - `docker` (`Docker Desktop`), WSL Linux distros, `psql`, and `redis-cli` are not installed on the local Windows workstation; local dev runs use SQLite + `JOB_DISPATCH_MODE=inline`.
    - **Verified Mitigation:** Live `PostgreSQL 16 + pgvector`, `Redis 7`, and Celery worker execution passed in GitHub Actions Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348) via [`tests/integration/test_live_infra_postgres_celery.py`](./tests/integration/test_live_infra_postgres_celery.py).
 
-2. **SMTP Email Delivery Not Configured (`KI-003`):**
-   - Outbound SMTP/transactional email delivery is not wired yet.
-   - **Mitigation:** Verification and password-reset tokens are SHA-256 hashed in `auth_tokens`. Dev token previews remain strictly gated (`APP_ENV` in `development`/`test` AND `DEV_EXPOSE_AUTH_TOKENS=true`), verified suppressed in `production`.
+2. **External SMTP Email Delivery Not Yet Verified (`KI-003` — Local Implementation & Loopback Verified):**
+   - Provider-independent transactional email service (`email_service.py` + `email_templates.py`, 4 branded HTML/text templates, `disabled`/`memory`/`file`/`smtp` transports with TLS/SSL, timeout, retries, idempotency) is now implemented and **verified locally** via in-process RFC-5321 loopback SMTP and `.eml` file capture (`tests/integration/test_email_workflows.py`, `2/2` passed).
+   - **Remaining Gap:** Real **external SMTP inbox delivery** remains **`NOT VERIFIED`** (`EXT-2`, `₦0` authorized budget, no external credentials configured). Dev token previews stay strictly gated (`APP_ENV` in `development`/`test` AND `DEV_EXPOSE_AUTH_TOKENS=true`).
 
 3. **`semgrep` & `osv-scanner` Unavailable on Native Windows Host (`KI-005`):**
    - Neither native binary is installed on the local Windows host (`Semgrep` CLI targets Linux/macOS/WSL).
    - **Verified Mitigation:** `infrastructure/docker/worker.Dockerfile` installs `semgrep` (`1.188.0`) and `osv-scanner` (`2.7.1`) under non-root user `codemind`, verified against positive & clean negative control repos in CI Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348). Missing binaries transparently report `TOOL_UNAVAILABLE`.
 
-4. **Remaining Frontend Dependency Advisory (`KI-007`):**
-   - `pnpm audit --prod` reports `1 high` vulnerability in `zod < 4.6.6` (`GHSA-mrhx-c7xc-m3w5`); `zod@^3.24.2` is retained until a planned `zod@4` migration across `@codemind/shared` and `@codemind/web`. Backend Pydantic constraints validate all input payloads independently.
+4. **Residual Global `pnpm` CLI Advisory (`KI-007` — `zod` High Advisory RESOLVED):**
+   - **Resolved in Stage 11B.2:** Upgraded `zod` `^3.24.2` (`3.25.76`) -> `^4.6.6` (`4.6.7`) and migrated all 12 `z.record(...)` calls in `packages/shared/src/index.ts`. `GHSA-mrhx-c7xc-m3w5` is **CLEARED** (`pnpm audit --prod --json`: `info: 0, low: 0, moderate: 0, high: 0`).
+   - **Remaining CLI Advisory:** `pnpm audit --prod --json` reports `1 critical` advisory in global CLI tooling `pnpm 12.8.1` (`GHSA-jg5c-8mvg-5wph`, `>=12.0.0 <12.10.0`, path `packageManagerDependencies>pnpm` — **not** shipped in application runtime bundles). Global `pnpm` cannot be modified inside Stage 11B.2 boundaries; owner upgrade command: `npm install -g pnpm@12.10.0` (or `pnpm self-update`).
 
 5. **Local `gcloud` & `docker` CLI Absence + Pending Cloud Provisioning (`KI-008`):**
    - Neither `gcloud` CLI nor `docker` Desktop is installed on the local Windows workstation, and billable Stage 11C GCP/Firebase resources have not yet been provisioned (**PAUSED BY OWNER, ₦0 authorized**). Deployment templates, `firebase.json`, `apphosting.yaml`, and staging scripts (`scripts/gcp/deploy_staging.sh`, `.github/workflows/deploy-gcp-staging.yml`) are prepared for execution via Cloud Shell or GitHub Actions WIF once authorized.
 
-6. **Windows `NEXT_OUTPUT_STANDALONE=true` Symlink `EPERM` (`KI-009`):**
-   - Running `next build` with `NEXT_OUTPUT_STANDALONE=true` on Windows without Developer Mode/elevated symlink privileges logs `EPERM: operation not permitted, symlink` warnings while copying pnpm-linked packages into `.next/standalone`. `next.config.ts` therefore gates standalone output behind `NEXT_OUTPUT_STANDALONE === "true" || Boolean(process.env.FIREBASE_APP_HOSTING)`, keeping Linux container/App Hosting builds standalone while local Windows builds stay clean.
+6. **Windows Native `NEXT_OUTPUT_STANDALONE=true` Symlink `EPERM` (`KI-009` — Portable Package Verified):**
+   - Running `next build` with `NEXT_OUTPUT_STANDALONE=true` on Windows without Developer Mode/elevated symlink privileges logs `EPERM: operation not permitted, symlink` while tracing pnpm virtual stores.
+   - **Stage 11B.2 Mitigation (Verified):** Added `outputFileTracingRoot` in `apps/web/next.config.ts` plus zero-symlink portable packager [`scripts/package_web_portable.mjs`](./scripts/package_web_portable.mjs) & [`scripts/verify_portable_web.mjs`](./scripts/verify_portable_web.mjs), verified passing in an isolated temp directory (`symlinkCount: 0`, HTTP `200` on all `12` runtime/proxy checks, zero `DEP0190`; see `docs/deployment/WINDOWS_PORTABLE_BUILD.md`).
 
-7. **Minor Visual Polish Note — ER Diagram Edge Label Spacing (`KI-010`):**
-   - In `/analysis/[runId]/database` (`tmp/ux-evidence/after/database-1440x900.png`), the `"declared FK"` edge label sits slightly close to the `invoices` table box on a 3-column layout. Purely cosmetic; table view and inspector display full relationship details clearly.
+7. **Python `langsmith` Upstream Deprecation Warnings (`KI-012` — Low / Upstream):**
+   - `pytest` emits `17` `DeprecationWarning` messages from `.venv/Lib/site-packages/langsmith/_internal/_beta_decorator.py:92` (`asyncio.iscoroutinefunction` deprecated on Python `3.14.5`, slated for removal in Python `3.16`). First-party Alembic (`path_separator = os`) and Starlette `422` (`HTTP_422_UNPROCESSABLE_CONTENT`) warnings were eliminated (total Python warnings `39 -> 17`).
 
-8. **ESLint `@next/next/no-img-element` Warnings on Local Brand Assets (`KI-011`):**
-   - `next lint` reports `7` warnings on intentional `<img>` tags for pre-optimized byte-exact local WebP brand assets (`icon.webp`, `logo.webp`, `cover-banner.webp`) to preserve SHA-256 identity without runtime image optimization overhead.
+---
+
+## Resolved in Stage 11B.2 (Verified 2026-12-30)
+
+- **`KI-007` (`zod` High Advisory `GHSA-mrhx-c7xc-m3w5`):** Upgraded to `zod 4.6.7`, migrated 12 `z.record(...)` calls, verified `4/4` schema tests and `typecheck:web`.
+- **`KI-010` (ER Diagram Edge Label Spacing & Skip-Row Crossing):** Upgraded `er-diagram-flow.tsx` with `ErEntityNode`, `430×310` grid (`158px` channel), bordered label pills, and `ErSkipArcEdge` so non-adjacent same-row edges arc cleanly below/above intermediate cards (`sparse`/`medium`/`dense`/`mobile` verified).
+- **`KI-011` (`7` ESLint `@next/next/no-img-element` Warnings):** Introduced `<BrandImage />` (`next/image` `unoptimized`), achieving `0` ESLint warnings and `0` errors with byte-exact SHA-256 identity preserved.
+- **Landing Layout Shifts (`CLS = 0.099 -> 0.0012`):** Reserved hero header/summary/excerpt heights, balanced 2-line `lg:text-[52px]` headline, `items-start` grid alignment, and single-row `lg:flex-nowrap` step bar (`reducedMotionCls: 0.1125 -> 0.0012`).
+- **Node `DEP0190` Warnings:** Eliminated `shell: true` with args arrays across `verify_prod_smoke.mjs`, `verify_responsive_ui.mjs`, `benchmark_web_vitals.mjs`, and `package_web_portable.mjs`.
 
 ---
 

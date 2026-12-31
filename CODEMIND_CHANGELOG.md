@@ -2,6 +2,16 @@
 
 All notable changes across development phases are documented in this file.
 
+## [Unreleased — Stage 11B.2 Local Remediation & Verification] (`feat/codemind-ui-functional-parity`, unstaged over `53e51b6`)
+
+### Changed, Added & Fixed (Local Only — Zero Staging/Commits/Push/Deploy, ₦0 Authorized)
+- **Dependency Remediation (`KI-007`):** Upgraded `zod` `^3.24.2` (`3.25.76`) -> `^4.6.6` (`4.6.7`) in `packages/shared/package.json` & `apps/web/package.json`, migrated 12 `z.record(...)` calls in `packages/shared/src/index.ts`, added `tests/unit/test_shared_zod_schemas.mjs` (`4/4` pass), and cleared `GHSA-mrhx-c7xc-m3w5` (`pnpm audit --prod --json`: `0` high/moderate/low/info; residual global CLI `pnpm 12.8.1` `GHSA-jg5c-8mvg-5wph` documented in `docs/audit/STAGE_11B_2_DEPENDENCY_REVIEW.md`).
+- **Windows Portable Production Package (`KI-009`):** Added `outputFileTracingRoot` in `apps/web/next.config.ts`, `scripts/package_web_portable.mjs` (`resolved-closure-copy`, zero `shell: true`), and `scripts/verify_portable_web.mjs` (`symlinkCount: 0`, isolated OS temp dir HTTP `200` verification).
+- **Transactional Email & Local SMTP (`KI-003`):** Added `EMAIL_*`/`SMTP_*` env settings, `email_templates.py` (4 branded HTML/text templates), and `email_service.py` (`disabled`, `memory`, `file`, `smtp` with TLS/SSL, timeout, retry, idempotency); wired into `auth_service.py`, `workspace_service.py`, and `/forgot-password` `?token=` prefill; verified locally via `tests/integration/test_email_workflows.py` (external SMTP delivery remains `NOT VERIFIED`).
+- **Performance & Layout Stability:** Added `scripts/benchmark_web_vitals.mjs` (5 cold desktop + 5 cold mobile runs, shift attribution); fixed font-swap wrap shifts in `page.tsx` (`items-start`, `lg:text-[52px]`, `lg:min-h-[116px]`, `min-h-[78px]`) and `public-hero-trace.tsx` (single-row `lg:flex-nowrap` step bar, reserved heights), cutting Desktop CLS `0.099 -> 0.0012` (`-98.8%`) and Reduced-Motion CLS `0.1125 -> 0.0012` (`-98.9%`).
+- **ER Diagram & Brand Lint Polish (`KI-010`, `KI-011`):** Refined `er-diagram-flow.tsx` with `ErEntityNode`, `430×310` grid spacing, bordered pill labels, and custom `ErSkipArcEdge` so non-adjacent same-row edges route cleanly beneath intermediate cards; introduced `<BrandImage />` (`next/image` `unoptimized`) across 7 brand marks, achieving `0` ESLint warnings and `0` errors while preserving byte-exact WebP SHA-256 digests.
+- **Deprecation Cleanup:** Added `path_separator = os` in `apps/api/alembic.ini`, migrated Starlette `HTTP_422_UNPROCESSABLE_ENTITY` -> `HTTP_422_UNPROCESSABLE_CONTENT`, and removed `shell: true` (`DEP0190`) from `verify_prod_smoke.mjs`, `verify_responsive_ui.mjs`, `benchmark_web_vitals.mjs`, and `package_web_portable.mjs` (Python warnings `39 -> 17`, all remaining upstream `langsmith`).
+
 ## [Unreleased — Local Cinematic Redesign & Functional Parity] (`feat/codemind-ui-functional-parity`, 4 local commits)
 
 ### Added, Fixed & Verified (Local Only — Deployment PAUSED, ₦0 Authorized)
