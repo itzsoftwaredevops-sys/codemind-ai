@@ -231,10 +231,18 @@ def run_verification(*, repo_url: str, ref: str) -> dict[str, Any]:
             results["checks"]["intelligence"] = {
                 "architecture_nodes": len(arch_data.get("nodes", [])),
                 "architecture_edges": len(arch_data.get("edges", [])),
-                "dependency_records": len(deps_data.get("dependencies", [])),
-                "internal_edges": len(deps_data.get("internal_edges", [])),
+                "declared_dependencies": len(deps_data.get("declared_dependencies", [])),
+                "dependency_nodes": len(deps_data.get("nodes", [])),
+                "dependency_edges": len(deps_data.get("edges", [])),
+                "circular_dependencies": len(deps_data.get("circular_dependencies", [])),
+                "max_dependency_depth": deps_data.get("max_dependency_depth", 0),
+                "coupling_hotspots": len(deps_data.get("coupling_hotspots", [])),
                 "security_findings": len(sec_data.get("findings", [])),
-                "scanner_coverage": sec_data.get("coverage", {}),
+                "scanner_statuses": [
+                    {"scanner": s.get("scanner"), "status": s.get("status")}
+                    for s in sec_data.get("scanners", [])
+                    if isinstance(s, dict)
+                ],
                 "technical_debt_items": len(debt.json()["data"].get("items", [])),
                 "api_endpoints": len(apis.json()["data"].get("endpoints", [])),
                 "db_entities": len(dbs.json()["data"].get("entities", [])),

@@ -107,6 +107,40 @@ def test_github_connector_ref_validation_redirect_guard_and_rate_limit(tmp_path:
         conn_rl.fetch_repository("owner/demo")
     assert exc_info.value.code == "GITHUB_AUTH_FAILED"
 
+    # Transient TransportError retry recovers cleanly on download_zipball
+    zip_bytes = _make_sample_zipball()
+    dl_attempts = {"n": 0}
+
+    def flaky_zip_handler(request: httpx.Request) -> httpx.Response:
+        dl_attempts["n"] += 1
+        if dl_attempts["n"] == 1:
+            raise httpx.ReadTimeout("simulated transient timeout")
+        return httpx.Response(200, content=zip_bytes, headers={"Content-Type": "application/zip"})
+
+    dest_ok = tmp_path / "recovered.zip"
+    conn_flaky = GitHubConnector(transport=httpx.MockTransport(flaky_zip_handler), max_retries=2)
+    conn_flaky.download_zipball("owner/demo", "main", dest_ok)
+    assert dest_ok.is_file() and dest_ok.stat().st_size == len(zip_bytes)
+    assert not dest_ok.with_name("recovered.zip.part").exists()
+    assert dl_attempts["n"] == 2
+
+    # ARCHIVE_TOO_LARGE cleans up .part file
+    dest_big = tmp_path / "too_big.zip"
+    conn_big = GitHubConnector(transport=_mock_github_transport(zip_bytes))
+    with pytest.raises(GitHubConnectorError) as big_exc:
+        conn_big.download_zipball("owner/demo", "main", dest_big, max_bytes=16)
+    assert big_exc.value.code == "ARCHIVE_TOO_LARGE"
+    assert not dest_big.exists() and not dest_big.with_name("too_big.zip.part").exists()
+
+    # Cancellation cleans up .part file
+    dest_cancel = tmp_path / "cancelled.zip"
+    with pytest.raises(GitHubConnectorError) as cancel_exc:
+        conn_big.download_zipball(
+            "owner/demo", "main", dest_cancel, cancel_check=lambda: True
+        )
+    assert cancel_exc.value.code == "GITHUB_DOWNLOAD_CANCELLED"
+    assert not dest_cancel.exists() and not dest_cancel.with_name("cancelled.zip.part").exists()
+
 
 def test_github_inspect_connect_restart_reanalyze_and_duplicate_behavior(
     tmp_path: Path,
@@ -172,6 +206,12 @@ def test_github_inspect_connect_restart_reanalyze_and_duplicate_behavior(
             headers=hdrs,
         ).json()["data"]["id"]
 
+        proj2_id = client.post(
+            f"/api/v1/workspaces/{ws_id}/projects",
+            json={"name": "GH Project 2"},
+            headers=hdrs,
+        ).json()["data"]["id"]
+
         import uuid as _uuid
 
         sf = get_session_factory()
@@ -193,6 +233,7 @@ def test_github_inspect_connect_restart_reanalyze_and_duplicate_behavior(
             for task in bg1.tasks:
                 task.func(*task.args, **task.kwargs)
 
+            # C1a: Same project + URL + ref REUSES Repository record, creates new AnalysisRun
             bg2 = BackgroundTasks()
             res2 = connect_github_repository(
                 db=db,
@@ -209,10 +250,67 @@ def test_github_inspect_connect_restart_reanalyze_and_duplicate_behavior(
             for task in bg2.tasks:
                 task.func(*task.args, **task.kwargs)
 
+            # C1b: Same project + URL + DIFFERENT ref creates distinct Repository record
+            bg3 = BackgroundTasks()
+            res3 = connect_github_repository(
+                db=db,
+                user=user,
+                project_id=_uuid.UUID(proj_id),
+                payload=GitHubConnectRequest(
+                    repo_url="https://github.com/owner/demo", branch="main"
+                ),
+                background_tasks=bg3,
+                settings=settings,
+                ip_address="127.0.0.1",
+                transport=transport,
+            )
+            for task in bg3.tasks:
+                task.func(*task.args, **task.kwargs)
+
+            # C1c: DIFFERENT project + same URL + ref creates distinct Repository record
+            bg4 = BackgroundTasks()
+            res4 = connect_github_repository(
+                db=db,
+                user=user,
+                project_id=_uuid.UUID(proj2_id),
+                payload=GitHubConnectRequest(
+                    repo_url="https://github.com/owner/demo", branch="a" * 40
+                ),
+                background_tasks=bg4,
+                settings=settings,
+                ip_address="127.0.0.1",
+                transport=transport,
+            )
+            for task in bg4.tasks:
+                task.func(*task.args, **task.kwargs)
+
         repo_id = str(res1.repository.id)
         run_id = str(res1.analysis_run.id)
-        # Current contract creates a distinct Repository record on repeat import
-        assert res2.repository.id != res1.repository.id
+        run2_id = str(res2.analysis_run.id)
+        # C1 assertions: reuse same repo on identical import, preserve both runs
+        assert res2.repository.id == res1.repository.id
+        assert run2_id != run_id
+        # Different ref or different project remain isolated
+        assert res3.repository.id != res1.repository.id
+        assert res4.repository.id != res1.repository.id
+
+        runs_list = client.get(f"/api/v1/projects/{proj_id}/analysis-runs", headers=hdrs)
+        assert runs_list.status_code == 200
+        assert {run_id, run2_id}.issubset({r["id"] for r in runs_list.json()["data"]})
+
+        # C3 assertion: canonical DependenciesPayloadOut keys match API & frontend contract
+        deps_resp = client.get(f"/api/v1/analysis-runs/{run_id}/dependencies", headers=hdrs)
+        assert deps_resp.status_code == 200
+        deps_data = deps_resp.json()["data"]
+        for key in (
+            "declared_dependencies",
+            "nodes",
+            "edges",
+            "circular_dependencies",
+            "max_dependency_depth",
+            "coupling_hotspots",
+        ):
+            assert key in deps_data
 
         run_detail = client.get(f"/api/v1/analysis-runs/{run_id}", headers=hdrs)
         assert run_detail.status_code == 200
