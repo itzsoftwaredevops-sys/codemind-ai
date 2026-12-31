@@ -76,7 +76,7 @@ export const AuditEventSchema = z.object({
   action: z.string(),
   resource_type: z.string(),
   resource_id: z.string().nullable(),
-  details: z.record(z.unknown()),
+  details: z.record(z.string(), z.unknown()),
   created_at: z.string(),
 });
 export type AuditEvent = z.infer<typeof AuditEventSchema>;
@@ -125,7 +125,7 @@ export const AnalysisRunSchema = z.object({
   repository_id: z.string().uuid(),
   commit_id: z.string().uuid().nullable(),
   status: z.string(),
-  coverage_summary: z.record(z.unknown()),
+  coverage_summary: z.record(z.string(), z.unknown()),
   error_message: z.string().nullable(),
   started_at: z.string().nullable(),
   completed_at: z.string().nullable(),
@@ -192,7 +192,7 @@ export const ArchitectureNodeSchema = z.object({
   qualified_name: z.string(),
   layer: z.string(),
   evidence_source: z.string(),
-  node_metadata: z.record(z.unknown()),
+  node_metadata: z.record(z.string(), z.unknown()),
 });
 export type ArchitectureNode = z.infer<typeof ArchitectureNodeSchema>;
 
@@ -238,17 +238,17 @@ export const QualityMetricSchema = z.object({
   duplication_pct: z.number(),
   maintainability_score: z.number(),
   metric_kind: z.string(),
-  details: z.record(z.unknown()),
+  details: z.record(z.string(), z.unknown()),
 });
 export type QualityMetric = z.infer<typeof QualityMetricSchema>;
 
 export const QualityPayloadSchema = z.object({
   analysis_run_id: z.string().uuid(),
-  summary: z.record(z.unknown()),
+  summary: z.record(z.string(), z.unknown()),
   repo_metric: QualityMetricSchema.nullable(),
   file_metrics: z.array(QualityMetricSchema),
   function_hotspots: z.array(QualityMetricSchema),
-  duplication_blocks: z.array(z.record(z.unknown())),
+  duplication_blocks: z.array(z.record(z.string(), z.unknown())),
 });
 export type QualityPayload = z.infer<typeof QualityPayloadSchema>;
 
@@ -294,7 +294,7 @@ export type SecurityFinding = z.infer<typeof SecurityFindingSchema>;
 export const SecurityPayloadSchema = z.object({
   analysis_run_id: z.string().uuid(),
   scanners: z.array(ScannerCoverageSchema),
-  severity_counts: z.record(z.number()),
+  severity_counts: z.record(z.string(), z.number()),
   findings: z.array(SecurityFindingSchema),
 });
 export type SecurityPayload = z.infer<typeof SecurityPayloadSchema>;
@@ -325,8 +325,8 @@ export type TechnicalDebtPayload = z.infer<typeof TechnicalDebtPayloadSchema>;
 
 export const ArchitecturePayloadSchema = z.object({
   analysis_run_id: z.string().uuid(),
-  layer_counts: z.record(z.number()),
-  node_type_counts: z.record(z.number()),
+  layer_counts: z.record(z.string(), z.number()),
+  node_type_counts: z.record(z.string(), z.number()),
   nodes: z.array(ArchitectureNodeSchema),
   edges: z.array(ArchitectureEdgeSchema),
 });
@@ -339,8 +339,8 @@ export const ApiEndpointSchema = z.object({
   handler_name: z.string(),
   file_path: z.string(),
   line_number: z.number(),
-  request_schema: z.record(z.unknown()),
-  response_schema: z.record(z.unknown()),
+  request_schema: z.record(z.string(), z.unknown()),
+  response_schema: z.record(z.string(), z.unknown()),
   auth_detected: z.boolean(),
   confidence: z.number(),
   extraction_source: z.string(),
@@ -350,7 +350,7 @@ export type ApiEndpoint = z.infer<typeof ApiEndpointSchema>;
 export const ApiEndpointsPayloadSchema = z.object({
   analysis_run_id: z.string().uuid(),
   endpoints: z.array(ApiEndpointSchema),
-  openapi_spec: z.record(z.unknown()).nullable().optional(),
+  openapi_spec: z.record(z.string(), z.unknown()).nullable().optional(),
   markdown_docs: z.string().nullable().optional(),
 });
 export type ApiEndpointsPayload = z.infer<typeof ApiEndpointsPayloadSchema>;
