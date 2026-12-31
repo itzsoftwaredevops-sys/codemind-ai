@@ -180,3 +180,32 @@ This document records **only actually executed tests, linters, type checks, and 
 | 17 | `node scripts/verify_responsive_ui.mjs` | `0` | `RESPONSIVE_VERIFY_OK`, `overflowCount: 0`, `pageErrorCount: 0`, `failedReqCount: 0`, `cls: 0.0012`, `lcpMs: 828` |
 | 18 | `node scripts/verify_portable_web.mjs` | `0` | `PORTABLE_VERIFY_OK`, `symlinkCount: 0`, `12/12` isolated temp-dir HTTP `200` checks, zero `DEP0190` |
 | 19 | `git diff --check` | `0` | Zero whitespace/conflict errors |
+
+---
+
+## Latest Run: Stage 11B.3 (PR #1 Linux CI) & Stage 11B.3.1 (Local Unstaged Hardening)
+
+### Fresh Hosted Linux CI on PR #1 (`0580b2d` / synthetic merge `8e1595f`)
+- **Run `52916232372` (`CODEMIND AI CI`):** `Frontend Typecheck, Lint & Build` (`163825314995`, `48s`, `SUCCESS`, `pnpm 12.31.0`, `0` ESLint warnings); `Backend Lint, Types & Tests` (`163825315533`, `59s`, `SUCCESS`, `81 passed, 1 skipped in 13.42s`).
+- **Run `52916232371` (`CODEMIND AI Infra & Scanner Verification`):** `PostgreSQL (pgvector), Redis & Celery Verification` (`163825314419`, `1m22s`, `SUCCESS`, Alembic `0001`–`0008`, `pgvector`, Celery `pong`, **`1 passed in 2.46s`**); `Docker Worker & Real Semgrep/OSV Verification` (`163825314691`, `1m23s`, `SUCCESS`, `Semgrep 1.190.0` `1`/`0`, `OSV-Scanner 2.7.1` `40`/`0`, `CUSTOM_RULE` `2`/`0`, `TOOL_UNAVAILABLE` verified).
+
+### Stage 11B.3.1 Local Verification (Unstaged Over `0580b2d` — Pending Fresh Hosted CI)
+
+| Check | Exit Code | Observed Result |
+| :--- | :---: | :--- |
+| `scripts/verify_env.py` | `0` | `Verified 20 directories and 29 files.` |
+| `ruff check .` | `0` | `All checks passed!` |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 109 source files` |
+| `pytest tests -v` | `0` | **`84 passed, 1 skipped, 17 warnings in 125.93s`** (incl. new `test_dependency_safety_controls.py` `3/3`, `brand`, `provenance`, `email`) |
+| `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | `4/4 passed` (`2797.8 ms`) |
+| `pnpm install --frozen-lockfile` | `0` | Passed supply-chain policies (`271 ms`, `pnpm 12.31.0`) |
+| `pnpm audit --prod --json` | `0` | **`0/0/0/0/0`** (`98` packages) |
+| `pnpm audit --json` (full incl. dev) | `0` | **`0/0/0/0/0`** (`449` packages; all `7` dev-only ESLint advisories cleared) |
+| Isolated `pip-audit 2.10.1` + OSV API (`packaging==26.4`) | `1` / `{}` | **`108/108` non-editable accounted** (`107` via `pip-audit` + `1` via `api.osv.dev`); `0` direct, `0` dev QA, `5` distinct unfixed transitive CVEs (`KI-013`) |
+| `pnpm run typecheck:web` / `lint:web` / `build:web` | `0` / `0` / `0` | Strict `tsc`, `0` ESLint warnings/errors, `37` routes (`Next.js 15.5.29`) |
+| Playwright E2E (`next start` prod build) | `0` | **`4 passed (1.7m)`** across Workflows `0`, `A`, `B-F`, `G` |
+| Restore default `pnpm run build:web` | `0` | Default `.next` restored cleanly |
+| `node scripts/verify_prod_smoke.mjs` | `0` | `PROD_SMOKE_OK`, zero `DEP0190` |
+| `node scripts/verify_responsive_ui.mjs` | `0` | `overflowCount: 0`, `pageErrorCount: 0`, `failedReqCount: 0`, `cls: 0.0012`, `lcpMs: 1208` |
+| `node scripts/verify_portable_web.mjs` | `0` | `PORTABLE_VERIFY_OK`, `symlinkCount: 0`, `12/12` HTTP `200`, zero `DEP0190` |
+| Local Workflow YAML validation (`yaml.safe_load` + assertions) | `0` | `WORKFLOW_VALIDATION_OK` (`ci.yml`, `ci-infra-and-scanners.yml`, `deploy-gcp-staging.yml`) |

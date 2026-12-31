@@ -14,10 +14,11 @@
    - Neither native binary is installed on the local Windows host (`Semgrep` CLI targets Linux/macOS/WSL).
    - **Verified Mitigation:** `infrastructure/docker/worker.Dockerfile` installs `semgrep` (`1.188.0`) and `osv-scanner` (`2.7.1`) under non-root user `codemind`, verified against positive & clean negative control repos in CI Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348). Missing binaries transparently report `TOOL_UNAVAILABLE`.
 
-4. **JS Production Dependencies Clean; Dev-Only Tooling Residuals (`KI-007` — RESOLVED for Production/Toolchain):**
+4. **JS Dependency Advisories Fully Cleared; ESLint 9 Deprecation Noted (`KI-007` — RESOLVED):**
    - **Resolved in Stage 11B.2:** Upgraded `zod` `3.25.76 -> 4.6.7`, clearing `GHSA-mrhx-c7xc-m3w5` (`High`).
-   - **Resolved in Stage 11B.2.1 (`fc796e6`):** Pinned repository `packageManager` to **`pnpm@12.31.0`** (minimum fix `12.10.0`) and reconciled `pnpm-lock.yaml` using isolated `pnpm 12.31.0`, clearing `GHSA-jg5c-8mvg-5wph` / `CVE-2026-145650` (`Critical`). `pnpm audit --prod --json`: **`0 info, 0 low, 0 moderate, 0 high, 0 critical`** across `98` packages.
-   - **Residual Dev-Only Advisories (Full `pnpm audit --json`):** `7` findings (`2 low, 4 moderate, 1 high, 0 critical`), **all** `dev: true` transitive ESLint packages inside `apps/web` (`minimatch 11.0.10`, `@isaacs/nonrecursive-glob-match 1.1.0`, `js-yaml 4.3.2`). None ship in production bundles. *(Note: the workstation's global `pnpm` remains `12.8.1` because Stage 11B.2.1 does not modify global tooling.)*
+   - **Resolved in Stage 11B.2.1 (`fc796e6`):** Pinned repository `packageManager` to `pnpm@12.31.0`, clearing `GHSA-jg5c-8mvg-5wph` / `CVE-2026-145650` (`Critical`).
+   - **Resolved in Stage 11B.3.1:** Added version-scoped overrides in `pnpm-workspace.yaml` (`minimatch@^11.0.0: ">=11.0.25"` -> `11.0.31`, `@isaacs/nonrecursive-glob-match@^1.1.0: ">=1.1.11"` -> `1.1.14`, `js-yaml@^4.0.0: ">=4.3.3 <5.0.0"` -> `4.3.3`, preserving `minimatch@3.1.5`). **Both `pnpm audit --prod --json` (`98` pkgs) and full `pnpm audit --json` (`449` pkgs) now exit `0` with `0/0/0/0/0`.**
+   - **Informational Notice:** `pnpm 12.31.0` reports `eslint@9.39.5` is deprecated (non-security; address during a future Next.js 16 migration). *(Workstation global `pnpm` remains `12.8.1` outside repo scope.)*
 
 5. **Local `gcloud` & `docker` CLI Absence + Pending Cloud Provisioning (`KI-008`):**
    - Neither `gcloud` CLI nor `docker` Desktop is installed on the local Windows workstation, and billable Stage 11C GCP/Firebase resources have not yet been provisioned (**PAUSED BY OWNER, ₦0 authorized**). Deployment templates, `firebase.json`, `apphosting.yaml`, and staging scripts (`scripts/gcp/deploy_staging.sh`, `.github/workflows/deploy-gcp-staging.yml`) are prepared for execution via Cloud Shell or GitHub Actions WIF once authorized.
@@ -29,11 +30,11 @@
 7. **Python `langsmith` Upstream Deprecation Warnings (`KI-012` — Low / Upstream):**
    - `pytest` emits `17` `DeprecationWarning` messages from `.venv/Lib/site-packages/langsmith/_internal/_beta_decorator.py:92` (`asyncio.iscoroutinefunction` deprecated on Python `3.14.5`, slated for removal in Python `3.16`). First-party Alembic (`path_separator = os`) and Starlette `422` (`HTTP_422_UNPROCESSABLE_CONTENT`) warnings were eliminated (total Python warnings `39 -> 17`).
 
-8. **Transitive Python Advisories With No Published Upstream Fix (`KI-013` — Monitored, Low/Medium Exposure):**
-   - Isolated `pip-audit` (`107` PyPI packages evaluated; `0` direct runtime advisories, `0` dev QA advisories, `1` editable skipped) reported `9` entries (`5` distinct advisories) across `2` transitive packages, all with `fix_versions: []`:
-     - `orjson==3.13.0` (transitive via `langgraph-checkpoint`/`langsmith`, `4` unique CVEs: `CVE-2026-111182`, `CVE-2026-111186`, `CVE-2026-111189`, `CVE-2026-120506`): API routes do not use `ORJSONResponse` directly.
-     - `pillow==13.0.0` (transitive via `fpdf2`, `CVE-2026-137940` / `GHSA-rr9w-vmjp-9cg9`): `ImageMath` `INT32_MIN / -1` crash on crafted mode-`I` TIFF; CODEMIND AI generates PDFs strictly from internal text/tables and never processes untrusted TIFFs or calls `ImageMath`.
-   - **Action:** Monitor upstream `orjson`, `langsmith`, and `pillow` releases for patched versions in a future dependency refresh.
+8. **Transitive Python Advisories With No Published Upstream Fix (`KI-013` — OPEN, Temporarily Accepted / Actively Monitored):**
+   - Isolated `pip-audit 2.10.1` (`107` evaluated) + direct `api.osv.dev` check on `packaging==26.4` (`0` advisories) accounted for all `108/108` non-editable packages (`0` direct runtime advisories, `0` dev QA advisories, `1` editable excluded). Reported `9` entries (`5` distinct advisories) across `2` transitive packages with no published PyPI fix as of `2026-12-31`:
+     - `orjson==3.13.0` (transitive via `langgraph-checkpoint`/`langsmith`, `4` unique CVEs: `CVE-2026-111182`, `CVE-2026-111186`, `CVE-2026-111189`, `CVE-2026-120506`; `PYSEC-2026-4406` references upstream git commit `506b3fa44aee9c6e2eb09255270a7d40a5fd5e45`, no PyPI release `> 3.13.0`): API routes do not use `ORJSONResponse` directly.
+     - `pillow==13.0.0` (transitive via `fpdf2`, `CVE-2026-137940` / `GHSA-rr9w-vmjp-9cg9`; `13.1.0` not yet on PyPI): `ImageMath` `INT32_MIN / -1` crash on crafted mode-`I` TIFF; CODEMIND AI generates PDFs strictly from internal text/tables and never processes untrusted TIFFs or calls `ImageMath`.
+   - **Recorded Owner Disposition ([`docs/security/KI_013_RISK_DISPOSITION.md`](./docs/security/KI_013_RISK_DISPOSITION.md)):** Owner **Abdulganiyyu Mustapha Muhammad** recorded **Option 1 — Temporary Monitored Risk Acceptance** on **`2026-12-31`**, expiring **`2027-01-30`** (30 days unless renewed or resolved sooner). Scope is strictly academic submission, local development, and controlled private-beta preparation — **NOT** public production deployment or unrestricted onboarding. These findings remain **OPEN / NOT RESOLVED** and unsuppressed, with `tests/unit/test_dependency_safety_controls.py` active and a fresh dependency audit required before public launch.
 
 ---
 

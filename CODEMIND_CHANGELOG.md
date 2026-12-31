@@ -2,6 +2,14 @@
 
 All notable changes across development phases are documented in this file.
 
+## [Unreleased — Stage 11B.3.1 Security, CI Modernization & Matrix Reconciliation] (`feat/codemind-ui-functional-parity`, 5 commits over `0580b2d`)
+
+### Added, Remediated & Updated (PR #1 Updated — No Merge / No Deploy, ₦0 Authorized)
+- **PR #1 Linux CI Evidence Reconciled (`docs/audit/STAGE_11B_3_CI_EVIDENCE.md`):** Recorded verbatim Stage 11B.3 Runs `52916232372` & `52916232371` (`0580b2d` / synthetic merge `8e1595f`): closed `F10-b` (`Semgrep 1.190.0` + `OSV-Scanner 2.7.1`) and `F14-c` (`PostgreSQL 16 + pgvector`, `Redis 7`, Celery, `1 passed, 0 skipped`) in `docs/ux/FUNCTIONAL_MATRIX.md` (**`46` rows: `42 PASS`, `4 BLOCKED`**).
+- **JS Dev-Only Advisories Cleared (`KI-007`):** Added version-scoped overrides in `pnpm-workspace.yaml` (`minimatch@^11.0.0: ">=11.0.25"` -> `11.0.31`, `@isaacs/nonrecursive-glob-match@^1.1.0: ">=1.1.11"` -> `1.1.14`, `js-yaml@^4.0.0: ">=4.3.3 <5.0.0"` -> `4.3.3`, preserving `minimatch@3.1.5`). Both `pnpm audit --prod --json` and full `pnpm audit --json` now exit `0` with **`0/0/0/0/0`**.
+- **Python `108/108` Audit & `KI-013` Option 1 Disposition:** Demonstrated `packaging==26.4` omission inside `pip-audit 2.10.1` (`audit_venv_packaging==26.4`), verified `packaging==26.4` directly via `api.osv.dev` (`0` advisories), confirmed `orjson==3.13.0` & `pillow==13.0.0` remain latest on PyPI with no published fix yet, added `tests/unit/test_dependency_safety_controls.py`, and recorded Owner Abdulganiyyu Mustapha Muhammad's **Option 1 — Temporary Monitored Risk Acceptance** (`2026-12-31`, expires `2027-01-30`, academic/local/controlled private-beta scope only; `KI-013` remains open & monitored) in `docs/security/KI_013_RISK_DISPOSITION.md`.
+- **GitHub Actions Modernization (`docs/audit/STAGE_11B_3_1_CI_MODERNIZATION.md`):** Pinned all actions in `ci.yml` and `ci-infra-and-scanners.yml` to immutable `node24` commit SHAs (`v7.0.1`, `v7.1.0`, `v7.2.0`, `v6.1.1`), added least-privilege `permissions: { contents: read }`, bounded timeouts, Zod + `pnpm audit --prod` gates, `playwright-prod-smoke` Linux job (with `E2E_REUSE_SERVER=1` guard in `playwright.config.ts`), and deterministic Celery ping loop (`deploy-gcp-staging.yml` untouched).
+
 ## [Unreleased — Stage 11B.2.1 Preservation, `pnpm@12.31.0` & Audits] (`feat/codemind-ui-functional-parity`, local commits over `53e51b6`)
 
 ### Preserved, Secured & Verified (Local Only — Zero Push/PR/Deploy, ₦0 Authorized)
