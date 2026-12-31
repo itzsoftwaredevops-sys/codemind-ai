@@ -36,6 +36,20 @@
      - `pillow==13.0.0` (transitive via `fpdf2`, `CVE-2026-137940` / `GHSA-rr9w-vmjp-9cg9`; `13.1.0` not yet on PyPI): `ImageMath` `INT32_MIN / -1` crash on crafted mode-`I` TIFF; CODEMIND AI generates PDFs strictly from internal text/tables and never processes untrusted TIFFs or calls `ImageMath`.
    - **Recorded Owner Disposition ([`docs/security/KI_013_RISK_DISPOSITION.md`](./docs/security/KI_013_RISK_DISPOSITION.md)):** Owner **Abdulganiyyu Mustapha Muhammad** recorded **Option 1 — Temporary Monitored Risk Acceptance** on **`2026-12-31`**, expiring **`2027-01-30`** (30 days unless renewed or resolved sooner). Scope is strictly academic submission, local development, and controlled private-beta preparation — **NOT** public production deployment or unrestricted onboarding. These findings remain **OPEN / NOT RESOLVED** and unsuppressed, with `tests/unit/test_dependency_safety_controls.py` active and a fresh dependency audit required before public launch.
 
+9. **Authenticated GitHub / OAuth Integration Pending (`EXT-3b` — Public Unauthenticated Verified):**
+   - Public unauthenticated GitHub REST metadata, commit pinning, `codeload.github.com` zipball import, and full 6-stage analysis + restart + reanalysis are **live verified** (`EXT-3a` `PASS`, `Backend-1` @ `36dbce05`, `258.09s`, `15/15` checks). Stage 11B.5.1 also resolved repeated-import repository duplication (`REPOSITORY_GITHUB_REANALYZED` reuse policy) and added `.part`-staged atomic zipball streaming with cancellation cleanup.
+   - **Remaining Gap:** Authenticated private-repository REST (`GITHUB_TOKEN`) and GitHub App / OAuth authorization remain **`BLOCKED`** (`EXT-3b` — no token configured, OAuth/App unimplemented).
+
+---
+
+## Resolved in Stage 11B.5.1 (Verified 2026-12-31)
+
+- **Duplicate GitHub Import Policy (`C1`):** Identical `(project_id, remote_url, default_branch)` imports now reuse the existing `Repository` record while preserving historical `AnalysisRun` rows (`REPOSITORY_GITHUB_REANALYZED`), keeping distinct branches and projects isolated.
+- **Large Archive Streaming & `.part` Cleanup (`C2`):** `download_zipball` now streams to sibling `.part` with `download_timeout_seconds=90`, bounded transient `httpx.TransportError` retries (`max_retries=2`), optional `cancel_check`, atomic `replace()`, and guaranteed `.part` cleanup on error/overflow/cancellation.
+- **Dependency API Verification Contract (`C3`):** Reconciled `scripts/verify_live_github.py` to canonical `DependenciesPayloadOut` keys (`declared_dependencies`, `nodes`, `edges`, `circular_dependencies`, `max_dependency_depth`, `coupling_hotspots`) with API contract regression tests.
+- **Real OS Process Restart Persistence (`Phase D`):** Added `tests/integration/test_process_restart_persistence.py` verifying full persistence across two separate `uvicorn` OS processes (`PID #2 != PID #1`).
+- **AI Insufficient-Evidence Abstention (`Phase E`):** Added `insufficient_evidence` guard preventing unrelated citation backfill and clarified `"Local Extractive (No LLM)"` prose/UI badges plus zero-citation notice.
+
 ---
 
 ## Resolved in Stage 11B.2 (Verified 2026-12-30)

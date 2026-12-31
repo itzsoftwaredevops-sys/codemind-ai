@@ -2,7 +2,16 @@
 
 All notable changes across development phases are documented in this file.
 
-## [Unreleased — Stage 11B.5 External Integration Verification & Research Eval Prep] (`feat/stage-11b5-integration-verification`, unstaged over `ecccc57`)
+## [Unreleased — Stage 11B.5.1 Integration Reliability, Process Restart & Research Readiness] (`feat/stage-11b5-integration-verification`, PR pending merge)
+
+### Added, Hardened & Verified (Zero Merge / Zero Deploy, ₦0 Authorized)
+- **Preserved 6 Stage 11B.5 Commits:** `5e2b3a0`, `a36b9c8`, `eb9d9b3`, `c4798f9`, `3ff1272`, `de7364e`.
+- **GitHub Import Reliability (`C1`–`C3`):** Reuse existing `Repository` record on identical `(project_id, remote_url, branch)` import while preserving historical `AnalysisRun`s (`REPOSITORY_GITHUB_REANALYZED`); keep different branches/projects isolated; added `.part`-staged atomic zipball streaming with `download_timeout_seconds=90`, bounded transport retries, `cancel_check` cleanup; reconciled `verify_live_github.py` to canonical `DependenciesPayloadOut` keys with contract regression tests.
+- **Real OS Process Restart Persistence (`Phase D`):** Added `tests/integration/test_process_restart_persistence.py` spawning two distinct OS `uvicorn` processes (`PID #2 != PID #1`) verifying full persistence of repo, analysis, graphs, findings, reports, and multi-run history across clean shutdown/restart.
+- **AI Abstention & Transparency (`Phase E`):** Added `insufficient_evidence` detection preventing unrelated citation backfill in `copilot_agent.py`; clarified `"Local Extractive (No LLM)"` prose & UI badge plus zero-citation notice in `copilot/page.tsx`.
+- **Research Dataset & Rubric (`Phases F–G`):** Added `DATASET_REGISTRY.json` (`4` splits, `13` fields, zero leakage), `AI_REASONING_EVALUATION_RUBRIC.md` (`10` dimensions, `6` classes), blank `CITATION_REVIEW_WORKSHEET.csv`, and `GROUND_TRUTH_ANNOTATION_GUIDE.md` with automated schema tests.
+
+## [Stage 11B.5 — External Integration Verification & Research Eval Prep] (`5e2b3a0`..`de7364e`)
 
 ### Added, Verified & Fixed (Local Uncommitted — Zero Push/Merge/Deploy, ₦0 Authorized)
 - **Live Public GitHub Verification (`EXT-3a`):** Added `scripts/verify_live_github.py` & `tests/integration/test_github_connector_verification.py`; added bounded transient transport retry (`max_retries=2` on `httpx.TransportError`, `45s` timeout) to `GitHubConnector`; verified real public REST + `codeload.github.com` zipball + 6-stage pipeline + restart + reanalysis on `https://github.com/itzsoftwaredevops-sys/Backend-1` @ `36dbce05` (`258.09s`, `15/15` checks, `overall_status: "PASS"`). See `docs/audit/GITHUB_LIVE_INTEGRATION_REPORT.md`.

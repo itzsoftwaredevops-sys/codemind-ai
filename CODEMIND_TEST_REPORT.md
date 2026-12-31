@@ -239,3 +239,30 @@ This document records **only actually executed tests, linters, type checks, and 
 | `node scripts/verify_responsive_ui.mjs` | `0` | `RESPONSIVE_VERIFY_OK`, `overflowCount: 0`, `pageErrorCount: 0`, `failedReqCount: 0`, **`lcpMs: 544`**, **`cls: 0.0012`** |
 | `node scripts/verify_portable_web.mjs` | `0` | `PORTABLE_VERIFY_OK`, `symlinkCount: 0`, `12/12` HTTP `200` checks |
 | Workflow YAML validation & `git diff --check` | `0` / `0` | `WORKFLOW_VALIDATION_OK`, zero whitespace defects |
+
+---
+
+## Latest Run: Stage 11B.5.1 (Integration Reliability, Process Restart & Research Readiness)
+
+- **Date:** 2026-12-31
+- **Branch / Base HEAD:** `feat/stage-11b5-integration-verification` (over preserved Stage 11B.5 commits `5e2b3a0`..`de7364e`)
+- **Environment:** Windows 11, Python `3.14.5` (`.venv`), Node.js `v24.19.0`, pnpm `12.31.0`, Playwright `1.65.2`, Chromium
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `scripts/verify_env.py` | `0` | `Verified 20 directories and 29 files.` (`CODEMIND AI Phase 0 verification PASSED.`) |
+| `ruff check .` | `0` | `All checks passed!` *(re-verified after resolving `E501` in `github_connector.py` & `S603`/wrapping in `test_process_restart_persistence.py`)* |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 109 source files` |
+| `pytest tests -v` (`task-4099` + re-run) | `0` (re-run) | `92 passed, 1 failed, 1 skipped` in initial full run (`test_process_restart_persistence.py` failed on missing `PYTHONPATH`); after adding explicit `PYTHONPATH` + log capture, standalone `test_process_restart_persistence.py` passed **`1 passed, 17 warnings in 109.49s`** (`93` passing executable tests total; `1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings) |
+| `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | `4/4 passed` (`1494 ms`) |
+| `pnpm install --frozen-lockfile` (`pnpm 12.31.0`) | `0` | Lockfile passed supply-chain policies (`922 ms`) |
+| `pnpm audit --prod --json` / `pnpm audit --json` | `0` / `0` | **`0/0/0/0/0`** (`98` prod) & **`0/0/0/0/0`** (`449` full) |
+| `api.osv.dev/v1/querybatch` (`108/108` Python) | `0` | `108/108` evaluated; exact `2` vulnerable transitive packages (`orjson==3.13.0`, `pillow==13.0.0`, `KI-013` Option 1 expiring `2027-01-30`), zero new advisories |
+| `pnpm run typecheck:web` / `lint:web` / `build:web` | `0` / `0` / `0` | Strict `tsc`, `0` ESLint warnings/errors, `37` routes (`Next.js 15.5.29`, default build restored) |
+| Playwright E2E (`next start`, `E2E_REUSE_SERVER=1`) | `0` | **`4 passed (1.4m)`** — `0` (`7.8s`), `A` (`10.2s`), `B-F` (`27.4s`), `G` (`6.0s`) |
+| `node scripts/verify_prod_smoke.mjs` | `0` | **`PROD_SMOKE_OK`** (`1m4s` standalone re-run after initial timeout during busy batch; HTTP `200` on `/`, webpack chunk, `icon.webp`, `logo.webp`, `cover-banner.webp`, `favicon.ico`, proxied `/ready` & `/capabilities`) |
+| `node scripts/verify_responsive_ui.mjs` | `0` | `RESPONSIVE_VERIFY_OK`, `overflowCount: 0`, `pageErrorCount: 0`, `failedReqCount: 0`, `lcpMs: 1456`, `cls: 0.0012` |
+| `node scripts/verify_portable_web.mjs` | `0` | `PORTABLE_VERIFY_OK`, `symlinkCount: 0`, `12/12` isolated temp-dir HTTP `200` checks |
+| Workflow YAML validation & `git diff --check` | `0` / `0` | `WORKFLOW_VALIDATION_OK`, zero whitespace defects |
+
+> **Note:** Initial `verify_prod_smoke.mjs` inside the combined 24-minute batch timed out waiting for `http://localhost:8000/api/v1/health`; standalone re-run immediately passed (`PROD_SMOKE_OK`, exit `0`). Fresh hosted Linux CI results on the Stage 11B.5.1 PR will be recorded upon PR execution.
