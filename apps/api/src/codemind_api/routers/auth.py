@@ -197,11 +197,13 @@ def password_reset_confirm(
     payload: PasswordResetConfirmRequest,
     request: Request,
     db: DbSession,
+    settings: ActiveSettings,
 ) -> dict[str, object]:
     """Reset password and revoke active sessions."""
     result = confirm_password_reset(
         db=db,
         payload=payload,
         ip_address=_client_ip(request),
+        settings=settings,
     )
     return ok(request, result.model_dump(mode="json"))

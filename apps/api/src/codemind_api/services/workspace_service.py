@@ -10,6 +10,7 @@ from fastapi import status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from codemind_api.config import PlatformSettings, get_settings
 from codemind_api.core.dependencies import get_workspace_access
 from codemind_api.core.exceptions import AppError
 from codemind_api.models import (
@@ -36,6 +37,8 @@ from codemind_api.schemas.workspace import (
     WorkspaceUpdate,
 )
 from codemind_api.services.audit_service import record_audit_event
+from codemind_api.services.email_service import EmailPayload, send_transactional_email
+from codemind_api.services.email_templates import render_workspace_invitation_email
 
 
 def slugify_name(name: str, fallback: str = "workspace") -> str:
@@ -280,6 +283,7 @@ def add_workspace_member(
     workspace_id: uuid.UUID,
     payload: WorkspaceMemberAddRequest,
     ip_address: str | None,
+    settings: PlatformSettings | None = None,
 ) -> WorkspaceMemberOut:
     """Add an existing user to a workspace (requires ADMIN+)."""
     workspace = db.get(Workspace, workspace_id)
@@ -346,6 +350,27 @@ def add_workspace_member(
     )
     db.commit()
     db.refresh(member)
+
+    active_settings = settings or get_settings()
+    base_url = active_settings.email_public_app_url.rstrip("/")
+    tpl = render_workspace_invitation_email(
+        recipient_name=target_user.full_name,
+        workspace_name=workspace.name,
+        role_label=payload.role.value.replace("_", " ").title(),
+        inviter_name=user.full_name,
+        workspace_url=f"{base_url}/workspaces/{workspace.id}",
+    )
+    send_transactional_email(
+        settings=active_settings,
+        payload=EmailPayload(
+            to_email=target_user.email,
+            subject=tpl.subject,
+            html_body=tpl.html_body,
+            text_body=tpl.text_body,
+            idempotency_key=f"ws_invite:{member.id}",
+            category="workspace_invitation",
+        ),
+    )
 
     return WorkspaceMemberOut(
         id=member.id,

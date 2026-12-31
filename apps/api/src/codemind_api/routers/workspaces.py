@@ -6,7 +6,7 @@ import uuid
 
 from fastapi import APIRouter, Request, status
 
-from codemind_api.core.dependencies import CurrentUser, DbSession
+from codemind_api.core.dependencies import ActiveSettings, CurrentUser, DbSession
 from codemind_api.schemas.common import ok
 from codemind_api.schemas.workspace import (
     WorkspaceCreate,
@@ -122,6 +122,7 @@ def add_member_route(
     request: Request,
     db: DbSession,
     current_user: CurrentUser,
+    settings: ActiveSettings,
 ) -> dict[str, object]:
     """Add an existing user to a workspace (ADMIN+ required)."""
     item = add_workspace_member(
@@ -130,6 +131,7 @@ def add_member_route(
         workspace_id=workspace_id,
         payload=payload,
         ip_address=_client_ip(request),
+        settings=settings,
     )
     return ok(request, item.model_dump(mode="json"))
 
