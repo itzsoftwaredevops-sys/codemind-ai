@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 from urllib.parse import quote, urljoin, urlparse
 
 import httpx
@@ -122,11 +123,13 @@ class GitHubConnector:
         *,
         token: str | None = None,
         transport: httpx.BaseTransport | None = None,
-        timeout_seconds: float = 30.0,
+        timeout_seconds: float = 45.0,
+        max_retries: int = 2,
     ) -> None:
         self._token = token.strip() if token and token.strip() else None
         self._transport = transport
         self._timeout = timeout_seconds
+        self._max_retries = max(0, max_retries)
 
     def _headers(self) -> dict[str, str]:
         headers = {
@@ -183,19 +186,41 @@ class GitHubConnector:
                 f"GitHub API returned status {resp.status_code}.",
             )
 
+    def _get_json(
+        self,
+        path: str,
+        *,
+        owner: str,
+        repo: str,
+        error_message: str,
+        params: dict[str, Any] | None = None,
+    ) -> Any:
+        """Execute a GET JSON request with bounded retry on transient transport failures."""
+        total_attempts = self._max_retries + 1
+        last_exc: httpx.HTTPError | None = None
+        for attempt in range(total_attempts):
+            try:
+                with self._client() as client:
+                    resp = client.get(path, params=params)
+                    self._handle_error_response(resp, owner, repo)
+                    return resp.json()
+            except httpx.TransportError as exc:
+                last_exc = exc
+                if attempt + 1 < total_attempts:
+                    continue
+            except httpx.HTTPError as exc:
+                raise GitHubConnectorError("GITHUB_NETWORK_ERROR", error_message) from exc
+        raise GitHubConnectorError("GITHUB_NETWORK_ERROR", error_message) from last_exc
+
     def fetch_repository(self, repo_url_or_slug: str) -> GitHubRepoMetadata:
         """Fetch repository metadata and default branch."""
         owner, repo = parse_github_target(repo_url_or_slug)
-        try:
-            with self._client() as client:
-                resp = client.get(f"/repos/{owner}/{repo}")
-                self._handle_error_response(resp, owner, repo)
-                data = resp.json()
-        except httpx.HTTPError as exc:
-            raise GitHubConnectorError(
-                "GITHUB_NETWORK_ERROR",
-                "Unable to connect to GitHub API.",
-            ) from exc
+        data = self._get_json(
+            f"/repos/{owner}/{repo}",
+            owner=owner,
+            repo=repo,
+            error_message="Unable to connect to GitHub API.",
+        )
 
         return GitHubRepoMetadata(
             owner=owner,
@@ -212,16 +237,13 @@ class GitHubConnector:
     def list_branches(self, repo_url_or_slug: str) -> list[GitHubBranchInfo]:
         """List branches for a GitHub repository."""
         owner, repo = parse_github_target(repo_url_or_slug)
-        try:
-            with self._client() as client:
-                resp = client.get(f"/repos/{owner}/{repo}/branches", params={"per_page": 50})
-                self._handle_error_response(resp, owner, repo)
-                items = resp.json()
-        except httpx.HTTPError as exc:
-            raise GitHubConnectorError(
-                "GITHUB_NETWORK_ERROR",
-                "Unable to fetch branches from GitHub API.",
-            ) from exc
+        items = self._get_json(
+            f"/repos/{owner}/{repo}/branches",
+            owner=owner,
+            repo=repo,
+            params={"per_page": 50},
+            error_message="Unable to fetch branches from GitHub API.",
+        )
 
         branches: list[GitHubBranchInfo] = []
         if isinstance(items, list):
@@ -237,16 +259,12 @@ class GitHubConnector:
         owner, repo = parse_github_target(repo_url_or_slug)
         clean_ref = validate_github_ref(ref)
         quoted_ref = quote(clean_ref, safe="/")
-        try:
-            with self._client() as client:
-                resp = client.get(f"/repos/{owner}/{repo}/commits/{quoted_ref}")
-                self._handle_error_response(resp, owner, repo)
-                data = resp.json()
-        except httpx.HTTPError as exc:
-            raise GitHubConnectorError(
-                "GITHUB_NETWORK_ERROR",
-                "Unable to fetch commit metadata from GitHub API.",
-            ) from exc
+        data = self._get_json(
+            f"/repos/{owner}/{repo}/commits/{quoted_ref}",
+            owner=owner,
+            repo=repo,
+            error_message="Unable to fetch commit metadata from GitHub API.",
+        )
 
         commit_block = data.get("commit", {}) if isinstance(data, dict) else {}
         author_block = commit_block.get("author", {}) if isinstance(commit_block, dict) else {}
