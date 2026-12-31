@@ -96,7 +96,7 @@ codemind-ai/
 ### Prerequisites
 
 * **Python:** `3.12+` (Docker images pin `python:3.12-slim`; local tests verified on Python `3.14.5` and CI Python `3.12`)
-* **Node.js:** `20+` or `22+` / `24+` with **pnpm** `10+` (`12.8.1` configured in `package.json`)
+* **Node.js:** `20+` or `22+` / `24+` with **pnpm** `10+` (`12.31.0` configured in `package.json`)
 * **Docker & Docker Compose** (for PostgreSQL + `pgvector`, Redis, and Celery worker stack)
 
 ### 1. Python Workspace Packages (Local Virtual Environment)
