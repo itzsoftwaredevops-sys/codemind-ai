@@ -8,11 +8,15 @@
  */
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
 const ROOT = process.cwd();
+const WEB_DIR = path.join(ROOT, "apps", "web");
+const requireFromWeb = createRequire(path.join(WEB_DIR, "package.json"));
+const NEXT_BIN = requireFromWeb.resolve("next/dist/bin/next");
 const OUT = path.join(ROOT, "tmp", "ux-evidence", "after");
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -108,16 +112,12 @@ async function main() {
     if (s.includes("ERROR") || s.includes("Traceback")) console.error("[API]", s);
   });
 
-  const web = spawn(
-    process.platform === "win32" ? "pnpm.cmd" : "pnpm",
-    ["--filter", "@codemind/web", "exec", "next", "start", "-p", String(WEB_PORT)],
-    {
-      cwd: ROOT,
-      env: { ...process.env, API_UPSTREAM_URL: `http://127.0.0.1:${API_PORT}` },
-      stdio: ["ignore", "pipe", "pipe"],
-      shell: process.platform === "win32",
-    }
-  );
+  const web = spawn(process.execPath, [NEXT_BIN, "start", "-p", String(WEB_PORT)], {
+    cwd: WEB_DIR,
+    env: { ...process.env, API_UPSTREAM_URL: `http://127.0.0.1:${API_PORT}` },
+    stdio: ["ignore", "pipe", "pipe"],
+    shell: false,
+  });
   web.stderr.on("data", (d) => {
     const s = d.toString();
     if (s.includes("Error") || s.includes("EADDRINUSE")) console.error("[WEB]", s);

@@ -186,7 +186,7 @@ def update_workspace_ai_config(
         model_name = validate_model_name(raw_model, provider)
     except ProviderError as exc:
         raise AppError(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             code=exc.code,
             message=exc.message,
         ) from exc

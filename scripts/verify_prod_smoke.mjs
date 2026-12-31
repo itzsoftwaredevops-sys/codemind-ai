@@ -3,14 +3,20 @@
  * Verifies Next.js production server (`next start`), static JS chunks, byte-exact brand assets,
  * favicon, and same-origin `/api/v1/[...path]` proxy routing against an isolated FastAPI harness.
  *
+ * Uses `process.execPath` directly against Next.js CLI (zero `shell: true` / zero DEP0190).
  * Prerequisite: run `pnpm run build:web` first.
  * Usage: `node scripts/verify_prod_smoke.mjs`
  */
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 const ROOT = process.cwd();
+const WEB_DIR = path.join(ROOT, "apps", "web");
+const requireFromWeb = createRequire(path.join(WEB_DIR, "package.json"));
+const NEXT_BIN = requireFromWeb.resolve("next/dist/bin/next");
+
 const API_PORT = Number(process.env.SMOKE_API_PORT ?? "8000");
 const WEB_PORT = Number(process.env.SMOKE_WEB_PORT ?? "3106");
 const API_URL = `http://localhost:${API_PORT}`;
@@ -63,16 +69,12 @@ async function main() {
     if (s.includes("ERROR") || s.includes("Traceback")) process.stderr.write(`[API] ${s}`);
   });
 
-  const web = spawn(
-    process.platform === "win32" ? "pnpm.cmd" : "pnpm",
-    ["--filter", "@codemind/web", "exec", "next", "start", "-p", String(WEB_PORT)],
-    {
-      cwd: ROOT,
-      env: { ...process.env, API_UPSTREAM_URL: `http://127.0.0.1:${API_PORT}` },
-      stdio: ["ignore", "pipe", "pipe"],
-      shell: process.platform === "win32",
-    }
-  );
+  const web = spawn(process.execPath, [NEXT_BIN, "start", "-p", String(WEB_PORT)], {
+    cwd: WEB_DIR,
+    env: { ...process.env, API_UPSTREAM_URL: `http://127.0.0.1:${API_PORT}` },
+    stdio: ["ignore", "pipe", "pipe"],
+    shell: false,
+  });
   web.stderr.on("data", (d) => {
     const s = d.toString();
     if (s.includes("Error") || s.includes("EADDRINUSE")) process.stderr.write(`[WEB] ${s}`);
