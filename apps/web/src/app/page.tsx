@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, FileCode2, Lock, ShieldCheck } from "lucide-react";
 import { buttonClasses, Badge } from "@codemind/ui";
 import { PublicHeroTrace } from "@/components/public-hero-trace";
+import { BrandImage } from "@/components/brand-image";
 import { useAuth } from "@/components/providers";
 import { apiClient } from "@/lib/api";
 import sampleData from "@/data/public-sample.json";
@@ -103,11 +104,12 @@ export default function LandingPage(): React.ReactElement {
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-black">
-              <img
+              <BrandImage
                 src="/brand/icon.webp"
                 alt=""
                 width={32}
                 height={32}
+                priority
                 className="h-8 w-8 object-contain"
               />
             </span>
@@ -154,17 +156,17 @@ export default function LandingPage(): React.ReactElement {
       <main id="main-content">
         {/* First Screen Hero Scene */}
         <section className="border-b border-[#2C2D30] bg-[#070708]">
-          <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-16">
-            <div className="min-w-0 space-y-6 lg:col-span-5">
+          <div className="mx-auto grid max-w-[1280px] items-start gap-10 px-4 py-12 sm:px-6 lg:min-h-[720px] lg:grid-cols-12 lg:gap-12 lg:py-16">
+            <div className="min-w-0 space-y-6 lg:col-span-5 lg:pt-6">
               <div className="space-y-4">
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#B0B3BC]">
                   Repository Intelligence
                 </p>
-                <h1 className="break-words text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F4EF] sm:text-[52px] lg:text-[62px]">
+                <h1 className="break-words text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F4EF] sm:text-[48px] lg:min-h-[116px] lg:text-[52px]">
                   See what your code{" "}
                   <span className="text-[#EFC575]">depends on.</span>
                 </h1>
-                <p className="max-w-[46ch] text-base leading-relaxed text-[#B0B3BC]">
+                <p className="min-h-[78px] max-w-[48ch] text-base leading-relaxed text-[#B0B3BC] lg:min-h-[78px]">
                   Map an unfamiliar repository, trace changes across modules and check
                   each recommendation against the source.
                 </p>
@@ -274,7 +276,7 @@ export default function LandingPage(): React.ReactElement {
         <section className="border-y border-[#2C2D30] bg-[#070708] py-14">
           <div className="mx-auto max-w-[1080px] px-4 sm:px-6">
             <div className="overflow-hidden rounded-[12px] border border-[#2C2D30] bg-black">
-              <img
+              <BrandImage
                 src="/brand/cover-banner.webp"
                 alt="CODEMIND AI platform workflow diagram from Repository Ingestion through Modernization Recommendations"
                 width={1080}
@@ -388,7 +390,7 @@ export default function LandingPage(): React.ReactElement {
       <footer className="border-t border-[#2C2D30] bg-[#070708] py-12">
         <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-8 px-4 sm:flex-row sm:items-center sm:px-6">
           <div className="overflow-hidden rounded-[8px] bg-black p-1">
-            <img
+            <BrandImage
               src="/brand/logo.webp"
               alt="CODEMIND AI — Understand. Analyze. Visualize. Secure. Modernize."
               width={220}

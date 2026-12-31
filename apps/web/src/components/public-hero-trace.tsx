@@ -192,7 +192,7 @@ export function PublicHeroTrace({
       className="w-full min-w-0 max-w-full overflow-hidden rounded-[12px] border border-[#2C2D30] bg-[#141518]"
     >
       {/* Top Fixture Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2C2D30] bg-[#070708] px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2C2D30] bg-[#070708] px-4 py-2.5 text-xs sm:min-h-[44px]">
         <div className="flex min-w-0 items-center gap-2">
           <span className="inline-flex h-2 w-2 rounded-full bg-[#EFC575]" aria-hidden="true" />
           <span className="font-mono font-medium text-[#F5F4EF]">
@@ -497,7 +497,7 @@ export function PublicHeroTrace({
             </span>
           </div>
 
-          <p className="mb-2.5 text-xs leading-relaxed text-[#B0B3BC]">
+          <p className="mb-2.5 min-h-[42px] text-xs leading-relaxed text-[#B0B3BC]">
             {activeEdge
               ? `${activeEdge.source} imports ${activeEdge.target} directly on line ${activeEdge.evidence_line} (${activeEdge.edge_type}, AST verified).`
               : overrideNodeId
@@ -505,7 +505,7 @@ export function PublicHeroTrace({
                 : activeStep.summary}
           </p>
 
-          <pre className="w-full min-w-0 max-w-full overflow-x-auto rounded-[6px] border border-[#2C2D30] bg-[#0C0D0F] p-2.5 font-mono text-[11px] leading-relaxed text-[#F5F4EF]">
+          <pre className="min-h-[132px] w-full min-w-0 max-w-full overflow-x-auto rounded-[6px] border border-[#2C2D30] bg-[#0C0D0F] p-2.5 font-mono text-[11px] leading-relaxed text-[#F5F4EF]">
             {activeStep.excerpt.map((row) => (
               <div key={row.line} className="flex gap-3">
                 <span className="w-5 shrink-0 select-none text-right text-[#686B73] tabular-nums">
@@ -545,11 +545,11 @@ export function PublicHeroTrace({
         </div>
 
         <div
-          className="hidden flex-wrap items-center justify-between gap-2 sm:flex"
+          className="hidden flex-wrap items-center justify-between gap-2 sm:flex lg:flex-nowrap"
           role="group"
           aria-label="Analysis workflow steps"
         >
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5 lg:flex-nowrap">
             {steps.map((s, idx) => {
               const pressed = idx === stepIndex && !overrideNodeId && !activeEdge;
               return (
@@ -558,7 +558,7 @@ export function PublicHeroTrace({
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => selectStep(idx)}
-                  className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150 ${
+                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] border px-2 py-1 text-[11px] font-medium transition-colors duration-150 ${
                     pressed
                       ? "border-[#EFC575] bg-[#28231A] text-[#F5F4EF]"
                       : "border-[#2C2D30] bg-[#0C0D0F] text-[#B0B3BC] hover:border-[#686B73] hover:text-[#F5F4EF]"
@@ -573,7 +573,7 @@ export function PublicHeroTrace({
           <button
             type="button"
             onClick={() => selectStep((stepIndex + 1) % steps.length)}
-            className="inline-flex items-center gap-1 rounded-[6px] border border-[#2C2D30] bg-[#1B1D21] px-2.5 py-1.5 text-[11px] font-medium text-[#F5F4EF] hover:border-[#686B73]"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] border border-[#2C2D30] bg-[#1B1D21] px-2 py-1 text-[11px] font-medium text-[#F5F4EF] hover:border-[#686B73]"
           >
             Next step
             <ArrowRight className="h-3 w-3 text-[#EFC575]" aria-hidden="true" />
