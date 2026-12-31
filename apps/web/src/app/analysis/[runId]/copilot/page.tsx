@@ -136,6 +136,9 @@ function CopilotInner(): React.ReactElement {
   });
 
   const aiConfig = aiConfigQuery.data ?? activeConvQuery.data?.ai_config;
+  const externalReady = Boolean(
+    aiConfig?.allow_code_egress && aiConfig?.has_api_key && aiConfig?.is_enabled
+  );
   const messages = activeConvQuery.data?.messages ?? [];
 
   return (
@@ -176,28 +179,30 @@ function CopilotInner(): React.ReactElement {
           <Card>
             <CardContent className="flex flex-wrap items-center justify-between gap-4 py-3.5">
               <div className="flex items-center gap-3">
-                {aiConfig.allow_code_egress ? (
+                {externalReady ? (
                   <Sparkles className="h-4 w-4 text-[#EFC575]" aria-hidden="true" />
                 ) : (
                   <ShieldCheck className="h-4 w-4 text-[#89D8B4]" aria-hidden="true" />
                 )}
                 <div>
                   <p className="text-xs font-semibold text-[#F5F4EF]">
-                    {aiConfig.allow_code_egress
+                    {externalReady
                       ? `External AI Egress Enabled (${aiConfig.provider} · ${aiConfig.model_name})`
                       : "Privacy-First Local Grounded Mode (Zero External Code Egress)"}
                   </p>
                   <p className="text-[11px] text-[#B0B3BC]">
-                    {aiConfig.allow_code_egress
-                      ? aiConfig.has_api_key
-                        ? `Provider credentials configured (${aiConfig.key_hint ?? "active"}). Snippets fenced as untrusted data.`
-                        : "External egress enabled without saved key — falling back to Local Grounded Mode."
-                      : "Workspace opt-in is off. Answers derive deterministically from local embeddings and static facts."}
+                    {externalReady
+                      ? `Provider credentials configured (${aiConfig.key_hint ?? "active"}). Snippets fenced as untrusted data.`
+                      : !aiConfig.allow_code_egress
+                        ? "Workspace opt-in is off. Answers derive deterministically from local embeddings and static facts."
+                        : !aiConfig.is_enabled
+                          ? "External provider is disabled in workspace settings — using Local Grounded Mode."
+                          : "External egress enabled without saved key — falling back to Local Grounded Mode."}
                   </p>
                 </div>
               </div>
-              <Badge tone={aiConfig.allow_code_egress ? "warning" : "success"}>
-                {aiConfig.allow_code_egress ? aiConfig.provider : "LOCAL_EXTRACTIVE"}
+              <Badge tone={externalReady ? "warning" : "success"}>
+                {externalReady ? aiConfig.provider : "LOCAL_EXTRACTIVE"}
               </Badge>
             </CardContent>
           </Card>
@@ -297,9 +302,18 @@ function CopilotInner(): React.ReactElement {
                             {msg.role}
                           </Badge>
                           {msg.role === "ASSISTANT" ? (
-                            <span className="font-mono text-[11px] text-[#B0B3BC]">
-                              {msg.provider} · {msg.model}
-                            </span>
+                            <>
+                              <Badge
+                                tone={msg.provider === "LOCAL_EXTRACTIVE" ? "success" : "warning"}
+                              >
+                                {msg.provider === "LOCAL_EXTRACTIVE"
+                                  ? "Local Grounded"
+                                  : "External LLM"}
+                              </Badge>
+                              <span className="font-mono text-[11px] text-[#B0B3BC]">
+                                {msg.provider} · {msg.model}
+                              </span>
+                            </>
                           ) : null}
                         </div>
                         {msg.role === "ASSISTANT" ? (
