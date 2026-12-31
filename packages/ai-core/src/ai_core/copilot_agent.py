@@ -77,6 +77,7 @@ class _CopilotState(TypedDict, total=False):
     llm_response: LLMResponse
     verified_citations: list[Citation]
     mode: str
+    insufficient_evidence: bool
 
 
 def _build_hardened_prompts(
@@ -192,22 +193,36 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
         else "No external AI provider API key is configured"
     )
 
+    max_score = max(
+        (float(c.get("retrieval_score", 0.0) or 0.0) for c in chunks),
+        default=0.0,
+    )
+    insufficient_evidence = (not chunks) or (max_score <= 0.0)
+
     lines: list[str] = [
-        f"**Local Grounded Analysis (No External LLM Egress)** — _{reason}._",
+        (
+            "**Local Extractive Summary (Deterministic, Not a Generative LLM)** "
+            f"— _{reason}._"
+        ),
         "",
-        f"Based on deterministic retrieval for **{inp.project_name}**:",
     ]
 
-    if chunks:
+    if insufficient_evidence:
+        lines.append(
+            "**Insufficient repository evidence** was found in the indexed code chunks "
+            f"for **{inp.project_name}** to answer this question reliably."
+        )
+        selected_chunks: list[dict[str, Any]] = []
+    else:
+        lines.append(f"Based on deterministic retrieval for **{inp.project_name}**:")
         lines.append("")
         lines.append("**Most Relevant Code Locations:**")
-        for chunk in chunks[:4]:
+        selected_chunks = list(chunks[:4])
+        for chunk in selected_chunks:
             sym = f" (`{chunk['symbol_name']}`)" if chunk.get("symbol_name") else ""
             lines.append(
                 f"- `{chunk['file_path']}` lines `{chunk['start_line']}-{chunk['end_line']}`{sym}"
             )
-    else:
-        lines.append("- No indexed source code chunks are persisted yet for this analysis run.")
 
     langs = struct.get("languages") or []
     endpoints = struct.get("api_endpoints") or []
@@ -238,7 +253,7 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
             "start_line": c["start_line"],
             "end_line": c["end_line"],
         }
-        for c in chunks[:4]
+        for c in selected_chunks
     ]
     return {
         "llm_response": LLMResponse(
@@ -251,6 +266,7 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
             egress_used=False,
         ),
         "mode": "LOCAL_GROUNDED",
+        "insufficient_evidence": insufficient_evidence,
     }
 
 
@@ -302,7 +318,7 @@ def _verify_citations_node(state: _CopilotState) -> dict[str, Any]:
             )
         )
 
-    if not verified and chunks:
+    if not verified and chunks and not state.get("insufficient_evidence", False):
         for c in chunks[:3]:
             fpath = str(c["file_path"])
             if fpath not in bounds:

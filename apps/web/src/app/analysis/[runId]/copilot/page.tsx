@@ -307,7 +307,7 @@ function CopilotInner(): React.ReactElement {
                                 tone={msg.provider === "LOCAL_EXTRACTIVE" ? "success" : "warning"}
                               >
                                 {msg.provider === "LOCAL_EXTRACTIVE"
-                                  ? "Local Grounded"
+                                  ? "Local Extractive (No LLM)"
                                   : "External LLM"}
                               </Badge>
                               <span className="font-mono text-[11px] text-[#B0B3BC]">
@@ -360,6 +360,10 @@ function CopilotInner(): React.ReactElement {
                             ))}
                           </div>
                         </div>
+                      ) : msg.role === "ASSISTANT" ? (
+                        <p className="mt-3 border-t border-[#2C2D30] pt-2.5 text-[11px] text-[#8A8D96]">
+                          No verified source citations matched this response.
+                        </p>
                       ) : null}
                     </div>
                   ))

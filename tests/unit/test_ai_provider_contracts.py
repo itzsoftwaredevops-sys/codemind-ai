@@ -213,7 +213,43 @@ def test_copilot_fallback_attribution_fencing_and_citation_bounds() -> None:
     assert local_out.provider == "LOCAL_EXTRACTIVE"
     assert local_out.mode == "LOCAL_GROUNDED"
     assert local_out.egress_used is False
-    assert "Local Grounded Analysis" in local_out.content
+    assert "Not a Generative LLM" in local_out.content
+
+    # Insufficient evidence abstention when chunks are empty
+    empty_out = run_copilot_agent(
+        CopilotAgentInput(
+            question="Explain quantum teleportation",
+            project_name="sample",
+            chunks=[],
+            file_line_bounds=bounds,
+            allow_code_egress=False,
+        )
+    )
+    assert "Insufficient repository evidence" in empty_out.content
+    assert empty_out.citations == []
+
+    # Insufficient evidence abstention when query has zero lexical/vector match
+    zero_vec_chunk = [
+        {
+            "file_path": "src/lib/pricing.ts",
+            "start_line": 1,
+            "end_line": 3,
+            "symbol_name": "calculateTotal",
+            "snippet": "export function calculateTotal() {}",
+            "embedding": [0.0] * 1536,
+        }
+    ]
+    unrel_out = run_copilot_agent(
+        CopilotAgentInput(
+            question="zzzzzz nonexistent symbol qqqqqq",
+            project_name="sample",
+            chunks=zero_vec_chunk,
+            file_line_bounds=bounds,
+            allow_code_egress=False,
+        )
+    )
+    assert "Insufficient repository evidence" in unrel_out.content
+    assert unrel_out.citations == []
 
     # Strict require_external_llm fails closed when egress off
     with pytest.raises(CopilotPolicyError) as pol_exc:
