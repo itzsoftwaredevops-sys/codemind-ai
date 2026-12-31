@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@codemind/ui";
+import { BrandImage } from "@/components/brand-image";
 
 export function AuthSplitLayout({
   title,
@@ -19,18 +20,19 @@ export function AuthSplitLayout({
       <aside className="hidden flex-col justify-between border-r border-[#2C2D30] bg-black p-12 lg:col-span-5 lg:flex">
         <Link href="/" className="inline-flex items-center gap-2.5 text-sm font-semibold text-[#F5F4EF]">
           <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-[6px] bg-black">
-            <img src="/brand/icon.webp" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
+            <BrandImage src="/brand/icon.webp" alt="" width={32} height={32} priority className="h-8 w-8 object-contain" />
           </span>
           <span>CODEMIND AI</span>
         </Link>
 
         <div className="mx-auto w-full max-w-sm space-y-6">
           <div className="overflow-hidden rounded-[12px] bg-black p-2">
-            <img
+            <BrandImage
               src="/brand/logo.webp"
               alt="CODEMIND AI — Understand. Analyze. Visualize. Secure. Modernize."
               width={1080}
               height={720}
+              priority
               className="block h-auto w-full"
             />
           </div>
@@ -49,7 +51,7 @@ export function AuthSplitLayout({
       <main id="main-content" className="flex flex-col items-center justify-center px-4 py-12 sm:px-8 lg:col-span-7">
         <Link href="/" className="mb-8 inline-flex items-center gap-2.5 lg:hidden">
           <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-[6px] bg-black">
-            <img src="/brand/icon.webp" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
+            <BrandImage src="/brand/icon.webp" alt="" width={32} height={32} priority className="h-8 w-8 object-contain" />
           </span>
           <span className="text-sm font-semibold tracking-tight text-[#F5F4EF]">
             CODEMIND AI

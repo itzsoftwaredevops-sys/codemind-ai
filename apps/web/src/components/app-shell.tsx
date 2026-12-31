@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { Button, cn } from "@codemind/ui";
 import { CommandPalette } from "@/components/command-palette";
+import { BrandImage } from "@/components/brand-image";
 import { useAuth } from "@/components/providers";
 
 export interface BreadcrumbItem {
@@ -199,11 +200,12 @@ export function AppShell({
               onClick={() => setMobileOpen(false)}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-black">
-                <img
+                <BrandImage
                   src="/brand/icon.webp"
                   alt=""
                   width={32}
                   height={32}
+                  priority
                   className="h-8 w-8 object-contain"
                 />
               </span>
