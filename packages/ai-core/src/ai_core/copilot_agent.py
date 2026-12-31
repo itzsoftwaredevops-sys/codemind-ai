@@ -54,6 +54,7 @@ class CopilotAgentInput:
     model_name: str | None = None
     api_key: str | None = None
     http_client: httpx.Client | None = None
+    max_retries: int = 2
 
 
 @dataclass(slots=True)
@@ -165,6 +166,7 @@ def _external_llm_node(state: _CopilotState) -> dict[str, Any]:
         api_key=inp.api_key,
         model_name=inp.model_name,
         client=inp.http_client,
+        max_retries=inp.max_retries,
     )
     if adapter is None:
         raise CopilotPolicyError("AI_KEY_MISSING", "No valid external AI provider configured.")
