@@ -7,10 +7,14 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   postgres-pgvector-celery:
     name: PostgreSQL (pgvector), Redis & Celery Verification
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -50,10 +54,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -68,11 +72,18 @@ jobs:
           python -c "import psycopg; conn=psycopg.connect('postgresql://codemind:ci_pg_password@localhost:5432/codemind', autocommit=True); conn.execute('CREATE EXTENSION IF NOT EXISTS vector'); conn.close()"
           (cd apps/api && alembic upgrade head)
 
-      - name: Launch background Celery worker & verify ping
+      - name: Launch background Celery worker & wait for deterministic ping
         run: |
           celery -A codemind_worker.celery_app:celery_app worker --loglevel=info --detach --pidfile=/tmp/celery.pid --logfile=/tmp/celery.log
-          sleep 4
-          celery -A codemind_worker.celery_app:celery_app inspect ping --timeout 10
+          for i in $(seq 1 20); do
+            if celery -A codemind_worker.celery_app:celery_app inspect ping --timeout 5; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "ERROR: Celery worker failed to respond to ping within timeout."
+          cat /tmp/celery.log || true
+          exit 1
 
       - name: Execute live PostgreSQL + pgvector + Redis + Celery test
         run: pytest tests/integration/test_live_infra_postgres_celery.py -v
@@ -80,9 +91,10 @@ jobs:
   docker-worker-scanners:
     name: Docker Worker & Real Semgrep/OSV Verification
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build hardened worker image (Semgrep + OSV-Scanner)
         run: docker build -f infrastructure/docker/worker.Dockerfile -t codemind-worker:ci .
