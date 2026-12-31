@@ -2,8 +2,8 @@
 
 - **Branch:** `feat/codemind-ui-functional-parity`
 - **Base Commit:** `ec774bd972d32f1da3b472964636da5828e69eaa` (`main`)
-- **Row Reconciliation:** Baseline = `42` rows -> Stage 11B.2 = `44` rows (`0` dropped, `0` hidden; added `F01-g` and `F24-b`).
-- **Status Summary (Stage 11B.2 Candidate):** `40` `PASS`, `4` `BLOCKED` (external/cloud/SMTP/live-infra services unavailable locally or paused by owner — `F10-b`, `F14-c`, `EXT-1`, `EXT-2` preserved verbatim), `0` `FAIL`, `0` `NOT RUN`.
+- **Row Reconciliation:** Baseline = `42` rows -> Stage 11B.2 = `44` rows -> Stage 11B.2.1 = `46` rows (`0` dropped, `0` hidden; added `F01-g`, `F24-b`, `EXT-3`, and `EXT-4`).
+- **Status Summary (Stage 11B.2.1 Candidate):** `40` `PASS`, `6` `BLOCKED` (`F10-b`, `F14-c`, `EXT-1`, `EXT-2`, `EXT-3`, `EXT-4` — external/cloud/SMTP/live-infra/live-API services unavailable locally or paused by owner), `0` `FAIL`, `0` `NOT RUN`.
 - **Proof Classes:** `local` (live FastAPI + SQLite + Next.js + Chromium), `mocked` (explicit `httpx.MockTransport` / fake GCS client contract test), `historical CI` (GitHub Actions Run `47128551348` / `47147038075`), `live` (external internet / cloud service).
 
 | Req ID | Group | Actor | UI Entry | Action | API / Service | Persisted / Observable Result | Expected Failure | Test ID | Proof Class | Observed Result | Evidence | Status |
@@ -51,7 +51,9 @@
 | F25-a | Public Sample | Anonymous | `/` | Real fixture provenance, 5-step trace, replay, reduced motion, no private calls | `generate_public_sample.py`, `public-sample.json` | Exact match vs fresh analyzer run & verbatim excerpts | Zero API calls to private routes | `test_public_sample_provenance`, `E2E-0` | `local` | Passed (`2/2` unit + `E2E-0` `23.8s`) | `tests/unit/test_public_sample_provenance.py` | PASS |
 | F26-a | Brand & Entry | Anonymous | `/`, auth, icons | Byte-exact original WebP assets, 16/32/48 favicons, share meta, legacy redirects | `public/brand/*`, `/modules/[slug]` | SHA-256 identical; redirects work; unknown -> `notFound()` 404 | No fabricated claims / Phase 1 copy | `E2E-0`, `verify_prod_smoke.mjs`, `test_brand_assets_integrity` | `local` | Passed; 12/12 asset hashes verified | `tests/unit/test_brand_assets_integrity.py` | PASS |
 | EXT-1 | External | Owner | Cloud | Firebase App Hosting / Cloud Run / Cloud SQL / Memorystore / GCS live | Stage 11C | **Paused by owner (`₦0` budget)** | Not provisioned | N/A | `live` | PAUSED BY OWNER | `docs/deployment/PHASE11_DEPLOYMENT_ASSESSMENT.md` | BLOCKED |
-| EXT-2 | External | Owner | SMTP | Outbound transactional email delivery | `KI-003` | Not configured; dev preview tokens only outside prod | No emails sent | N/A | `live` | Not configured locally | `CODEMIND_KNOWN_ISSUES.md` | BLOCKED |
+| EXT-2 | External | Owner | SMTP | Outbound transactional email delivery | `KI-003` | Local loopback SMTP verified (`F01-g`); external inbox not configured | No external emails sent | N/A | `live` | Not configured locally | `docs/development/LOCAL_EMAIL_TESTING.md` | BLOCKED |
+| EXT-3 | External | Owner | GitHub API | Live GitHub REST metadata & remote zipball import | `GitHubConnector` | `F04-b` verifies SSRF/contract checks via mocks only | Live GitHub API / OAuth not invoked | N/A | `live` | Mocked locally; live unverified | `tests/integration/test_phase10_hardening.py` | BLOCKED |
+| EXT-4 | External | Owner | LLM Providers | Live Gemini / Claude / OpenAI external API calls | `ai_core.providers` | `F14-b` verifies REST contracts & retries via `httpx.MockTransport` | Live API keys unavailable (`₦0` budget) | N/A | `live` | Mocked locally; live unverified | `tests/unit/test_phase6_ai_core.py` | BLOCKED |
 
 ---
 

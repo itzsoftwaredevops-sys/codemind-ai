@@ -150,3 +150,33 @@ This document records **only actually executed tests, linters, type checks, and 
 - Live PostgreSQL `pgvector`, Redis, Celery, `Semgrep`, and `OSV-Scanner` on this Windows host (historically verified on Linux in GitHub Actions Run `47128551348`; **not** re-run on the Stage 11B.2 candidate).
 - Python `pip-audit` / `safety` scan (neither package installed in `.venv`).
 - Cloud provisioning / Firebase Blaze / GCP deployment (`EXT-1` — paused by owner, `₦0` authorized).
+
+---
+
+## Latest Run: Stage 11B.2.1 Candidate Preservation, `pnpm@12.31.0` Pin & Isolated `pip-audit`
+
+- **Date:** 2026-12-31
+- **Branch / Implementation Baseline (Commit 8):** `feat/codemind-ui-functional-parity` (`fc796e6c4058af3b8945a092ee312d386ae4e0dc`, tree `7ad3ff62f020cf23381b670c3c8081d918156898`)
+- **Environment:** Windows, Python `3.14.5` (`.venv`), Node.js `v24.19.0`, repo-pinned **`pnpm 12.31.0`** (global `pnpm` left untouched at `12.8.1`), Chrome `159.0.8154.113`, Playwright `1.65.2`
+
+| # | Check | Exit Code | Observed Result & Scope |
+| :---: | :--- | :---: | :--- |
+| 1 | `scripts/verify_env.py` | `0` | `Verified 20 directories and 29 files.` |
+| 2 | `ruff check .` | `0` | `All checks passed!` |
+| 3 | `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 109 source files` |
+| 4 | `pytest tests -v` | `0` | **`81 passed, 1 skipped, 17 warnings in 125.73s`** (brand integrity, public sample provenance, loopback SMTP `2/2`; `1` skipped = live infra; `17` upstream `langsmith` warnings) |
+| 5 | `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | **`4/4 passed`** (`3626.1 ms`) |
+| 6 | `pnpm --version` (repo-scoped) | `0` | **`12.31.0`** (delegated via `package.json` `packageManager`) |
+| 7 | `pnpm install --frozen-lockfile` | `0` | `Lockfile passes supply-chain policies` (`651 ms`) |
+| 8 | `pnpm audit --prod --json` | `0` | **`0 info, 0 low, 0 moderate, 0 high, 0 critical`** (`98` prod/optional/toolchain deps; `GHSA-jg5c-8mvg-5wph` CLEARED) |
+| 9 | `pnpm audit --json` (full incl. dev) | `1` | `7` findings (`2 low, 4 moderate, 1 high, 0 critical`) — **all `dev: true`** transitive ESLint packages (`minimatch`, `@isaacs/nonrecursive-glob-match`, `js-yaml`) |
+| 10 | Isolated `pip-audit` (`%TEMP%\codemind_pip_audit_venv`) | `1` | `107` evaluated (`24` direct, `8` dev QA, `76` transitive; `1` editable skipped); **`0` direct runtime**, **`0` dev QA**, **`5` distinct transitive CVEs** (`orjson==3.13.0`: `4`, `pillow==13.0.0`: `1`; all `fix_versions: []` — see `KI-013`) |
+| 11 | `pnpm run typecheck:web` | `0` | Strict `tsc --noEmit` across `@codemind/shared`, `@codemind/ui`, `@codemind/web` |
+| 12 | `pnpm run lint:web` | `0` | `✔ No ESLint warnings or errors` (`next lint` deprecation note disclosed) |
+| 13 | `pnpm run build:web` | `0` | Next.js `15.5.29`, `37` routes (`/` `10.6 kB` / `145 kB`) |
+| 14 | Playwright E2E (`next start` prod build, `localhost:3100`/`8100`) | `0` | **`4 passed (1.3m)`** — `0` (`8.3s`), `A` (`11.3s`), `B-F` (`26.5s`), `G` (`15.9s`). *(Note: earlier `next dev` runs hit Windows cold-compile/15s timeouts under `task-3400`/`task-3425` with zero app defects — failure screenshot showed `Account created` rendered right after 15s.)* |
+| 15 | Restore default `pnpm run build:web` | `0` | Default `.next` production build restored cleanly |
+| 16 | `node scripts/verify_prod_smoke.mjs` | `0` | `PROD_SMOKE_OK` (re-verified after default build restore, zero `DEP0190`) |
+| 17 | `node scripts/verify_responsive_ui.mjs` | `0` | `RESPONSIVE_VERIFY_OK`, `overflowCount: 0`, `pageErrorCount: 0`, `failedReqCount: 0`, `cls: 0.0012`, `lcpMs: 828` |
+| 18 | `node scripts/verify_portable_web.mjs` | `0` | `PORTABLE_VERIFY_OK`, `symlinkCount: 0`, `12/12` isolated temp-dir HTTP `200` checks, zero `DEP0190` |
+| 19 | `git diff --check` | `0` | Zero whitespace/conflict errors |

@@ -2,6 +2,14 @@
 
 All notable changes across development phases are documented in this file.
 
+## [Unreleased — Stage 11B.2.1 Preservation, `pnpm@12.31.0` & Audits] (`feat/codemind-ui-functional-parity`, local commits over `53e51b6`)
+
+### Preserved, Secured & Verified (Local Only — Zero Push/PR/Deploy, ₦0 Authorized)
+- **Preserved 7 Logical Stage 11B.2 Commits:** `d8982f6` (`fix(deps)`), `34538ef` (`fix(build)`), `ce8ef4e` (`feat(auth)`), `a3eb0f8` (`fix(ui)` — ordered before `perf(web)` so `BrandImage` exists before import), `42e8487` (`perf(web)`), `8258e30` (`chore(quality)`), `c6c50eb` (`test(docs)`).
+- **Patched Package Manager Pin (`fc796e6`):** Updated root `package.json` `packageManager` from `pnpm@12.8.1` -> `pnpm@12.31.0`, updated `README.md`, and reconciled `pnpm-lock.yaml` (`81`/`62` diff lines — strictly `@pnpm/exe.*` / `packageManagerDependencies`). Cleared `GHSA-jg5c-8mvg-5wph` / `CVE-2026-145650`: `pnpm audit --prod --json` is now **`0/0/0/0/0`**.
+- **Isolated Python Audit & Full Matrix:** Ran isolated `pip-audit` (`107` evaluated packages; `0` direct runtime, `0` dev QA, `5` distinct transitive CVEs with `fix_versions: []` recorded as `KI-013`). Reconciled `docs/ux/FUNCTIONAL_MATRIX.md` to `46` rows (`40 PASS`, `6 BLOCKED`, adding `EXT-3` live GitHub and `EXT-4` live LLM APIs). Re-verified all `19` checks incl. **`4/4` Playwright E2E (`1.3m`)** on production build.
+- **Stage 11B.3 Readiness:** Documented CI/CD workflow audit and proposed PR plan in `docs/audit/STAGE_11B_2_1_CLOSURE_REPORT.md` (zero remote operations performed).
+
 ## [Unreleased — Stage 11B.2 Local Remediation & Verification] (`feat/codemind-ui-functional-parity`, unstaged over `53e51b6`)
 
 ### Changed, Added & Fixed (Local Only — Zero Staging/Commits/Push/Deploy, ₦0 Authorized)
