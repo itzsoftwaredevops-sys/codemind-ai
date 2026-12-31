@@ -1,10 +1,11 @@
 # CODEMIND AI — Functional Verification Matrix (`FUNCTIONAL_MATRIX.md`)
 
-- **Branch:** `feat/codemind-ui-functional-parity`
-- **Base Commit:** `ec774bd972d32f1da3b472964636da5828e69eaa` (`main`)
-- **Row Reconciliation:** Baseline = `42` rows -> Stage 11B.2 = `44` rows -> Stage 11B.2.1 = `46` rows -> Stage 11B.3.1 = `46` rows (`0` dropped, `0` hidden).
-- **Status Summary (Stage 11B.3 PR #1 `0580b2d` / `8e1595f` Evidence):** **`42` `PASS`**, **`4` `BLOCKED`** (`EXT-1`, `EXT-2`, `EXT-3`, `EXT-4` — external cloud/SMTP/GitHub/LLM services paused or unconfigured), `0` `FAIL`, `0` `NOT RUN`. *(Note: Stage 11B.3.1 local overrides, `test_dependency_safety_controls.py`, and modernized workflow YAML are verified locally and await fresh hosted CI.)*
-- **Proof Classes:** `local` (live FastAPI + SQLite + Next.js + Chromium), `mocked` (explicit `httpx.MockTransport` / fake GCS client contract test), `historical CI` (GitHub Actions Run `47128551348` / `47147038075`), `live` (external internet / cloud service).
+- **Branch:** `feat/stage-11b5-integration-verification` (from `main` `ecccc5723230e5d91c8ab9f8df2f6edc87b14bde`)
+- **Base Commit:** `ec774bd972d32f1da3b472964636da5828e69eaa` (`main` prior to PR #1)
+- **Row Reconciliation:** Baseline = `42` -> Stage 11B.2 = `44` -> Stage 11B.2.1 / 11B.3.1 = **`46`** -> Stage 11B.5 = **`47` rows** (`0` dropped, `0` hidden; original `EXT-3` split into `EXT-3a` Public Unauthenticated GitHub REST = **`PASS` (`live`)** and `EXT-3b` Authenticated Private Repo REST / OAuth = **`BLOCKED`**).
+- **Status Summary (Original `46`-Row Basis):** `42 PASS`, `4 BLOCKED` (`EXT-1`, `EXT-2`, `EXT-3`, `EXT-4`), `0 FAIL`, `0 NOT RUN`.
+- **Status Summary (Expanded `47`-Row Basis — Stage 11B.5):** **`43 PASS`**, **`4 BLOCKED`** (`EXT-1`, `EXT-2`, `EXT-3b`, `EXT-4`), `0 FAIL`, `0 NOT RUN`.
+- **Proof Classes:** `local` (live FastAPI + SQLite + Next.js + Chromium), `mocked` (`httpx.MockTransport` / fake GCS), `live Linux CI` (post-merge `main` Runs `52977891623` / `52977891620`), `live` (external internet service).
 
 | Req ID | Group | Actor | UI Entry | Action | API / Service | Persisted / Observable Result | Expected Failure | Test ID | Proof Class | Observed Result | Evidence | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -52,7 +53,8 @@
 | F26-a | Brand & Entry | Anonymous | `/`, auth, icons | Byte-exact original WebP assets, 16/32/48 favicons, share meta, legacy redirects | `public/brand/*`, `/modules/[slug]` | SHA-256 identical; redirects work; unknown -> `notFound()` 404 | No fabricated claims / Phase 1 copy | `E2E-0`, `verify_prod_smoke.mjs`, `test_brand_assets_integrity` | `local` | Passed; 12/12 asset hashes verified | `tests/unit/test_brand_assets_integrity.py` | PASS |
 | EXT-1 | External | Owner | Cloud | Firebase App Hosting / Cloud Run / Cloud SQL / Memorystore / GCS live | Stage 11C | **Paused by owner (`₦0` budget)** | Not provisioned | N/A | `live` | PAUSED BY OWNER | `docs/deployment/PHASE11_DEPLOYMENT_ASSESSMENT.md` | BLOCKED |
 | EXT-2 | External | Owner | SMTP | Outbound transactional email delivery | `KI-003` | Local loopback SMTP verified (`F01-g`); external inbox not configured | No external emails sent | N/A | `live` | Not configured locally | `docs/development/LOCAL_EMAIL_TESTING.md` | BLOCKED |
-| EXT-3 | External | Owner | GitHub API | Live GitHub REST metadata & remote zipball import | `GitHubConnector` | `F04-b` verifies SSRF/contract checks via mocks only | Live GitHub API / OAuth not invoked | N/A | `live` | Mocked locally; live unverified | `tests/integration/test_phase10_hardening.py` | BLOCKED |
+| EXT-3a | External | Owner | GitHub API (Public) | Live unauthenticated GitHub REST metadata, branches, commit pin, `codeload.github.com` zipball & full 6-stage pipeline + restart + reanalysis | `GitHubConnector` | `Backend-1` @ `36dbce05`: `200` inspect, `202` ingest (`COMPLETED`), `132` nodes, `204` edges, `171` files, restart & reanalysis passed | Slow host cellular link timed out larger `codemind-ai` zipball; dup creates new row | `scripts/verify_live_github.py` | `live` | **LIVE VERIFIED** (`258.09s`, `10` core calls) | `docs/audit/GITHUB_LIVE_INTEGRATION_REPORT.md` | PASS |
+| EXT-3b | External | Owner | GitHub API (Auth/OAuth) | Authenticated private repo REST (PAT) & GitHub App / OAuth authorization | `GitHubConnector` | No `GITHUB_TOKEN` configured; OAuth/App unimplemented | Requires least-privilege token or future OAuth implementation | N/A | `live` | `GITHUB_TOKEN` absent; OAuth unimplemented | `docs/audit/GITHUB_LIVE_INTEGRATION_REPORT.md` | BLOCKED |
 | EXT-4 | External | Owner | LLM Providers | Live Gemini / Claude / OpenAI external API calls | `ai_core.providers` | `F14-b` verifies REST contracts & retries via `httpx.MockTransport` | Live API keys unavailable (`₦0` budget) | N/A | `live` | Mocked locally; live unverified | `tests/unit/test_phase6_ai_core.py` | BLOCKED |
 
 ---
