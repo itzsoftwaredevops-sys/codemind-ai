@@ -10,7 +10,11 @@ from typing import Any, TypedDict
 import httpx
 from langgraph.graph import END, START, StateGraph
 
-from ai_core.embeddings import embed_text_deterministic, rank_chunks_hybrid
+from ai_core.embeddings import (
+    embed_text_deterministic,
+    extract_query_profile,
+    rank_chunks_hybrid,
+)
 from ai_core.providers import (
     DEFAULT_MODELS,
     AIProviderName,
@@ -128,6 +132,7 @@ def _retrieve_context_node(state: _CopilotState) -> dict[str, Any]:
         query_embedding=q_vec,
         candidates=inp.chunks,
         top_k=6,
+        project_name=inp.project_name,
     )
     return {"retrieved_chunks": top_chunks}
 
@@ -182,14 +187,68 @@ def _external_llm_node(state: _CopilotState) -> dict[str, Any]:
     return {"llm_response": resp, "mode": "EXTERNAL_LLM"}
 
 
-MIN_CHUNK_CITATION_SCORE = 0.12
-MIN_EVIDENCE_SCORE = 0.18
+MIN_CHUNK_CITATION_SCORE = 0.18
+MIN_EVIDENCE_SCORE = 0.22
+SECONDARY_SCORE_RATIO = 0.55
+PARTIAL_COVERAGE_THRESHOLD = 0.40
+
+
+def _select_grounded_citations(
+    chunks: Sequence[dict[str, Any]],
+    *,
+    enable_secondary_filter: bool = True,
+    enable_dedup: bool = True,
+) -> list[dict[str, Any]]:
+    """Select non-redundant, evidence-eligible chunks without filling a quota."""
+    eligible = [
+        c
+        for c in chunks
+        if float(c.get("retrieval_score", 0.0) or 0.0) >= MIN_CHUNK_CITATION_SCORE
+        and c.get("is_evidence_eligible", True) is not False
+    ]
+    if not eligible:
+        return []
+
+    top_score = float(eligible[0].get("retrieval_score", 0.0) or 0.0)
+    selected: list[dict[str, Any]] = []
+    covered_tokens: set[str] = set()
+    accepted_spans: dict[str, list[tuple[int, int]]] = {}
+
+    for cand in eligible:
+        if len(selected) >= 4:
+            break
+        fpath = str(cand["file_path"])
+        s_line = int(cand["start_line"])
+        e_line = int(cand["end_line"])
+        score = float(cand.get("retrieval_score", 0.0) or 0.0)
+        cand_tokens = set(cand.get("matched_substantive_tokens") or [])
+        adds_new_evidence = bool(cand_tokens - covered_tokens)
+
+        if enable_dedup:
+            overlaps = any(
+                s_line <= prev_e and e_line >= prev_s
+                for prev_s, prev_e in accepted_spans.get(fpath, [])
+            )
+            if overlaps:
+                continue
+
+        if selected and enable_secondary_filter:
+            if score < SECONDARY_SCORE_RATIO * top_score and not adds_new_evidence:
+                continue
+
+        selected.append(cand)
+        covered_tokens |= cand_tokens
+        accepted_spans.setdefault(fpath, []).append((s_line, e_line))
+
+    return selected
 
 
 def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
     inp = state["agent_input"]
     chunks = state.get("retrieved_chunks", [])
     struct = inp.structural_context
+    profile = extract_query_profile(inp.question, project_name=inp.project_name)
+    substantive_tokens: list[str] = profile["substantive_tokens"]
 
     reason = (
         "Workspace external AI code egress is disabled (privacy opt-in not enabled)"
@@ -197,20 +256,21 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
         else "No external AI provider API key is configured"
     )
 
-    eligible_chunks = [
-        c
-        for c in chunks[:4]
-        if float(c.get("retrieval_score", 0.0) or 0.0) >= MIN_CHUNK_CITATION_SCORE
-        and (
-            "matched_token_count" not in c
-            or int(c.get("matched_token_count", 0) or 0) > 0
-        )
-    ]
-    max_score = max(
-        (float(c.get("retrieval_score", 0.0) or 0.0) for c in eligible_chunks),
-        default=0.0,
+    selected_chunks = _select_grounded_citations(chunks)
+    max_score = (
+        float(selected_chunks[0].get("retrieval_score", 0.0) or 0.0)
+        if selected_chunks
+        else 0.0
     )
-    insufficient_evidence = (not eligible_chunks) or (max_score < MIN_EVIDENCE_SCORE)
+    insufficient_evidence = (not selected_chunks) or (max_score < MIN_EVIDENCE_SCORE)
+
+    covered_tokens: set[str] = set()
+    for c in selected_chunks:
+        covered_tokens |= set(c.get("matched_substantive_tokens") or [])
+    coverage_ratio = (
+        len(covered_tokens) / len(substantive_tokens) if substantive_tokens else 1.0
+    )
+    unmatched_tokens = [t for t in substantive_tokens if t not in covered_tokens]
 
     lines: list[str] = [
         (
@@ -221,16 +281,28 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
     ]
 
     if insufficient_evidence:
+        selected_chunks = []
+        langs_hint = ", ".join(str(x) for x in (struct.get("languages") or [])[:5])
         lines.append(
             "**Insufficient repository evidence** was found in the indexed code chunks "
             f"for **{inp.project_name}** to answer this question reliably."
         )
-        selected_chunks: list[dict[str, Any]] = []
+        lines.append(
+            "Please clarify with exact file paths, function/class names, or API routes "
+            "present in this repository"
+            + (f" (indexed languages: {langs_hint})." if langs_hint else ".")
+        )
     else:
-        lines.append(f"Based on deterministic retrieval for **{inp.project_name}**:")
+        if substantive_tokens and coverage_ratio < PARTIAL_COVERAGE_THRESHOLD:
+            lines.append(
+                f"**Partial repository evidence** located for **{inp.project_name}** "
+                f"(matched {len(covered_tokens)}/{len(substantive_tokens)} key terms; "
+                f"unmatched terms: {', '.join(unmatched_tokens[:6])})."
+            )
+        else:
+            lines.append(f"Based on deterministic retrieval for **{inp.project_name}**:")
         lines.append("")
         lines.append("**Most Relevant Code Locations:**")
-        selected_chunks = eligible_chunks
         for chunk in selected_chunks:
             sym = f" (`{chunk['symbol_name']}`)" if chunk.get("symbol_name") else ""
             lines.append(
