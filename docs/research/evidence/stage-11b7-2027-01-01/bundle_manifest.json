@@ -1,0 +1,22 @@
+{
+  "stage": "11B.7",
+  "bundle_dir": "docs/research/evidence/stage-11b7-2027-01-01",
+  "git": {
+    "head_sha": "bd3331e899ffc256d7f2a0ff97795757bd11763e",
+    "tree_sha": "b635cba285c6e48729f2a4dc3f479ce189199a91",
+    "branch": "feat/stage-11b7-remediation-reevaluation",
+    "main_sha": "ecccc5723230e5d91c8ab9f8df2f6edc87b14bde"
+  },
+  "host": {
+    "platform": "Windows-11-10.0.22000-SP0",
+    "python_version": "3.14.5",
+    "cpu_count": 8,
+    "free_disk_bytes": 1403285504
+  },
+  "script_sha256s": {
+    "scripts/evaluate_stage_11b7.py": "79094b547b07fa529575cd83214f83ebae3318099ed3d96b3c982f894fccf9c9",
+    "scripts/run_research_evaluation.py": "b680af8767f493bc67dc9bff1603d91dc45f6eec3b82ef7548c587c6aa90344d"
+  },
+  "external_calls": 0,
+  "expenditure_ngn": 0
+}

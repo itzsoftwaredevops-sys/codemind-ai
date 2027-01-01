@@ -202,9 +202,53 @@ def _extract_python_endpoints(file_path: str, source_text: str) -> list[ApiEndpo
 
 
 _EXPRESS_ROUTE_RE = re.compile(
-    r"""\b(?:app|router)\.(get|post|put|patch|delete|options|head)\s*\(\s*["'`]([^"'`]+)["'`]([^)]*)\)""",
+    r"""\b([A-Za-z_$][A-Za-z0-9_$]*)\.(get|post|put|patch|delete|options|head)\s*\(\s*["'`]([^"'`]+)["'`]([^)]*)\)""",
     re.IGNORECASE,
 )
+_EXPRESS_USE_PREFIX_RE = re.compile(
+    r"""\b([A-Za-z_$][A-Za-z0-9_$]*)\.use\s*\(\s*["'`]([^"'`]+)["'`]\s*,\s*([^)]+)\)"""
+)
+_EXPRESS_USE_PLAIN_RE = re.compile(
+    r"""\b([A-Za-z_$][A-Za-z0-9_$]*)\.use\s*\(\s*([^"'`\s][^)]*)\)"""
+)
+_EXPRESS_IMPORT_DEFAULT_RE = re.compile(
+    r"""import\s+(?:\*\s+as\s+)?([A-Za-z_$][A-Za-z0-9_$]*)\s*(?:,\s*\{[^}]*\})?\s*from\s*["']express["']"""
+)
+_EXPRESS_IMPORT_NAMED_RE = re.compile(
+    r"""import\s+(?:[A-Za-z_$][A-Za-z0-9_$]*\s*,\s*)?\{([^}]*)\}\s*from\s*["']express["']"""
+)
+_EXPRESS_CJS_DEFAULT_RE = re.compile(
+    r"""(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*require\s*\(\s*["']express["']\s*\)"""
+)
+_EXPRESS_CJS_NAMED_RE = re.compile(
+    r"""(?:const|let|var)\s*\{([^}]*)\}\s*=\s*require\s*\(\s*["']express["']\s*\)"""
+)
+_JS_VAR_DECL_RE = re.compile(
+    r"""(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(?::[^=;\n]+)?=\s*([^;\n]+)"""
+)
+_JS_EXPORT_DEFAULT_RE = re.compile(
+    r"""export\s+default\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*;?"""
+)
+_JS_EXPORT_BRACE_RE = re.compile(r"""export\s*\{([^}]*)\}""")
+_JS_MODULE_EXPORTS_DEFAULT_RE = re.compile(
+    r"""module\.exports\s*=\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*;?"""
+)
+_JS_MODULE_EXPORTS_PROP_RE = re.compile(
+    r"""(?:module\.)?exports\.([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*;?"""
+)
+_JS_REL_IMPORT_DEFAULT_RE = re.compile(
+    r"""import\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*(?:,\s*\{[^}]*\})?\s*from\s*["'](\.[^"']+)["']"""
+)
+_JS_REL_IMPORT_NAMED_RE = re.compile(
+    r"""import\s+(?:[A-Za-z_$][A-Za-z0-9_$]*\s*,\s*)?\{([^}]*)\}\s*from\s*["'](\.[^"']+)["']"""
+)
+_JS_REL_CJS_DEFAULT_RE = re.compile(
+    r"""(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*require\s*\(\s*["'](\.[^"']+)["']\s*\)"""
+)
+_JS_REL_CJS_NAMED_RE = re.compile(
+    r"""(?:const|let|var)\s*\{([^}]*)\}\s*=\s*require\s*\(\s*["'](\.[^"']+)["']\s*\)"""
+)
+_AUTH_HINT_TOKENS = ("auth", "protect", "guard", "jwt", "verify", "session")
 _NEST_CONTROLLER_RE = re.compile(
     r"""@Controller\s*\(\s*(?:["'`]([^"'`]*)["'`])?\s*\)"""
 )
@@ -216,7 +260,262 @@ _NEXT_ROUTE_HANDLER_RE = re.compile(
 )
 
 
-def _extract_js_ts_endpoints(file_path: str, source_text: str) -> list[ApiEndpointRecord]:
+def _strip_js_comments_preserving_lines(source_text: str) -> str:
+    """Blank line/block comment text while preserving line count and string literals."""
+    out: list[str] = []
+    i = 0
+    n = len(source_text)
+    in_str: str | None = None
+    while i < n:
+        ch = source_text[i]
+        nxt = source_text[i + 1] if i + 1 < n else ""
+        if in_str is not None:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch in {"'", '"', "`"}:
+            in_str = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and nxt == "/":
+            while i < n and source_text[i] != "\n":
+                out.append(" ")
+                i += 1
+            continue
+        if ch == "/" and nxt == "*":
+            out.append("  ")
+            i += 2
+            while i < n and not (source_text[i] == "*" and i + 1 < n and source_text[i + 1] == "/"):
+                out.append("\n" if source_text[i] == "\n" else " ")
+                i += 1
+            if i < n:
+                out.append("  ")
+                i += 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _resolve_relative_js_module(
+    source_file: str,
+    specifier: str,
+    known_files: set[str],
+) -> str | None:
+    """Resolve a relative ESM/CJS import specifier to a known repository POSIX file path."""
+    src_posix = source_file.replace("\\", "/")
+    base_parts = src_posix.split("/")[:-1]
+    for part in specifier.replace("\\", "/").split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if base_parts:
+                base_parts.pop()
+        else:
+            base_parts.append(part)
+    candidate = "/".join(base_parts)
+    if candidate in known_files:
+        return candidate
+    for suffix in (
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".mts",
+        ".mjs",
+        "/index.ts",
+        "/index.tsx",
+        "/index.js",
+        "/index.jsx",
+    ):
+        if f"{candidate}{suffix}" in known_files:
+            return f"{candidate}{suffix}"
+    return None
+
+
+def _parse_express_file_facts(
+    file_path: str,
+    source_text: str,
+    known_files: set[str],
+) -> dict[str, Any]:
+    """Extract Express aliases, proven app/router vars, imports, exports, mounts, and routes."""
+    cleaned = _strip_js_comments_preserving_lines(source_text)
+    lines = cleaned.splitlines()
+
+    express_aliases: set[str] = set()
+    router_ctor_aliases: set[str] = set()
+    for m in _EXPRESS_IMPORT_DEFAULT_RE.finditer(cleaned):
+        express_aliases.add(m.group(1))
+    for m in _EXPRESS_CJS_DEFAULT_RE.finditer(cleaned):
+        express_aliases.add(m.group(1))
+    for regex in (_EXPRESS_IMPORT_NAMED_RE, _EXPRESS_CJS_NAMED_RE):
+        for m in regex.finditer(cleaned):
+            sep = " as " if regex is _EXPRESS_IMPORT_NAMED_RE else ":"
+            for item in m.group(1).split(","):
+                part = item.strip()
+                if not part:
+                    continue
+                if sep in part:
+                    orig, alias = [s.strip() for s in part.split(sep, 1)]
+                    if orig == "Router" and alias:
+                        router_ctor_aliases.add(alias)
+                elif part == "Router":
+                    router_ctor_aliases.add("Router")
+
+    # Track relative imports: local_name -> (target_file, exported_name_or_default)
+    imported_refs: dict[str, tuple[str, str]] = {}
+    for m in _JS_REL_IMPORT_DEFAULT_RE.finditer(cleaned):
+        target = _resolve_relative_js_module(file_path, m.group(2), known_files)
+        if target:
+            imported_refs[m.group(1)] = (target, "default")
+    for m in _JS_REL_CJS_DEFAULT_RE.finditer(cleaned):
+        target = _resolve_relative_js_module(file_path, m.group(2), known_files)
+        if target:
+            imported_refs[m.group(1)] = (target, "default")
+    for regex in (_JS_REL_IMPORT_NAMED_RE, _JS_REL_CJS_NAMED_RE):
+        sep = " as " if regex is _JS_REL_IMPORT_NAMED_RE else ":"
+        for m in regex.finditer(cleaned):
+            target = _resolve_relative_js_module(file_path, m.group(2), known_files)
+            if not target:
+                continue
+            for item in m.group(1).split(","):
+                part = item.strip()
+                if not part:
+                    continue
+                if sep in part:
+                    orig, local = [s.strip() for s in part.split(sep, 1)]
+                    if orig and local:
+                        imported_refs[local] = (target, orig)
+                else:
+                    imported_refs[part] = (target, part)
+
+    # Identify proven Express app/router variables vs unrelated variables
+    proven_vars: set[str] = set()
+    non_express_vars: set[str] = set()
+    exports: dict[str, str] = {}
+
+    for m in _JS_VAR_DECL_RE.finditer(cleaned):
+        var_name = m.group(1)
+        rhs = m.group(2).strip()
+        is_express_app = any(
+            re.match(rf"^{re.escape(alias)}\s*\(", rhs) for alias in express_aliases
+        )
+        is_express_router = (
+            any(
+                re.match(rf"^{re.escape(alias)}\.Router\s*\(", rhs) for alias in express_aliases
+            )
+            or any(
+                re.match(rf"^{re.escape(ctor)}\s*\(", rhs) for ctor in router_ctor_aliases
+            )
+            or bool(re.match(r"""^require\s*\(\s*["']express["']\s*\)\.Router\s*\(""", rhs))
+        )
+        if is_express_app or is_express_router:
+            proven_vars.add(var_name)
+        elif not re.match(r"""^require\s*\(""", rhs):
+            non_express_vars.add(var_name)
+        if m.group(0).lstrip().startswith("export "):
+            exports[var_name] = var_name
+
+    # Also treat bare identifiers imported from express-free snippet files as non-express
+    for local_name in imported_refs:
+        if local_name not in proven_vars:
+            non_express_vars.add(local_name)
+
+    for m in _JS_EXPORT_DEFAULT_RE.finditer(cleaned):
+        exports["default"] = m.group(1)
+    for m in _JS_MODULE_EXPORTS_DEFAULT_RE.finditer(cleaned):
+        exports["default"] = m.group(1)
+    for m in _JS_MODULE_EXPORTS_PROP_RE.finditer(cleaned):
+        exports[m.group(1)] = m.group(2)
+    for m in _JS_EXPORT_BRACE_RE.finditer(cleaned):
+        for item in m.group(1).split(","):
+            part = item.strip()
+            if not part:
+                continue
+            if " as " in part:
+                local, exp_name = [s.strip() for s in part.split(" as ", 1)]
+                if local and exp_name:
+                    exports[exp_name] = local
+            else:
+                exports[part] = part
+
+    # Legacy bare `app`/`router` fallback only when not shadowed by a non-Express binding
+    active_vars = set(proven_vars)
+    for fallback in ("app", "router"):
+        if fallback not in non_express_vars:
+            active_vars.add(fallback)
+
+    # Mount calls: (parent_var, prefix, child_var, auth_hint)
+    mounts: list[tuple[str, str, str, bool]] = []
+    for line in lines:
+        matched_prefixed = False
+        for m in _EXPRESS_USE_PREFIX_RE.finditer(line):
+            matched_prefixed = True
+            parent_var, mount_prefix, args_tail = m.group(1), m.group(2), m.group(3)
+            if parent_var not in active_vars:
+                continue
+            auth_hint = any(tok in args_tail.lower() for tok in _AUTH_HINT_TOKENS)
+            arg_ids = [
+                tok.strip()
+                for tok in args_tail.split(",")
+                if re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", tok.strip())
+            ]
+            if arg_ids:
+                child_var = arg_ids[-1]
+                mounts.append((parent_var, mount_prefix, child_var, auth_hint))
+        if matched_prefixed:
+            continue
+        for m in _EXPRESS_USE_PLAIN_RE.finditer(line):
+            parent_var, args_tail = m.group(1), m.group(2)
+            if parent_var not in active_vars:
+                continue
+            auth_hint = any(tok in args_tail.lower() for tok in _AUTH_HINT_TOKENS)
+            arg_ids = [
+                tok.strip()
+                for tok in args_tail.split(",")
+                if re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", tok.strip())
+            ]
+            if arg_ids:
+                child_var = arg_ids[-1]
+                if child_var in proven_vars or child_var in imported_refs:
+                    mounts.append((parent_var, "", child_var, auth_hint))
+
+    # Raw route declarations
+    raw_routes: list[tuple[str, str, str, str, int, bool]] = []
+    for idx, line in enumerate(lines, start=1):
+        for m in _EXPRESS_ROUTE_RE.finditer(line):
+            obj_var = m.group(1)
+            if obj_var not in active_vars:
+                continue
+            method = m.group(2).upper()
+            path_str = m.group(3)
+            tail = m.group(4)
+            auth = any(tok in tail.lower() for tok in _AUTH_HINT_TOKENS)
+            handler_name = "<inline>"
+            if "(" not in tail and "=>" not in tail and "function" not in tail:
+                handler_match = re.search(r",\s*([A-Za-z_][A-Za-z0-9_.]*)\s*$", tail)
+                if handler_match:
+                    handler_name = handler_match.group(1)
+            raw_routes.append((obj_var, method, path_str, handler_name, idx, auth))
+
+    return {
+        "proven_vars": proven_vars,
+        "imported_refs": imported_refs,
+        "exports": exports,
+        "mounts": mounts,
+        "raw_routes": raw_routes,
+    }
+
+
+def _extract_js_ts_special_endpoints(file_path: str, source_text: str) -> list[ApiEndpointRecord]:
+    """Extract Next.js App Router or NestJS endpoints for a single file."""
     endpoints: list[ApiEndpointRecord] = []
     lines = source_text.splitlines()
 
@@ -279,34 +578,84 @@ def _extract_js_ts_endpoints(file_path: str, source_text: str) -> list[ApiEndpoi
                 )
         return endpoints
 
-    # 3. Express app/router routes
-    for idx, line in enumerate(lines, start=1):
-        for m in _EXPRESS_ROUTE_RE.finditer(line):
-            method = m.group(1).upper()
-            path_str = m.group(2)
-            tail = m.group(3)
-            auth = any(
-                tok in tail.lower()
-                for tok in ("auth", "protect", "guard", "jwt", "verify", "session")
-            )
-            handler_name = "<inline>"
-            if "(" not in tail and "=>" not in tail and "function" not in tail:
-                handler_match = re.search(r",\s*([A-Za-z_][A-Za-z0-9_.]*)\s*$", tail)
-                if handler_match:
-                    handler_name = handler_match.group(1)
-            endpoints.append(
-                ApiEndpointRecord(
-                    http_method=method,
-                    route_path=_normalize_route_path(path_str),
-                    handler_name=handler_name,
-                    file_path=file_path,
-                    line_number=idx,
-                    auth_detected=auth,
-                    confidence=0.85,
-                    extraction_source="JS_TS_PATTERN",
-                )
-            )
+    return endpoints
 
+
+def _extract_express_repo_endpoints(
+    js_ts_sources: dict[str, str],
+) -> list[ApiEndpointRecord]:
+    """Two-pass repo-aware Express extractor resolving router aliases and nested mounts."""
+    known_files = {p.replace("\\", "/") for p in js_ts_sources}
+    posix_to_orig = {p.replace("\\", "/"): p for p in js_ts_sources}
+    facts_by_file = {
+        p.replace("\\", "/"): _parse_express_file_facts(p, src, known_files)
+        for p, src in js_ts_sources.items()
+    }
+
+    # Build mount parent map: (child_file, child_var) -> list[(parent_file, parent_var, pfx, auth)]
+    parent_mounts: dict[tuple[str, str], list[tuple[str, str, str, bool]]] = {}
+    for fpath, facts in facts_by_file.items():
+        imported_refs: dict[str, tuple[str, str]] = facts["imported_refs"]
+        for parent_var, mount_prefix, child_var, auth_hint in facts["mounts"]:
+            target_key: tuple[str, str] | None = None
+            if child_var in imported_refs:
+                tgt_file, exp_name = imported_refs[child_var]
+                tgt_facts = facts_by_file.get(tgt_file)
+                if tgt_facts:
+                    local_name = tgt_facts["exports"].get(exp_name)
+                    if local_name and local_name in tgt_facts["proven_vars"]:
+                        target_key = (tgt_file, local_name)
+            elif child_var in facts["proven_vars"]:
+                target_key = (fpath, child_var)
+            if target_key is not None:
+                parent_mounts.setdefault(target_key, []).append(
+                    (fpath, parent_var, mount_prefix, auth_hint)
+                )
+
+    def _resolve_mounts(
+        node: tuple[str, str],
+        visited: frozenset[tuple[str, str]],
+    ) -> list[tuple[str, bool]]:
+        parents = [pm for pm in parent_mounts.get(node, []) if (pm[0], pm[1]) not in visited]
+        if not parents:
+            return [("", False)]
+        resolved: list[tuple[str, bool]] = []
+        for p_file, p_var, seg_prefix, seg_auth in parents:
+            for anc_prefix, anc_auth in _resolve_mounts(
+                (p_file, p_var),
+                visited | {node},
+            ):
+                full_prefix = _normalize_route_path(anc_prefix, seg_prefix)
+                resolved.append((full_prefix, anc_auth or seg_auth))
+        # Deduplicate preserving order
+        seen_res: set[tuple[str, bool]] = set()
+        unique: list[tuple[str, bool]] = []
+        for item in resolved:
+            if item not in seen_res:
+                seen_res.add(item)
+                unique.append(item)
+        return unique
+
+    endpoints: list[ApiEndpointRecord] = []
+    for fpath, facts in facts_by_file.items():
+        orig_path = posix_to_orig[fpath]
+        for obj_var, method, path_str, handler_name, line_no, route_auth in facts["raw_routes"]:
+            for mount_prefix, mount_auth in _resolve_mounts(
+                (fpath, obj_var),
+                frozenset(),
+            ):
+                endpoints.append(
+                    ApiEndpointRecord(
+                        http_method=method,
+                        route_path=_normalize_route_path(mount_prefix, path_str),
+                        handler_name=handler_name,
+                        file_path=orig_path,
+                        line_number=line_no,
+                        auth_detected=route_auth or mount_auth,
+                        confidence=0.85,
+                        extraction_source="JS_TS_PATTERN",
+                    )
+                )
     return endpoints
 
 
@@ -317,6 +666,7 @@ def extract_api_endpoints(
 ) -> list[ApiEndpointRecord]:
     """Extract supported HTTP API endpoints across Python, TypeScript, and JavaScript files."""
     endpoints: list[ApiEndpointRecord] = []
+    express_candidates: dict[str, str] = {}
     for item in indexed_files:
         if item.is_ignored or item.is_binary or item.size_bytes > 512_000:
             continue
@@ -330,7 +680,14 @@ def extract_api_endpoints(
         if item.language == "Python":
             endpoints.extend(_extract_python_endpoints(item.path, content))
         else:
-            endpoints.extend(_extract_js_ts_endpoints(item.path, content))
+            special = _extract_js_ts_special_endpoints(item.path, content)
+            if special:
+                endpoints.extend(special)
+            else:
+                express_candidates[item.path] = content
+
+    if express_candidates:
+        endpoints.extend(_extract_express_repo_endpoints(express_candidates))
 
     endpoints.sort(key=lambda ep: (ep.route_path, ep.http_method, ep.file_path, ep.line_number))
     return endpoints

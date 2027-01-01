@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="420" viewBox="0 0 1180 420" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1180" height="420" fill="#FFFFFF"/>
+<rect x="0.0" y="0.0" width="1180.0" height="6.0" fill="#B8860B"/>
+<text x="42.0" y="40.0" font-size="21" font-weight="700" fill="#171717" text-anchor="start">Abstention Confusion Matrices — B0 to B4 (Untouched Held-Out S9, n = 80)</text>
+<text x="42.0" y="64.0" font-size="13" font-weight="400" fill="#5A5852" text-anchor="start">Positive class = should_abstain (31 unanswerable/false-premise, 49 non-abstaining)</text>
+<line x1="42.0" y1="388.0" x2="1138.0" y2="388.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="42.0" y="408.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="start">Source: stage-11b9-2027-01-01/untouched_s9_comparative_results.json (0 external LLM calls)</text>
+<rect x="42.0" y="98.0" width="206.0" height="256.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="145.0" y="124.0" font-size="13" font-weight="700" fill="#171717" text-anchor="middle">B0 (11B.6)</text>
+<rect x="54.0" y="142.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="98.0" y="177.0" font-size="16" font-weight="700" fill="#15803D" text-anchor="middle">TP:4</text>
+<text x="98.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Abstain OK</text>
+<rect x="148.0" y="142.0" width="88.0" height="74.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="192.0" y="177.0" font-size="16" font-weight="700" fill="#B91C1C" text-anchor="middle">FN:27</text>
+<text x="192.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed</text>
+<rect x="54.0" y="222.0" width="88.0" height="74.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="98.0" y="257.0" font-size="16" font-weight="700" fill="#D97706" text-anchor="middle">FP:2</text>
+<text x="98.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abst.</text>
+<rect x="148.0" y="222.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="192.0" y="257.0" font-size="16" font-weight="700" fill="#0F766E" text-anchor="middle">TN:47</text>
+<text x="192.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Answer OK</text>
+<text x="145.0" y="328.0" font-size="10" font-weight="700" fill="#171717" text-anchor="middle">P=0.667 R=0.129 F1=0.216</text>
+<rect x="264.0" y="98.0" width="206.0" height="256.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="367.0" y="124.0" font-size="13" font-weight="700" fill="#171717" text-anchor="middle">B1 (11B.7)</text>
+<rect x="276.0" y="142.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="320.0" y="177.0" font-size="16" font-weight="700" fill="#15803D" text-anchor="middle">TP:15</text>
+<text x="320.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Abstain OK</text>
+<rect x="370.0" y="142.0" width="88.0" height="74.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="414.0" y="177.0" font-size="16" font-weight="700" fill="#B91C1C" text-anchor="middle">FN:16</text>
+<text x="414.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed</text>
+<rect x="276.0" y="222.0" width="88.0" height="74.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="320.0" y="257.0" font-size="16" font-weight="700" fill="#D97706" text-anchor="middle">FP:7</text>
+<text x="320.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abst.</text>
+<rect x="370.0" y="222.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="414.0" y="257.0" font-size="16" font-weight="700" fill="#0F766E" text-anchor="middle">TN:42</text>
+<text x="414.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Answer OK</text>
+<text x="367.0" y="328.0" font-size="10" font-weight="700" fill="#171717" text-anchor="middle">P=0.682 R=0.484 F1=0.566</text>
+<rect x="486.0" y="98.0" width="206.0" height="256.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="589.0" y="124.0" font-size="13" font-weight="700" fill="#171717" text-anchor="middle">B2 (11B.8)</text>
+<rect x="498.0" y="142.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="542.0" y="177.0" font-size="16" font-weight="700" fill="#15803D" text-anchor="middle">TP:16</text>
+<text x="542.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Abstain OK</text>
+<rect x="592.0" y="142.0" width="88.0" height="74.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="636.0" y="177.0" font-size="16" font-weight="700" fill="#B91C1C" text-anchor="middle">FN:15</text>
+<text x="636.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed</text>
+<rect x="498.0" y="222.0" width="88.0" height="74.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="542.0" y="257.0" font-size="16" font-weight="700" fill="#D97706" text-anchor="middle">FP:8</text>
+<text x="542.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abst.</text>
+<rect x="592.0" y="222.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="636.0" y="257.0" font-size="16" font-weight="700" fill="#0F766E" text-anchor="middle">TN:41</text>
+<text x="636.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Answer OK</text>
+<text x="589.0" y="328.0" font-size="10" font-weight="700" fill="#171717" text-anchor="middle">P=0.667 R=0.516 F1=0.582</text>
+<rect x="708.0" y="98.0" width="206.0" height="256.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="811.0" y="124.0" font-size="13" font-weight="700" fill="#171717" text-anchor="middle">B3 (Lex 0.25)</text>
+<rect x="720.0" y="142.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="764.0" y="177.0" font-size="16" font-weight="700" fill="#15803D" text-anchor="middle">TP:15</text>
+<text x="764.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Abstain OK</text>
+<rect x="814.0" y="142.0" width="88.0" height="74.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="858.0" y="177.0" font-size="16" font-weight="700" fill="#B91C1C" text-anchor="middle">FN:16</text>
+<text x="858.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed</text>
+<rect x="720.0" y="222.0" width="88.0" height="74.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="764.0" y="257.0" font-size="16" font-weight="700" fill="#D97706" text-anchor="middle">FP:7</text>
+<text x="764.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abst.</text>
+<rect x="814.0" y="222.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="858.0" y="257.0" font-size="16" font-weight="700" fill="#0F766E" text-anchor="middle">TN:42</text>
+<text x="858.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Answer OK</text>
+<text x="811.0" y="328.0" font-size="10" font-weight="700" fill="#171717" text-anchor="middle">P=0.682 R=0.484 F1=0.566</text>
+<rect x="930.0" y="98.0" width="206.0" height="256.0" fill="#F8F7F4" stroke="#B8860B" stroke-width="1"/>
+<text x="1033.0" y="124.0" font-size="13" font-weight="700" fill="#171717" text-anchor="middle">B4 (11B.9)</text>
+<rect x="942.0" y="142.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="986.0" y="177.0" font-size="16" font-weight="700" fill="#15803D" text-anchor="middle">TP:28</text>
+<text x="986.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Abstain OK</text>
+<rect x="1036.0" y="142.0" width="88.0" height="74.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="1080.0" y="177.0" font-size="16" font-weight="700" fill="#B91C1C" text-anchor="middle">FN:3</text>
+<text x="1080.0" y="198.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed</text>
+<rect x="942.0" y="222.0" width="88.0" height="74.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="986.0" y="257.0" font-size="16" font-weight="700" fill="#D97706" text-anchor="middle">FP:4</text>
+<text x="986.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abst.</text>
+<rect x="1036.0" y="222.0" width="88.0" height="74.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="1080.0" y="257.0" font-size="16" font-weight="700" fill="#0F766E" text-anchor="middle">TN:45</text>
+<text x="1080.0" y="278.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Answer OK</text>
+<text x="1033.0" y="328.0" font-size="10" font-weight="700" fill="#171717" text-anchor="middle">P=0.875 R=0.903 F1=0.889</text>
+</svg>

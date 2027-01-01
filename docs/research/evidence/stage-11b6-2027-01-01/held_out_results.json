@@ -1,0 +1,1345 @@
+{
+  "split": "HELD_OUT",
+  "note": "No composite overall score computed; each capability reported separately.",
+  "manifest_sha256s": {
+    "heldout_js_clean_control.json": "dc7ce32191d68c637477d6fda733dbbaf75bdbc9db0ddbb78c4de7b4642149b6",
+    "heldout_py_clinical_ledger.json": "be3c15c7b5af7d8b1085a927b78b725f6a9f373aa2415317229c70482794c087",
+    "heldout_ts_logistics_hub.json": "b8904beca8714fa2ce90ec3363e6acfd48562dbbf77007bcaa497522ab70cacd"
+  },
+  "per_repository": [
+    {
+      "dataset_id": "heldout-js-clean-control",
+      "revision": "stage11b6:heldout_js_clean_control:v1",
+      "files_indexed": 4,
+      "languages": [
+        {
+          "language": "JavaScript",
+          "support_tier": "FULL",
+          "file_count": 3
+        },
+        {
+          "language": "JSON",
+          "support_tier": "PARTIAL",
+          "file_count": 1
+        }
+      ],
+      "unsupported_files_expected": [],
+      "duration_ms": 56.65,
+      "metrics": {
+        "architecture_nodes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 3,
+          "unique_expected_count": 3,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "architecture_edges": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "cycle_files": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "api_endpoints": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_entities": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_relationships": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_declared": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_inferred": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "security_custom_rule": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        }
+      },
+      "raw_details": {
+        "predicted_nodes": [
+          "src/index.js",
+          "src/formatters/currency.js",
+          "src/formatters/dates.js"
+        ],
+        "predicted_edges": [
+          [
+            "src/index.js",
+            "src/formatters/currency.js"
+          ],
+          [
+            "src/index.js",
+            "src/formatters/dates.js"
+          ]
+        ],
+        "predicted_declared_deps": [],
+        "predicted_cycles": [],
+        "predicted_endpoints": [],
+        "predicted_db_entities": [],
+        "predicted_db_relationships": [],
+        "predicted_security_findings": [],
+        "scanner_coverage": [
+          {
+            "scanner": "SEMGREP",
+            "available": false,
+            "status": "TOOL_UNAVAILABLE",
+            "findings_count": 0,
+            "detail": "semgrep binary is not installed in the worker environment."
+          },
+          {
+            "scanner": "OSV_SCANNER",
+            "available": false,
+            "status": "TOOL_UNAVAILABLE",
+            "findings_count": 0,
+            "detail": "osv-scanner binary is not installed in the worker environment."
+          },
+          {
+            "scanner": "CUSTOM_RULE",
+            "available": true,
+            "status": "EXECUTED",
+            "findings_count": 0,
+            "detail": "Built-in AST & secret hygiene rules scanned 4 text/code file(s)."
+          }
+        ],
+        "quality_summary": {
+          "total_loc": 15,
+          "total_sloc": 14,
+          "avg_complexity": 1.0,
+          "max_complexity": 1,
+          "duplication_pct": 0.0,
+          "heuristic_maintainability": 87.81
+        },
+        "technical_debt_count": 0,
+        "refactoring_recommendations": {
+          "count": 0,
+          "structurally_grounded_count": 0,
+          "expected_target_files": [],
+          "predicted_files": [],
+          "seeded_targets_hit": [],
+          "human_usefulness_status": "NOT_EVALUATED (pending independent devs)",
+          "items": []
+        },
+        "test_recommendations": {
+          "count": 0,
+          "structurally_grounded_count": 0,
+          "expected_target_files": [],
+          "predicted_files": [],
+          "seeded_targets_hit": [],
+          "human_usefulness_status": "NOT_EVALUATED (pending independent devs)",
+          "items": []
+        }
+      }
+    },
+    {
+      "dataset_id": "heldout-py-clinical-ledger",
+      "revision": "stage11b6:heldout_py_clinical_ledger:v1",
+      "files_indexed": 9,
+      "languages": [
+        {
+          "language": "Python",
+          "support_tier": "FULL",
+          "file_count": 7
+        },
+        {
+          "language": "Go",
+          "support_tier": "DETECTED_ONLY",
+          "file_count": 1
+        }
+      ],
+      "unsupported_files_expected": [
+        "tools/export.go"
+      ],
+      "duration_ms": 105.89,
+      "metrics": {
+        "architecture_nodes": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 7,
+          "unique_expected_count": 7,
+          "raw_prediction_count": 7,
+          "unique_prediction_count": 7,
+          "duplicate_predictions": 0
+        },
+        "architecture_edges": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 6,
+          "unique_expected_count": 6,
+          "raw_prediction_count": 6,
+          "unique_prediction_count": 6,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": null,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": true,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "cycle_files": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "api_endpoints": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 3,
+          "unique_expected_count": 3,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "db_entities": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 3,
+          "unique_expected_count": 3,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "db_relationships": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_declared": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 1,
+          "unique_expected_count": 1,
+          "raw_prediction_count": 1,
+          "unique_prediction_count": 1,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_inferred": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 1,
+          "unique_expected_count": 1,
+          "raw_prediction_count": 1,
+          "unique_prediction_count": 1,
+          "duplicate_predictions": 0
+        },
+        "security_custom_rule": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        }
+      },
+      "raw_details": {
+        "predicted_nodes": [
+          "src/app.py",
+          "src/models.py",
+          "src/legacy/lab_import.py",
+          "src/services/scheduler.py",
+          "src/services/triage.py",
+          "src/utils/dosing.py",
+          "src/utils/safe_runner.py"
+        ],
+        "predicted_edges": [
+          [
+            "src/app.py",
+            "src/models.py"
+          ],
+          [
+            "src/app.py",
+            "src/services/triage.py"
+          ],
+          [
+            "src/app.py",
+            "src/utils/safe_runner.py"
+          ],
+          [
+            "src/services/scheduler.py",
+            "src/services/triage.py"
+          ],
+          [
+            "src/services/triage.py",
+            "src/services/scheduler.py"
+          ],
+          [
+            "src/services/triage.py",
+            "src/utils/dosing.py"
+          ]
+        ],
+        "predicted_declared_deps": [
+          {
+            "ecosystem": "PyPI",
+            "name": "flask",
+            "is_unused_candidate": false
+          },
+          {
+            "ecosystem": "PyPI",
+            "name": "sqlalchemy",
+            "is_unused_candidate": false
+          }
+        ],
+        "predicted_cycles": [
+          [
+            "src/services/triage.py",
+            "src/services/scheduler.py"
+          ]
+        ],
+        "predicted_endpoints": [
+          {
+            "method": "GET",
+            "path": "/checksum/<string:name>",
+            "handler": "check_file",
+            "file_path": "src/app.py"
+          },
+          {
+            "method": "GET",
+            "path": "/patients",
+            "handler": "list_patients",
+            "file_path": "src/app.py"
+          },
+          {
+            "method": "POST",
+            "path": "/triage/evaluate",
+            "handler": "evaluate_triage",
+            "file_path": "src/app.py"
+          }
+        ],
+        "predicted_db_entities": [
+          "patients",
+          "lab_results",
+          "specimen_notes"
+        ],
+        "predicted_db_relationships": [
+          {
+            "source": "lab_results",
+            "target": "patients",
+            "is_declared": true
+          },
+          {
+            "source": "specimen_notes",
+            "target": "patients",
+            "is_declared": false
+          }
+        ],
+        "predicted_security_findings": [
+          {
+            "file_path": "src/legacy/lab_import.py",
+            "rule_id": "custom.secret.openai_key",
+            "severity": "CRITICAL"
+          },
+          {
+            "file_path": "src/legacy/lab_import.py",
+            "rule_id": "custom.py.subprocess_shell_true",
+            "severity": "HIGH"
+          }
+        ],
+        "scanner_coverage": [
+          {
+            "scanner": "SEMGREP",
+            "available": false,
+            "status": "TOOL_UNAVAILABLE",
+            "findings_count": 0,
+            "detail": "semgrep binary is not installed in the worker environment."
+          },
+          {
+            "scanner": "OSV_SCANNER",
+            "available": false,
+            "status": "TOOL_UNAVAILABLE",
+            "findings_count": 0,
+            "detail": "osv-scanner binary is not installed in the worker environment."
+          },
+          {
+            "scanner": "CUSTOM_RULE",
+            "available": true,
+            "status": "EXECUTED",
+            "findings_count": 2,
+            "detail": "Built-in AST & secret hygiene rules scanned 7 text/code file(s)."
+          }
+        ],
+        "quality_summary": {
+          "total_loc": 164,
+          "total_sloc": 123,
+          "avg_complexity": 2.67,
+          "max_complexity": 13,
+          "duplication_pct": 0.0,
+          "heuristic_maintainability": 72.96
+        },
+        "technical_debt_count": 4,
+        "refactoring_recommendations": {
+          "count": 4,
+          "structurally_grounded_count": 4,
+          "expected_target_files": [
+            "src/legacy/lab_import.py",
+            "src/services/scheduler.py",
+            "src/services/triage.py",
+            "src/utils/dosing.py"
+          ],
+          "predicted_files": [
+            "src/legacy/lab_import.py",
+            "src/services/triage.py",
+            "src/utils/dosing.py"
+          ],
+          "seeded_targets_hit": [
+            "src/legacy/lab_import.py",
+            "src/services/triage.py",
+            "src/utils/dosing.py"
+          ],
+          "human_usefulness_status": "NOT_EVALUATED (pending independent devs)",
+          "items": [
+            {
+              "category": "SECURITY_HARDENING",
+              "title": "Security refactor: Potential hardcoded API key token",
+              "file_path": "src/legacy/lab_import.py",
+              "start_line": 7
+            },
+            {
+              "category": "COMPLEXITY_DECOMPOSITION",
+              "title": "Decompose complex function `compute_dosage_risk`",
+              "file_path": "src/utils/dosing.py",
+              "start_line": 4
+            },
+            {
+              "category": "SECURITY_HARDENING",
+              "title": "Security refactor: Subprocess invoked with shell=True",
+              "file_path": "src/legacy/lab_import.py",
+              "start_line": 12
+            },
+            {
+              "category": "CIRCULAR_DEPENDENCY",
+              "title": "Break circular module dependency involving `src/services/triage.py`",
+              "file_path": "src/services/triage.py",
+              "start_line": 1
+            }
+          ]
+        },
+        "test_recommendations": {
+          "count": 5,
+          "structurally_grounded_count": 5,
+          "expected_target_files": [
+            "src/app.py",
+            "src/utils/dosing.py"
+          ],
+          "predicted_files": [
+            "src/app.py",
+            "src/legacy/lab_import.py",
+            "src/utils/dosing.py"
+          ],
+          "seeded_targets_hit": [
+            "src/app.py",
+            "src/utils/dosing.py"
+          ],
+          "human_usefulness_status": "NOT_EVALUATED (pending independent devs)",
+          "items": [
+            {
+              "target_file": "src/utils/dosing.py",
+              "target_symbol": "compute_dosage_risk",
+              "reason": "No test reference detected in repository test files; cyclomatic complexity is 13."
+            },
+            {
+              "target_file": "src/app.py",
+              "target_symbol": "evaluate_triage",
+              "reason": "No test reference detected in repository test files; implements an exposed API route."
+            },
+            {
+              "target_file": "src/app.py",
+              "target_symbol": "list_patients",
+              "reason": "No test reference detected in repository test files; implements an exposed API route."
+            },
+            {
+              "target_file": "src/app.py",
+              "target_symbol": "check_file",
+              "reason": "No test reference detected in repository test files; implements an exposed API route."
+            },
+            {
+              "target_file": "src/legacy/lab_import.py",
+              "target_symbol": "run_legacy_conversion",
+              "reason": "No test reference detected in repository test files; resides in a file with 2 security finding(s)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "dataset_id": "heldout-ts-logistics-hub",
+      "revision": "stage11b6:heldout_ts_logistics_hub:v1",
+      "files_indexed": 6,
+      "languages": [
+        {
+          "language": "TypeScript",
+          "support_tier": "FULL",
+          "file_count": 4
+        },
+        {
+          "language": "JSON",
+          "support_tier": "PARTIAL",
+          "file_count": 1
+        },
+        {
+          "language": "Prisma",
+          "support_tier": "PARTIAL",
+          "file_count": 1
+        }
+      ],
+      "unsupported_files_expected": [],
+      "duration_ms": 72.09,
+      "metrics": {
+        "architecture_nodes": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 4,
+          "unique_expected_count": 4,
+          "raw_prediction_count": 4,
+          "unique_prediction_count": 4,
+          "duplicate_predictions": 0
+        },
+        "architecture_edges": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 3,
+          "unique_expected_count": 3,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": null,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": true,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "cycle_files": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "api_endpoints": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": false,
+          "f1_undefined": true,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_entities": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 3,
+          "unique_expected_count": 3,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "db_relationships": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_declared": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_inferred": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "security_custom_rule": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        }
+      },
+      "raw_details": {
+        "predicted_nodes": [
+          "src/repositories/shipmentRepo.ts",
+          "src/routes/shipments.ts",
+          "src/services/dispatchService.ts",
+          "src/utils/tariffCalc.ts"
+        ],
+        "predicted_edges": [
+          [
+            "src/routes/shipments.ts",
+            "src/services/dispatchService.ts"
+          ],
+          [
+            "src/services/dispatchService.ts",
+            "src/repositories/shipmentRepo.ts"
+          ],
+          [
+            "src/services/dispatchService.ts",
+            "src/utils/tariffCalc.ts"
+          ]
+        ],
+        "predicted_declared_deps": [
+          {
+            "ecosystem": "npm",
+            "name": "express",
+            "is_unused_candidate": false
+          },
+          {
+            "ecosystem": "npm",
+            "name": "moment",
+            "is_unused_candidate": true
+          }
+        ],
+        "predicted_cycles": [],
+        "predicted_endpoints": [],
+        "predicted_db_entities": [
+          "Warehouse",
+          "Shipment",
+          "ManifestItem"
+        ],
+        "predicted_db_relationships": [
+          {
+            "source": "Shipment",
+            "target": "Warehouse",
+            "is_declared": true
+          },
+          {
+            "source": "ManifestItem",
+            "target": "Shipment",
+            "is_declared": true
+          }
+        ],
+        "predicted_security_findings": [],
+        "scanner_coverage": [
+          {
+            "scanner": "SEMGREP",
+            "available": false,
+            "status": "TOOL_UNAVAILABLE",
+            "findings_count": 0,
+            "detail": "semgrep binary is not installed in the worker environment."
+          },
+          {
+            "scanner": "OSV_SCANNER",
+            "available": false,
+            "status": "TOOL_UNAVAILABLE",
+            "findings_count": 0,
+            "detail": "osv-scanner binary is not installed in the worker environment."
+          },
+          {
+            "scanner": "CUSTOM_RULE",
+            "available": true,
+            "status": "EXECUTED",
+            "findings_count": 0,
+            "detail": "Built-in AST & secret hygiene rules scanned 5 text/code file(s)."
+          }
+        ],
+        "quality_summary": {
+          "total_loc": 106,
+          "total_sloc": 94,
+          "avg_complexity": 3.8,
+          "max_complexity": 9,
+          "duplication_pct": 17.02,
+          "heuristic_maintainability": 62.89
+        },
+        "technical_debt_count": 12,
+        "refactoring_recommendations": {
+          "count": 12,
+          "structurally_grounded_count": 12,
+          "expected_target_files": [
+            "src/utils/tariffCalc.ts"
+          ],
+          "predicted_files": [
+            "src/utils/tariffCalc.ts"
+          ],
+          "seeded_targets_hit": [
+            "src/utils/tariffCalc.ts"
+          ],
+          "human_usefulness_status": "NOT_EVALUATED (pending independent devs)",
+          "items": [
+            {
+              "category": "COMPLEXITY_DECOMPOSITION",
+              "title": "Decompose complex function `computeTariffTier`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 1
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 2
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 3
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 4
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 5
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 6
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 7
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 8
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 9
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 10
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 11
+            },
+            {
+              "category": "DUPLICATION",
+              "title": "Consolidate 6-line duplicated block in `src/utils/tariffCalc.ts`",
+              "file_path": "src/utils/tariffCalc.ts",
+              "start_line": 12
+            }
+          ]
+        },
+        "test_recommendations": {
+          "count": 2,
+          "structurally_grounded_count": 2,
+          "expected_target_files": [
+            "src/routes/shipments.ts",
+            "src/utils/tariffCalc.ts"
+          ],
+          "predicted_files": [
+            "src/utils/tariffCalc.ts"
+          ],
+          "seeded_targets_hit": [
+            "src/utils/tariffCalc.ts"
+          ],
+          "human_usefulness_status": "NOT_EVALUATED (pending independent devs)",
+          "items": [
+            {
+              "target_file": "src/utils/tariffCalc.ts",
+              "target_symbol": "computeTariffTier",
+              "reason": "No test reference detected in repository test files; cyclomatic complexity is 9."
+            },
+            {
+              "target_file": "src/utils/tariffCalc.ts",
+              "target_symbol": "computeTariffTierDuplicate",
+              "reason": "No test reference detected in repository test files; cyclomatic complexity is 5."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "capability_aggregates": {
+    "architecture_nodes": {
+      "micro": {
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 3,
+        "recall": 1.0,
+        "recall_defined_n": 3,
+        "f1": 1.0,
+        "f1_defined_n": 3,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "architecture_edges": {
+      "micro": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 3,
+        "recall": 1.0,
+        "recall_defined_n": 3,
+        "f1": 1.0,
+        "f1_defined_n": 3,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "declared_dependencies": {
+      "micro": {
+        "tp": 0,
+        "fp": 4,
+        "fn": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": true
+      },
+      "macro": {
+        "precision": 0.0,
+        "precision_defined_n": 2,
+        "recall": 0.0,
+        "recall_defined_n": 2,
+        "f1": null,
+        "f1_defined_n": 0,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 0.3333,
+        "numerator": 1,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "cycle_files": {
+      "micro": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 1,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "api_endpoints": {
+      "micro": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 1,
+        "recall": 0.5,
+        "recall_defined_n": 2,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 0.6667,
+        "numerator": 2,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "db_entities": {
+      "micro": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 2,
+        "recall": 1.0,
+        "recall_defined_n": 2,
+        "f1": 1.0,
+        "f1_defined_n": 2,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "db_relationships": {
+      "micro": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 2,
+        "recall": 1.0,
+        "recall_defined_n": 2,
+        "f1": 1.0,
+        "f1_defined_n": 2,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "db_relationships_declared": {
+      "micro": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 2,
+        "recall": 1.0,
+        "recall_defined_n": 2,
+        "f1": 1.0,
+        "f1_defined_n": 2,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "db_relationships_inferred": {
+      "micro": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 1,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "security_custom_rule": {
+      "micro": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 1,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    }
+  }
+}

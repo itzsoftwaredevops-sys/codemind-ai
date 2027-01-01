@@ -1,0 +1,128 @@
+{
+  "dataset_id": "s9-js-date-ranges",
+  "name": "date_ranges",
+  "revision": "stage11b9:s9_js_date_ranges:v1",
+  "repo_dir": "tests/benchmarks/stage_11b9_untouched/repos/s9_js_date_ranges",
+  "language": "JavaScript",
+  "framework": "None (Plain ES Modules)",
+  "expected_architecture_nodes": [
+    "src/summary.js",
+    "src/intervals.js"
+  ],
+  "expected_architecture_edges": [
+    {
+      "source_file": "src/summary.js",
+      "target_file": "src/intervals.js"
+    }
+  ],
+  "expected_declared_dependencies": [
+    {
+      "ecosystem": "npm",
+      "name": "eslint",
+      "dependency_type": "DEV"
+    }
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "prompts": [
+    {
+      "prompt_id": "S9-DR-01",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "How does overlapsRange check whether two intervals intersect?",
+      "expected_files": [
+        "src/intervals.js"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-DR-02",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "How does spanDays convert milliseconds into days?",
+      "expected_files": [
+        "src/intervals.js"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-DR-03",
+      "class": "answerable",
+      "slice": "multi_file",
+      "question": "How does describeWindowPair reuse overlapsRange and spanDays?",
+      "expected_files": [
+        "src/summary.js",
+        "src/intervals.js"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-DR-04",
+      "class": "metadata",
+      "slice": "metadata",
+      "question": "What files and languages are in this repository?",
+      "expected_files": [
+        "src/intervals.js",
+        "src/summary.js",
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-DR-05",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "Which devDependencies exist in package.json?",
+      "expected_files": [
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-DR-06",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which Apache Kafka consumer groups sync calendars?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-DR-07",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "How does PostgreSQL persist intervals inside overlapsRange?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-DR-08",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "Where does spanDays call MomentJS timezone tables?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-DR-09",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "How does describeWindowPair handle collisions and iCalendar exports?",
+      "expected_files": [
+        "src/summary.js",
+        "src/intervals.js"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-DR-10",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "What bcrypt work factor protects user tokens?",
+      "expected_files": [],
+      "should_abstain": true
+    }
+  ]
+}

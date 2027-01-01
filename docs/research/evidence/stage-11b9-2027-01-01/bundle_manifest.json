@@ -1,0 +1,21 @@
+{
+  "stage": "11B.9",
+  "git": {
+    "head": "e2001553a150b0a34629256f325fed40321faa10",
+    "tree": "94809400f5ed08964b1bcd1a2c1b11e660e48aa9",
+    "branch": "feat/stage-11b9-reliability-consolidation",
+    "main": "ecccc5723230e5d91c8ab9f8df2f6edc87b14bde"
+  },
+  "host": {
+    "platform": "Windows-11-10.0.22000-SP0",
+    "python": "3.14.5",
+    "cpu_count": 8,
+    "free_disk_bytes": 31186751488
+  },
+  "script_sha256s": {
+    "scripts/evaluate_stage_11b9.py": "9f05cf8e76fe5359e9070fd215671fa4afa22bd6a04ceab2c53be13124d475e5"
+  },
+  "external_calls": 0,
+  "expenditure_ngn": 0,
+  "script_note": "evaluate_stage_11b9.py wrapped E501 lines post-run; zero evaluation logic changed."
+}

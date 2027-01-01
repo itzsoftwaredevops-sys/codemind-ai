@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="460" viewBox="0 0 1080 460" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1080" height="460" fill="#FFFFFF"/>
+<rect x="0.0" y="0.0" width="1080.0" height="6.0" fill="#B8860B"/>
+<text x="42.0" y="40.0" font-size="21" font-weight="700" fill="#171717" text-anchor="start">Response Latency — Median &amp; p95 in Milliseconds (Untouched S9)</text>
+<text x="42.0" y="64.0" font-size="13" font-weight="400" fill="#5A5852" text-anchor="start">Local deterministic execution on Windows host (0 external LLM network latency)</text>
+<line x1="42.0" y1="428.0" x2="1038.0" y2="428.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="42.0" y="448.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="start">B4 median (46.6 ms) matches B2 (53.7 ms) &amp; B1 (52.9 ms); B3 lacks IDF/AST guards.</text>
+<rect x="42.0" y="84.0" width="14.0" height="14.0" fill="#1F2937" stroke="#E2DFD7" stroke-width="1"/>
+<text x="62.0" y="96.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">Median (ms)</text>
+<rect x="159.6" y="84.0" width="14.0" height="14.0" fill="#D97706" stroke="#E2DFD7" stroke-width="1"/>
+<text x="179.6" y="96.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">p95 (ms)</text>
+<rect x="84.0" y="118.0" width="954.0" height="266.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<line x1="84.0" y1="384.0" x2="1038.0" y2="384.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="388.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.0</text>
+<line x1="84.0" y1="330.8" x2="1038.0" y2="330.8" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="334.8" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">30.0</text>
+<line x1="84.0" y1="277.6" x2="1038.0" y2="277.6" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="281.6" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">60.0</text>
+<line x1="84.0" y1="224.4" x2="1038.0" y2="224.4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="228.4" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">90.0</text>
+<line x1="84.0" y1="171.2" x2="1038.0" y2="171.2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="175.2" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">120.0</text>
+<line x1="84.0" y1="118.0" x2="1038.0" y2="118.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="122.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">150.0</text>
+<rect x="118.9" y="326.6" width="58.0" height="57.4" fill="#1F2937"/>
+<text x="147.9" y="320.6" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">32.4</text>
+<rect x="181.9" y="272.8" width="58.0" height="111.2" fill="#D97706"/>
+<text x="210.9" y="266.8" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">62.7</text>
+<text x="179.4" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B0 (11B.6)</text>
+<rect x="309.7" y="290.2" width="58.0" height="93.8" fill="#1F2937"/>
+<text x="338.7" y="284.2" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">52.9</text>
+<rect x="372.7" y="174.4" width="58.0" height="209.6" fill="#D97706"/>
+<text x="401.7" y="168.4" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">118.2</text>
+<text x="370.2" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B1 (11B.7)</text>
+<rect x="500.5" y="288.8" width="58.0" height="95.2" fill="#1F2937"/>
+<text x="529.5" y="282.8" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">53.7</text>
+<rect x="563.5" y="204.5" width="58.0" height="179.5" fill="#D97706"/>
+<text x="592.5" y="198.5" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">101.2</text>
+<text x="561.0" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B2 (11B.8)</text>
+<rect x="691.3" y="383.0" width="58.0" height="1.0" fill="#1F2937"/>
+<text x="720.3" y="377.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.6</text>
+<rect x="754.3" y="381.1" width="58.0" height="2.9" fill="#D97706"/>
+<text x="783.3" y="375.1" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.6</text>
+<text x="751.8" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B3 (Lex 0.25)</text>
+<rect x="882.1" y="301.4" width="58.0" height="82.6" fill="#1F2937"/>
+<text x="911.1" y="295.4" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">46.6</text>
+<rect x="945.1" y="150.9" width="58.0" height="233.1" fill="#D97706"/>
+<text x="974.1" y="144.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">131.5</text>
+<text x="942.6" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B4 (11B.9)</text>
+</svg>

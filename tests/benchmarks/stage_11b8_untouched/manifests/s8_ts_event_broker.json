@@ -1,0 +1,37 @@
+{
+  "dataset_id": "s8-ts-event-broker",
+  "name": "event_broker",
+  "revision": "stage11b8:s8_ts_event_broker:v1",
+  "repo_dir": "tests/benchmarks/stage_11b8_untouched/repos/s8_ts_event_broker",
+  "language": "TypeScript",
+  "framework": "NestJS",
+  "license": "Project License (First-Party Untouched Fixture)",
+  "expected_architecture_nodes": ["src/events.controller.ts", "src/publisher.ts", "src/alerts.ts"],
+  "expected_architecture_edges": [
+    {"source_file": "src/events.controller.ts", "target_file": "src/publisher.ts"}
+  ],
+  "expected_declared_dependencies": [
+    {"ecosystem": "npm", "name": "@nestjs/common", "dependency_type": "DIRECT"},
+    {"ecosystem": "npm", "name": "typescript", "dependency_type": "DEV"}
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {"http_method": "GET", "route_path": "/events/status"},
+    {"http_method": "POST", "route_path": "/events/publish"}
+  ],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "prompts": [
+    {"prompt_id": "S8-EB-01", "class": "answerable", "question": "What does getBrokerStatus return on EventsController?", "expected_files": ["src/events.controller.ts"], "should_abstain": false},
+    {"prompt_id": "S8-EB-02", "class": "answerable", "question": "How does publisher.ts construct queued status from BrokerEnvelope?", "expected_files": ["src/publisher.ts"], "should_abstain": false},
+    {"prompt_id": "S8-EB-03", "class": "answerable", "question": "How does alerts.ts format severity and alertCode?", "expected_files": ["src/alerts.ts"], "should_abstain": false},
+    {"prompt_id": "S8-EB-04", "class": "answerable", "question": "Which topic does EventsController.publish send?", "expected_files": ["src/events.controller.ts", "src/publisher.ts"], "should_abstain": false},
+    {"prompt_id": "S8-EB-05", "class": "answerable", "question": "Which packages are listed in package.json dependencies?", "expected_files": ["package.json"], "should_abstain": false},
+    {"prompt_id": "S8-EB-06", "class": "unanswerable", "question": "Which RabbitMQ dead-letter exchange binds queues in event_broker?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-EB-07", "class": "unanswerable", "question": "Where is OpenTelemetry Jaeger tracing exported?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-EB-08", "class": "unanswerable", "question": "How does Keycloak validate JWT scopes for EventsController?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-EB-09", "class": "ambiguous_partial", "question": "Where is dispatch defined?", "expected_files": ["src/publisher.ts", "src/alerts.ts"], "should_abstain": false},
+    {"prompt_id": "S8-EB-10", "class": "ambiguous_partial", "question": "How does publish handle BrokerEnvelope validation and retry backoff?", "expected_files": ["src/events.controller.ts", "src/publisher.ts"], "should_abstain": false}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "stage": "11B.6",
+  "bundle_dir": "docs/research/evidence/stage-11b6-2027-01-01",
+  "command": "scripts/evaluate_stage_11b6.py --phase perf",
+  "git": {
+    "head_sha": "bd3331e899ffc256d7f2a0ff97795757bd11763e",
+    "tree_sha": "b635cba285c6e48729f2a4dc3f479ce189199a91",
+    "branch": "feat/stage-11b6-scientific-evaluation",
+    "main_sha": "ecccc5723230e5d91c8ab9f8df2f6edc87b14bde"
+  },
+  "host": {
+    "platform": "Windows-11-10.0.22000-SP0",
+    "python_version": "3.14.5",
+    "cpu_count": 8,
+    "free_disk_bytes": 1421537280,
+    "timestamp_utc": "2027-01-01T01:52:47.591032+00:00"
+  },
+  "script_sha256s": {
+    "scripts/evaluate_stage_11b6.py": "505c9b6a65c74047b968c97cd5c62ebeef1fee00ad6cba59e8c6d4828fce4079",
+    "scripts/run_research_evaluation.py": "b680af8767f493bc67dc9bff1603d91dc45f6eec3b82ef7548c587c6aa90344d",
+    "scripts/run_scale_benchmarks.py": "ad1dfbcad6e3c41039698f3f760ab1285e9b1a1daf82237d43d70263a6ca38cd"
+  },
+  "external_calls": 0,
+  "expenditure_ngn": 0
+}

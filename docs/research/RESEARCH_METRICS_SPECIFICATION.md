@@ -1,6 +1,6 @@
 # Research Metrics Specification — CODEMIND AI
 
-**Status:** Formulas & Edge-Case Rules Implemented in [`scripts/run_research_evaluation.py`](../../scripts/run_research_evaluation.py) and tested in [`tests/unit/test_research_evaluation_metrics.py`](../../tests/unit/test_research_evaluation_metrics.py).
+**Status:** All 15 Stage 11B.6 metrics implemented in [`scripts/run_research_evaluation.py`](../../scripts/run_research_evaluation.py) (incl. sequence duplicate tracking, Exact-Match accuracy, `Recall@K`, `MRR`, separate citation path & line-range validity, abstention P/R/F1, 6-class semantic support counts, micro/macro aggregation, and sample-size-gated 95% Wilson CI) and tested against 12 hand-calculated edge cases in [`tests/unit/test_research_evaluation_metrics.py`](../../tests/unit/test_research_evaluation_metrics.py). See [`STAGE_11B_6_EVALUATION_PROTOCOL.md`](./STAGE_11B_6_EVALUATION_PROTOCOL.md) and [`STAGE_11B_6_RESULTS.md`](./STAGE_11B_6_RESULTS.md).
 
 ## 1. Classification & Extraction Metrics (RQ1 & RQ2)
 

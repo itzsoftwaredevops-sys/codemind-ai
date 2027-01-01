@@ -1,0 +1,6 @@
+{
+  "name": "course-planner",
+  "version": "0.5.0",
+  "dependencies": {"@nestjs/common": "^10.4.12"},
+  "devDependencies": {"jest": "^29.7.0"}
+}

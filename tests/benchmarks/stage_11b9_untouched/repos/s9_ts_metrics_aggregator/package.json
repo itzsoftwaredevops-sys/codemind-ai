@@ -1,0 +1,5 @@
+{
+  "name": "metrics-agg",
+  "version": "0.9.0",
+  "devDependencies": {"typescript": "^5.7.1"}
+}

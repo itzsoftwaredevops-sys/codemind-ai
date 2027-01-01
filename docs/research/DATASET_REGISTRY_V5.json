@@ -1,0 +1,38 @@
+{
+  "schema_version": "5.0.0",
+  "updated_date": "2027-01-01",
+  "supersedes": "docs/research/DATASET_REGISTRY_V4.json (v1.0.0, v2.0.0, v3.0.0, and v4.0.0 preserved untouched byte-for-byte)",
+  "migration_note": "Stage 11B.9 reclassifies all 6 Stage 11B.8 S8 repositories as CONSUMED_DIAGNOSTIC_S8 (because S8-EB-08, S8-SP-05, and S8-TS-05 informed B4 remediation) and registers 8 brand-new UNTOUCHED_HELD_OUT_S9 repositories (80 pre-registered prompts: single_file, multi_file, decorator, metadata, partial, pure_unanswerable, false_premise) evaluated strictly once after B4 code freeze.",
+  "dependency_scope_rule": {
+    "in_analyzer_scope": ["dependencies (DIRECT)", "devDependencies (DEV)"],
+    "out_of_analyzer_scope": ["peerDependencies", "optionalDependencies", "workspace_dependencies"]
+  },
+  "leakage_policy": "UNTOUCHED_HELD_OUT_S9 datasets must share zero file SHA-256 digests, revisions, or source templates with any prior split (DEVELOPMENT, VALIDATION, PREVIOUSLY_SEEN_DIAGNOSTIC, POST_HOC_DIAGNOSTIC, CONSUMED_DIAGNOSTIC_S8).",
+  "datasets": [
+    {"dataset_id": "dev-public-sample-ts", "dataset_split": "DEVELOPMENT", "file_count": 5},
+    {"dataset_id": "val-py-fastapi-service", "dataset_split": "VALIDATION", "file_count": 6},
+    {"dataset_id": "val-ts-express-prisma", "dataset_split": "VALIDATION", "file_count": 5},
+    {"dataset_id": "val-js-mixed-controls", "dataset_split": "VALIDATION", "file_count": 2},
+    {"dataset_id": "heldout-py-clinical-ledger", "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC", "file_count": 9},
+    {"dataset_id": "heldout-ts-logistics-hub", "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC", "file_count": 6},
+    {"dataset_id": "heldout-js-clean-control", "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC", "file_count": 4},
+    {"dataset_id": "untouched-public-clsx-mit", "dataset_split": "POST_HOC_DIAGNOSTIC", "file_count": 4, "license": "MIT"},
+    {"dataset_id": "untouched-public-ms-mit", "dataset_split": "POST_HOC_DIAGNOSTIC", "file_count": 4, "license": "MIT"},
+    {"dataset_id": "untouched-ts-py-microgrid", "dataset_split": "POST_HOC_DIAGNOSTIC", "file_count": 7},
+    {"dataset_id": "real-public-backend-1", "dataset_split": "UNANNOTATED_CASE_STUDY", "file_count": 171, "license": null},
+    {"dataset_id": "s8-py-library-circulation", "dataset_split": "CONSUMED_DIAGNOSTIC_S8", "file_count": 4},
+    {"dataset_id": "s8-ts-fleet-telemetry", "dataset_split": "CONSUMED_DIAGNOSTIC_S8", "file_count": 5},
+    {"dataset_id": "s8-js-invoice-ledger", "dataset_split": "CONSUMED_DIAGNOSTIC_S8", "file_count": 4},
+    {"dataset_id": "s8-py-sensor-pipeline", "dataset_split": "CONSUMED_DIAGNOSTIC_S8", "file_count": 5},
+    {"dataset_id": "s8-ts-event-broker", "dataset_split": "CONSUMED_DIAGNOSTIC_S8", "file_count": 4},
+    {"dataset_id": "s8-js-text-sanitize", "dataset_split": "CONSUMED_DIAGNOSTIC_S8", "file_count": 3},
+    {"dataset_id": "s9-py-farm-irrigation", "dataset_split": "UNTOUCHED_HELD_OUT_S9", "revision": "stage11b9:s9_py_farm_irrigation:v1", "language": "Python", "framework": "FastAPI + SQLAlchemy", "file_count": 4, "license": "First-Party Untouched Fixture", "prompts": 10},
+    {"dataset_id": "s9-py-transit-alerts", "dataset_split": "UNTOUCHED_HELD_OUT_S9", "revision": "stage11b9:s9_py_transit_alerts:v1", "language": "Python", "framework": "Flask Blueprint", "file_count": 3, "license": "First-Party Untouched Fixture", "prompts": 10},
+    {"dataset_id": "s9-ts-parcel-locker", "dataset_split": "UNTOUCHED_HELD_OUT_S9", "revision": "stage11b9:s9_ts_parcel_locker:v1", "language": "TypeScript", "framework": "Express + Prisma", "file_count": 5, "license": "First-Party Untouched Fixture", "prompts": 10},
+    {"dataset_id": "s9-ts-course-planner", "dataset_split": "UNTOUCHED_HELD_OUT_S9", "revision": "stage11b9:s9_ts_course_planner:v1", "language": "TypeScript", "framework": "NestJS", "file_count": 3, "license": "First-Party Untouched Fixture", "prompts": 10},
+    {"dataset_id": "s9-js-coupon-engine", "dataset_split": "UNTOUCHED_HELD_OUT_S9", "revision": "stage11b9:s9_js_coupon_engine:v1", "language": "JavaScript", "framework": "Express (CommonJS)", "file_count": 3, "license": "First-Party Untouched Fixture", "prompts": 10},
+    {"dataset_id": "s9-js-date-ranges", "dataset_split": "UNTOUCHED_HELD_OUT_S9", "revision": "stage11b9:s9_js_date_ranges:v1", "language": "JavaScript", "framework": "None (Plain ES Modules)", "file_count": 3, "license": "First-Party Untouched Fixture", "prompts": 10},
+    {"dataset_id": "s9-py-sql-warehouse", "dataset_split": "UNTOUCHED_HELD_OUT_S9", "revision": "stage11b9:s9_py_sql_warehouse:v1", "language": "Python + SQL", "framework": "SQL DDL", "file_count": 4, "license": "First-Party Untouched Fixture", "prompts": 10},
+    {"dataset_id": "s9-ts-metrics-aggregator", "dataset_split": "UNTOUCHED_HELD_OUT_S9", "revision": "stage11b9:s9_ts_metrics_aggregator:v1", "language": "TypeScript", "framework": "None (Plain TS)", "file_count": 3, "license": "First-Party Untouched Fixture", "prompts": 10}
+  ]
+}

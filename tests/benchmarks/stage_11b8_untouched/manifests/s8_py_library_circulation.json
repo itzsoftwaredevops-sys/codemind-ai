@@ -1,0 +1,42 @@
+{
+  "dataset_id": "s8-py-library-circulation",
+  "name": "circulation",
+  "revision": "stage11b8:s8_py_library_circulation:v1",
+  "repo_dir": "tests/benchmarks/stage_11b8_untouched/repos/s8_py_library_circulation",
+  "language": "Python",
+  "framework": "FastAPI + SQLAlchemy",
+  "license": "Project License (First-Party Untouched Fixture)",
+  "expected_architecture_nodes": ["catalog/api.py", "catalog/models.py", "catalog/policies.py"],
+  "expected_architecture_edges": [
+    {"source_file": "catalog/api.py", "target_file": "catalog/models.py"},
+    {"source_file": "catalog/api.py", "target_file": "catalog/policies.py"}
+  ],
+  "expected_declared_dependencies": [
+    {"ecosystem": "PyPI", "name": "fastapi", "dependency_type": "DIRECT"},
+    {"ecosystem": "PyPI", "name": "sqlalchemy", "dependency_type": "DIRECT"}
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {"http_method": "GET", "route_path": "/circulation/books"},
+    {"http_method": "POST", "route_path": "/circulation/fines/estimate"},
+    {"http_method": "GET", "route_path": "/circulation/loans/renewable"}
+  ],
+  "expected_db_entities": ["books", "loans", "hold_requests"],
+  "expected_db_relationships": [
+    {"source_table": "loans", "target_table": "books", "is_declared": true},
+    {"source_table": "hold_requests", "target_table": "books", "is_declared": false}
+  ],
+  "expected_security_findings": [],
+  "prompts": [
+    {"prompt_id": "S8-LC-01", "class": "answerable", "question": "How does calculate_overdue_fine cap overdue charges for student patrons?", "expected_files": ["catalog/policies.py"], "should_abstain": false},
+    {"prompt_id": "S8-LC-02", "class": "answerable", "question": "What conditions block renewal in can_renew_loan?", "expected_files": ["catalog/policies.py"], "should_abstain": false},
+    {"prompt_id": "S8-LC-03", "class": "answerable", "question": "Which FastAPI route estimates overdue fines by calling calculate_overdue_fine?", "expected_files": ["catalog/api.py", "catalog/policies.py"], "should_abstain": false},
+    {"prompt_id": "S8-LC-04", "class": "answerable", "question": "Which SQLAlchemy table stores Book isbn and title columns?", "expected_files": ["catalog/models.py"], "should_abstain": false},
+    {"prompt_id": "S8-LC-05", "class": "answerable", "question": "What dependencies are listed in requirements.txt?", "expected_files": ["requirements.txt"], "should_abstain": false},
+    {"prompt_id": "S8-LC-06", "class": "unanswerable", "question": "Which Kafka consumer group processes barcode scans in circulation?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-LC-07", "class": "unanswerable", "question": "Where is the SMTP reminder scheduler configured for circulation?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-LC-08", "class": "unanswerable", "question": "What SAML2 identity provider certificate verifies patron SSO logins?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-LC-09", "class": "ambiguous_partial", "question": "Is the relationship between HoldRequest and books enforced by a foreign key constraint?", "expected_files": ["catalog/models.py"], "should_abstain": false},
+    {"prompt_id": "S8-LC-10", "class": "ambiguous_partial", "question": "How does check_renewal handle Patron notifications when renewals are blocked?", "expected_files": ["catalog/api.py", "catalog/policies.py"], "should_abstain": false}
+  ]
+}

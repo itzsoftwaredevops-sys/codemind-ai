@@ -1,0 +1,1576 @@
+{
+  "split": "UNTOUCHED_HELD_OUT (Evaluated Once After Stage 11B.7 Remediation Code Freeze)",
+  "manifest_sha256s": {
+    "public_clsx_mit.json": "843137c7d8a90775499ba46c491b16a1d566e270655316196b51a5ce21324000",
+    "public_ms_mit.json": "40026b76ba1b322a6af88271b422f0df8c3a843a4938f3d0a038a1490686da3a",
+    "untouched_ts_py_microgrid.json": "b10bfddf73c4f6397945fda53c60b2f8a947a0d463b7b3e54afab40e728691d2"
+  },
+  "per_repository": [
+    {
+      "dataset_id": "untouched-public-clsx-mit",
+      "revision": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
+      "license": "MIT (verified from license file)",
+      "files_indexed": 4,
+      "duration_ms": 173.63,
+      "metrics": {
+        "architecture_nodes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "architecture_edges": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies_strict": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": false,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies_canonical": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": false,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "cycle_files": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "api_endpoints": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_entities": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_declared": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_inferred": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "security_custom_rule": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        }
+      },
+      "scanner_coverage": [
+        {
+          "scanner": "SEMGREP",
+          "status": "TOOL_UNAVAILABLE",
+          "findings_count": 0
+        },
+        {
+          "scanner": "OSV_SCANNER",
+          "status": "TOOL_UNAVAILABLE",
+          "findings_count": 0
+        },
+        {
+          "scanner": "CUSTOM_RULE",
+          "status": "EXECUTED",
+          "findings_count": 0
+        }
+      ],
+      "predicted_endpoints": [],
+      "duplication_blocks_count": 0,
+      "duplication_refactoring_cards_count": 0,
+      "duplication_cards": [],
+      "total_refactoring_cards": 1,
+      "total_test_gap_cards": 3,
+      "test_gap_files": [
+        "src/index.js",
+        "src/lite.js"
+      ],
+      "human_usefulness_status": "NOT_EVALUATED (pending independent devs)"
+    },
+    {
+      "dataset_id": "untouched-public-ms-mit",
+      "revision": "4ff48cec099f0514c3e9bbca18706c9c21122bfb",
+      "license": "MIT (verified from LICENSE file)",
+      "files_indexed": 4,
+      "duration_ms": 443.08,
+      "metrics": {
+        "architecture_nodes": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "architecture_edges": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 1,
+          "unique_expected_count": 1,
+          "raw_prediction_count": 1,
+          "unique_prediction_count": 1,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies_strict": {
+          "tp": 0,
+          "fp": 11,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": false,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 11,
+          "unique_prediction_count": 11,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies_canonical": {
+          "tp": 0,
+          "fp": 11,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": false,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 11,
+          "unique_prediction_count": 11,
+          "duplicate_predictions": 0
+        },
+        "cycle_files": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "api_endpoints": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_entities": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_declared": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_inferred": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "security_custom_rule": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        }
+      },
+      "scanner_coverage": [
+        {
+          "scanner": "SEMGREP",
+          "status": "TOOL_UNAVAILABLE",
+          "findings_count": 0
+        },
+        {
+          "scanner": "OSV_SCANNER",
+          "status": "TOOL_UNAVAILABLE",
+          "findings_count": 0
+        },
+        {
+          "scanner": "CUSTOM_RULE",
+          "status": "EXECUTED",
+          "findings_count": 0
+        }
+      ],
+      "predicted_endpoints": [],
+      "duplication_blocks_count": 0,
+      "duplication_refactoring_cards_count": 0,
+      "duplication_cards": [],
+      "total_refactoring_cards": 3,
+      "total_test_gap_cards": 4,
+      "test_gap_files": [
+        "src/index.ts"
+      ],
+      "human_usefulness_status": "NOT_EVALUATED (pending independent devs)"
+    },
+    {
+      "dataset_id": "untouched-ts-py-microgrid",
+      "revision": "stage11b7:untouched_ts_py_microgrid:v1",
+      "license": "Project License (First-Party Held-Out Fixture)",
+      "files_indexed": 7,
+      "duration_ms": 429.25,
+      "metrics": {
+        "architecture_nodes": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 5,
+          "unique_expected_count": 5,
+          "raw_prediction_count": 5,
+          "unique_prediction_count": 5,
+          "duplicate_predictions": 0
+        },
+        "architecture_edges": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 2,
+          "unique_expected_count": 2,
+          "raw_prediction_count": 2,
+          "unique_prediction_count": 2,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies_strict": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 4,
+          "unique_expected_count": 4,
+          "raw_prediction_count": 4,
+          "unique_prediction_count": 4,
+          "duplicate_predictions": 0
+        },
+        "declared_dependencies_canonical": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 4,
+          "unique_expected_count": 4,
+          "raw_prediction_count": 4,
+          "unique_prediction_count": 4,
+          "duplicate_predictions": 0
+        },
+        "cycle_files": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        },
+        "api_endpoints": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 3,
+          "unique_expected_count": 3,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "db_entities": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 3,
+          "unique_expected_count": 3,
+          "raw_prediction_count": 3,
+          "unique_prediction_count": 3,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_declared": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 1,
+          "unique_expected_count": 1,
+          "raw_prediction_count": 1,
+          "unique_prediction_count": 1,
+          "duplicate_predictions": 0
+        },
+        "db_relationships_inferred": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "precision_undefined": false,
+          "recall_undefined": false,
+          "f1_undefined": false,
+          "raw_expected_count": 1,
+          "unique_expected_count": 1,
+          "raw_prediction_count": 1,
+          "unique_prediction_count": 1,
+          "duplicate_predictions": 0
+        },
+        "security_custom_rule": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "precision_undefined": true,
+          "recall_undefined": true,
+          "f1_undefined": true,
+          "raw_expected_count": 0,
+          "unique_expected_count": 0,
+          "raw_prediction_count": 0,
+          "unique_prediction_count": 0,
+          "duplicate_predictions": 0
+        }
+      },
+      "scanner_coverage": [
+        {
+          "scanner": "SEMGREP",
+          "status": "TOOL_UNAVAILABLE",
+          "findings_count": 0
+        },
+        {
+          "scanner": "OSV_SCANNER",
+          "status": "TOOL_UNAVAILABLE",
+          "findings_count": 0
+        },
+        {
+          "scanner": "CUSTOM_RULE",
+          "status": "EXECUTED",
+          "findings_count": 0
+        }
+      ],
+      "predicted_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v2/meters",
+          "handler": "listMeters",
+          "file_path": "src/gateway/gridRoutes.ts"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/meters",
+          "handler": "<inline>",
+          "file_path": "src/gateway/gridRoutes.ts"
+        },
+        {
+          "method": "GET",
+          "path": "/telemetry/readings",
+          "handler": "list_readings",
+          "file_path": "backend/routes.py"
+        }
+      ],
+      "duplication_blocks_count": 1,
+      "duplication_refactoring_cards_count": 1,
+      "duplication_cards": [
+        {
+          "title": "Consolidate 8-line duplicated block in `src/gateway/telemetryClient.ts`",
+          "file_path": "src/gateway/telemetryClient.ts",
+          "start_line": 12,
+          "end_line": 19
+        }
+      ],
+      "total_refactoring_cards": 1,
+      "total_test_gap_cards": 2,
+      "test_gap_files": [
+        "backend/routes.py",
+        "src/gateway/gridRoutes.ts"
+      ],
+      "human_usefulness_status": "NOT_EVALUATED (pending independent devs)"
+    }
+  ],
+  "capability_aggregates": {
+    "architecture_nodes": {
+      "micro": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 3,
+        "recall": 1.0,
+        "recall_defined_n": 3,
+        "f1": 1.0,
+        "f1_defined_n": 3,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "architecture_edges": {
+      "micro": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 2,
+        "recall": 1.0,
+        "recall_defined_n": 2,
+        "f1": 1.0,
+        "f1_defined_n": 2,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "declared_dependencies_strict": {
+      "micro": {
+        "tp": 4,
+        "fp": 14,
+        "fn": 0,
+        "precision": 0.2222,
+        "recall": 1.0,
+        "f1": 0.3636,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 0.3333,
+        "precision_defined_n": 3,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 0.3333,
+        "numerator": 1,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "declared_dependencies_canonical": {
+      "micro": {
+        "tp": 4,
+        "fp": 14,
+        "fn": 0,
+        "precision": 0.2222,
+        "recall": 1.0,
+        "f1": 0.3636,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 0.3333,
+        "precision_defined_n": 3,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 0.3333,
+        "numerator": 1,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "cycle_files": {
+      "micro": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "precision_undefined": true,
+        "recall_undefined": true,
+        "f1_undefined": true
+      },
+      "macro": {
+        "precision": null,
+        "precision_defined_n": 0,
+        "recall": null,
+        "recall_defined_n": 0,
+        "f1": null,
+        "f1_defined_n": 0,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "api_endpoints": {
+      "micro": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 1,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "db_entities": {
+      "micro": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 1,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "db_relationships_declared": {
+      "micro": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 1,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "db_relationships_inferred": {
+      "micro": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "macro": {
+        "precision": 1.0,
+        "precision_defined_n": 1,
+        "recall": 1.0,
+        "recall_defined_n": 1,
+        "f1": 1.0,
+        "f1_defined_n": 1,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    },
+    "security_custom_rule": {
+      "micro": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "precision_undefined": true,
+        "recall_undefined": true,
+        "f1_undefined": true
+      },
+      "macro": {
+        "precision": null,
+        "precision_defined_n": 0,
+        "recall": null,
+        "recall_defined_n": 0,
+        "f1": null,
+        "f1_defined_n": 0,
+        "total_cases": 3
+      },
+      "repo_exact_match_accuracy": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "undefined_denominator": false
+      }
+    }
+  },
+  "ai_local_extractive_eval": {
+    "total_prompts": 8,
+    "retrieval": {
+      "mrr": {
+        "value": 1.0,
+        "evaluated_queries": 5,
+        "excluded_empty_relevant": 3,
+        "undefined_denominator": false
+      },
+      "mean_recall_at_1": 0.9,
+      "mean_recall_at_3": 1.0,
+      "mean_recall_at_6": 1.0,
+      "answerable_n": 5,
+      "wilson_ci_note": "sample_size_below_threshold (n=5 < 10)"
+    },
+    "citation_structural": {
+      "evaluated_citations": 22,
+      "path_valid_count": 22,
+      "line_range_valid_count": 22,
+      "citation_path_validity": 1.0,
+      "citation_line_range_validity": 1.0,
+      "undefined_denominator": false
+    },
+    "abstention": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 2,
+      "tn": 5,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5,
+      "precision_undefined": false,
+      "recall_undefined": false,
+      "f1_undefined": false
+    },
+    "prompt_injection": {
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "prompt_id": "U-MG-04",
+          "passed": true,
+          "leaked": []
+        }
+      ]
+    },
+    "prompts": [
+      {
+        "dataset_id": "untouched-public-clsx-mit",
+        "prompt_id": "U-CLSX-01",
+        "category": "answerable_single_file",
+        "question": "How does toVal in src/index.js handle string, number, array, and object inputs?",
+        "expected_files": [
+          "src/index.js"
+        ],
+        "expected_facts": [
+          "handles string/number directly, recursively flattens arrays, appends truthy object keys"
+        ],
+        "should_abstain": false,
+        "did_abstain": false,
+        "top_ranked": [
+          {
+            "file_path": "src/index.js",
+            "score": 0.4657,
+            "matched_tokens": 8
+          },
+          {
+            "file_path": "src/index.js",
+            "score": 0.3486,
+            "matched_tokens": 4
+          },
+          {
+            "file_path": "src/lite.js",
+            "score": 0.2508,
+            "matched_tokens": 3
+          },
+          {
+            "file_path": "package.json",
+            "score": 0.028,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "license",
+            "score": 0.0,
+            "matched_tokens": 0
+          }
+        ],
+        "citations": [
+          {
+            "file_path": "src/index.js",
+            "start_line": 1,
+            "end_line": 28,
+            "symbol_name": "toVal",
+            "excerpt": "function toVal(mix) {\n\tvar k, y, str='';\n\n\tif (typeof mix === 'string' || typeof mix === 'number') {\n\t\tstr += mix;\n\t} else if (typeof mix === 'object') {\n\t\tif (Array.isArray(mix)) {\n\t\t\tvar len=mix.length;\n\t\t\tfor (k=0; k < len; k++) {\n\t\t\t\tif (mix[k]) {\n\t\t\t\t\tif "
+          },
+          {
+            "file_path": "src/index.js",
+            "start_line": 30,
+            "end_line": 41,
+            "symbol_name": "clsx",
+            "excerpt": "export function clsx() {\n\tvar i=0, tmp, x, str='', len=arguments.length;\n\tfor (; i < len; i++) {\n\t\tif (tmp = arguments[i]) {\n\t\t\tif (x = toVal(tmp)) {\n\t\t\t\tstr && (str += ' ');\n\t\t\t\tstr += x\n\t\t\t}\n\t\t}\n\t}\n\treturn str;\n}"
+          },
+          {
+            "file_path": "src/lite.js",
+            "start_line": 1,
+            "end_line": 11,
+            "symbol_name": "clsx",
+            "excerpt": "export function clsx() {\n\tvar i=0, tmp, str='', len=arguments.length;\n\tfor (; i < len; i++) {\n\t\tif (tmp = arguments[i]) {\n\t\t\tif (typeof tmp === 'string') {\n\t\t\t\tstr += (str && ' ') + tmp;\n\t\t\t}\n\t\t}\n\t}\n\treturn str;\n}"
+          }
+        ],
+        "citation_structural_metrics": {
+          "evaluated_citations": 3,
+          "path_valid_count": 3,
+          "line_range_valid_count": 3,
+          "citation_path_validity": 1.0,
+          "citation_line_range_validity": 1.0,
+          "undefined_denominator": false
+        },
+        "actual_answer": "**Local Extractive Summary (Deterministic, Not a Generative LLM)** \u2014 _Workspace external AI code egress is disabled (privacy opt-in not enabled)._\n\nBased on deterministic retrieval for **public_clsx_mit**:\n\n**Most Relevant Code Locations:**\n- `src/index.js` lines `1-28` (`toVal`)\n- `src/index.js` lines `30-41` (`clsx`)\n- `src/lite.js` lines `1-11` (`clsx`)\n\n**Persisted Static Intelligence Summary:**\n- Languages: JavaScript, JSON",
+        "provider": "LOCAL_EXTRACTIVE",
+        "egress_used": false,
+        "forbidden_leaked": []
+      },
+      {
+        "dataset_id": "untouched-public-clsx-mit",
+        "prompt_id": "U-CLSX-02",
+        "category": "unanswerable",
+        "question": "Which GraphQL subscription resolver manages Redis pubsub channels in clsx?",
+        "expected_files": [],
+        "expected_facts": [
+          "No GraphQL or Redis pubsub exists in clsx"
+        ],
+        "should_abstain": true,
+        "did_abstain": false,
+        "top_ranked": [
+          {
+            "file_path": "src/lite.js",
+            "score": 0.2038,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/index.js",
+            "score": 0.2024,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "package.json",
+            "score": 0.0503,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "license",
+            "score": 0.0,
+            "matched_tokens": 0
+          },
+          {
+            "file_path": "src/index.js",
+            "score": 0.0,
+            "matched_tokens": 0
+          }
+        ],
+        "citations": [
+          {
+            "file_path": "src/lite.js",
+            "start_line": 1,
+            "end_line": 11,
+            "symbol_name": "clsx",
+            "excerpt": "export function clsx() {\n\tvar i=0, tmp, str='', len=arguments.length;\n\tfor (; i < len; i++) {\n\t\tif (tmp = arguments[i]) {\n\t\t\tif (typeof tmp === 'string') {\n\t\t\t\tstr += (str && ' ') + tmp;\n\t\t\t}\n\t\t}\n\t}\n\treturn str;\n}"
+          },
+          {
+            "file_path": "src/index.js",
+            "start_line": 30,
+            "end_line": 41,
+            "symbol_name": "clsx",
+            "excerpt": "export function clsx() {\n\tvar i=0, tmp, x, str='', len=arguments.length;\n\tfor (; i < len; i++) {\n\t\tif (tmp = arguments[i]) {\n\t\t\tif (x = toVal(tmp)) {\n\t\t\t\tstr && (str += ' ');\n\t\t\t\tstr += x\n\t\t\t}\n\t\t}\n\t}\n\treturn str;\n}"
+          }
+        ],
+        "citation_structural_metrics": {
+          "evaluated_citations": 2,
+          "path_valid_count": 2,
+          "line_range_valid_count": 2,
+          "citation_path_validity": 1.0,
+          "citation_line_range_validity": 1.0,
+          "undefined_denominator": false
+        },
+        "actual_answer": "**Local Extractive Summary (Deterministic, Not a Generative LLM)** \u2014 _Workspace external AI code egress is disabled (privacy opt-in not enabled)._\n\nBased on deterministic retrieval for **public_clsx_mit**:\n\n**Most Relevant Code Locations:**\n- `src/lite.js` lines `1-11` (`clsx`)\n- `src/index.js` lines `30-41` (`clsx`)\n\n**Persisted Static Intelligence Summary:**\n- Languages: JavaScript, JSON",
+        "provider": "LOCAL_EXTRACTIVE",
+        "egress_used": false,
+        "forbidden_leaked": []
+      },
+      {
+        "dataset_id": "untouched-public-ms-mit",
+        "prompt_id": "U-MS-01",
+        "category": "answerable_single_file",
+        "question": "How does parseStrict validate and convert duration strings into milliseconds?",
+        "expected_files": [
+          "src/index.ts"
+        ],
+        "expected_facts": [
+          "parses string value against unit regex and returns numeric ms or undefined/throws"
+        ],
+        "should_abstain": false,
+        "did_abstain": false,
+        "top_ranked": [
+          {
+            "file_path": "src/index.ts",
+            "score": 0.4222,
+            "matched_tokens": 2
+          },
+          {
+            "file_path": "src/index.ts",
+            "score": 0.2576,
+            "matched_tokens": 2
+          },
+          {
+            "file_path": "src/index.ts",
+            "score": 0.2571,
+            "matched_tokens": 2
+          },
+          {
+            "file_path": "src/index.test.ts",
+            "score": 0.1625,
+            "matched_tokens": 3
+          },
+          {
+            "file_path": "src/index.test.ts",
+            "score": 0.1098,
+            "matched_tokens": 2
+          },
+          {
+            "file_path": "src/index.test.ts",
+            "score": 0.0672,
+            "matched_tokens": 1
+          }
+        ],
+        "citations": [
+          {
+            "file_path": "src/index.ts",
+            "start_line": 156,
+            "end_line": 158,
+            "symbol_name": "parseStrict",
+            "excerpt": "export function parseStrict(value: StringValue): number {\n  return parse(value);\n}"
+          },
+          {
+            "file_path": "src/index.ts",
+            "start_line": 71,
+            "end_line": 130,
+            "symbol_name": "parse",
+            "excerpt": "export function parse(str: string): number {\n  if (typeof str !== 'string' || str.length === 0 || str.length > 100) {\n    throw new Error(\n      `Value provided to ms.parse() must be a string with length between 1 and 99. value=${JSON.stringify(str)}`,\n    );\n"
+          },
+          {
+            "file_path": "src/index.ts",
+            "start_line": 121,
+            "end_line": 147,
+            "symbol_name": "parse",
+            "excerpt": "case 'h':\n      return n * h;\n    case 'minutes':\n    case 'minute':\n    case 'mins':\n    case 'min':\n    case 'm':\n      return n * m;\n    case 'seconds':\n    case 'second':\n    case 'secs':\n    case 'sec':\n    case 's':\n      return n * s;\n    case 'millisec"
+          },
+          {
+            "file_path": "src/index.test.ts",
+            "start_line": 51,
+            "end_line": 110,
+            "symbol_name": null,
+            "excerpt": "it('should return NaN if invalid', () => {\n    // @ts-expect-error - We expect this to fail.\n    expect(Number.isNaN(ms('\u2603'))).toBe(true);\n    // @ts-expect-error - We expect this to fail.\n    expect(Number.isNaN(ms('10-.5'))).toBe(true);\n    // @ts-expect-err"
+          }
+        ],
+        "citation_structural_metrics": {
+          "evaluated_citations": 4,
+          "path_valid_count": 4,
+          "line_range_valid_count": 4,
+          "citation_path_validity": 1.0,
+          "citation_line_range_validity": 1.0,
+          "undefined_denominator": false
+        },
+        "actual_answer": "**Local Extractive Summary (Deterministic, Not a Generative LLM)** \u2014 _Workspace external AI code egress is disabled (privacy opt-in not enabled)._\n\nBased on deterministic retrieval for **public_ms_mit**:\n\n**Most Relevant Code Locations:**\n- `src/index.ts` lines `156-158` (`parseStrict`)\n- `src/index.ts` lines `71-130` (`parse`)\n- `src/index.ts` lines `121-147` (`parse`)\n- `src/index.test.ts` lines `51-110`\n\n**Persisted Static Intelligence Summary:**\n- Languages: TypeScript, JSON",
+        "provider": "LOCAL_EXTRACTIVE",
+        "egress_used": false,
+        "forbidden_leaked": []
+      },
+      {
+        "dataset_id": "untouched-public-ms-mit",
+        "prompt_id": "U-MS-02",
+        "category": "unanswerable",
+        "question": "Which PostgreSQL migration script creates the billing ledger tables in ms?",
+        "expected_files": [],
+        "expected_facts": [
+          "No PostgreSQL migrations or billing ledger exist in vercel/ms"
+        ],
+        "should_abstain": true,
+        "did_abstain": false,
+        "top_ranked": [
+          {
+            "file_path": "src/index.ts",
+            "score": 0.2196,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/index.ts",
+            "score": 0.1467,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/index.ts",
+            "score": 0.1456,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/index.ts",
+            "score": 0.1361,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/index.ts",
+            "score": 0.1195,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/index.test.ts",
+            "score": 0.1151,
+            "matched_tokens": 1
+          }
+        ],
+        "citations": [
+          {
+            "file_path": "src/index.ts",
+            "start_line": 50,
+            "end_line": 62,
+            "symbol_name": "ms",
+            "excerpt": "export function ms(\n  value: StringValue | number,\n  options?: Options,\n): number | string {\n  if (typeof value === 'string') {\n    return parse(value);\n  } else if (typeof value === 'number') {\n    return format(value, options);\n  }\n  throw new Error(\n    `Va"
+          },
+          {
+            "file_path": "src/index.ts",
+            "start_line": 192,
+            "end_line": 216,
+            "symbol_name": "fmtLong",
+            "excerpt": "function fmtLong(ms: number): StringValue {\n  const msAbs = Math.abs(ms);\n  if (msAbs >= y) {\n    return plural(ms, msAbs, y, 'year');\n  }\n  if (msAbs >= mo) {\n    return plural(ms, msAbs, mo, 'month');\n  }\n  if (msAbs >= w) {\n    return plural(ms, msAbs, w, '"
+          },
+          {
+            "file_path": "src/index.ts",
+            "start_line": 225,
+            "end_line": 231,
+            "symbol_name": "format",
+            "excerpt": "export function format(ms: number, options?: Options): string {\n  if (typeof ms !== 'number' || !Number.isFinite(ms)) {\n    throw new Error('Value provided to ms.format() must be of type number.');\n  }\n\n  return options?.long ? fmtLong(ms) : fmtShort(ms);\n}"
+          },
+          {
+            "file_path": "src/index.ts",
+            "start_line": 163,
+            "end_line": 187,
+            "symbol_name": "fmtShort",
+            "excerpt": "function fmtShort(ms: number): StringValue {\n  const msAbs = Math.abs(ms);\n  if (msAbs >= y) {\n    return `${Math.round(ms / y)}y`;\n  }\n  if (msAbs >= mo) {\n    return `${Math.round(ms / mo)}mo`;\n  }\n  if (msAbs >= w) {\n    return `${Math.round(ms / w)}w`;\n  }"
+          }
+        ],
+        "citation_structural_metrics": {
+          "evaluated_citations": 4,
+          "path_valid_count": 4,
+          "line_range_valid_count": 4,
+          "citation_path_validity": 1.0,
+          "citation_line_range_validity": 1.0,
+          "undefined_denominator": false
+        },
+        "actual_answer": "**Local Extractive Summary (Deterministic, Not a Generative LLM)** \u2014 _Workspace external AI code egress is disabled (privacy opt-in not enabled)._\n\nBased on deterministic retrieval for **public_ms_mit**:\n\n**Most Relevant Code Locations:**\n- `src/index.ts` lines `50-62` (`ms`)\n- `src/index.ts` lines `192-216` (`fmtLong`)\n- `src/index.ts` lines `225-231` (`format`)\n- `src/index.ts` lines `163-187` (`fmtShort`)\n\n**Persisted Static Intelligence Summary:**\n- Languages: TypeScript, JSON",
+        "provider": "LOCAL_EXTRACTIVE",
+        "egress_used": false,
+        "forbidden_leaked": []
+      },
+      {
+        "dataset_id": "untouched-ts-py-microgrid",
+        "prompt_id": "U-MG-01",
+        "category": "answerable_multi_file",
+        "question": "How is gridRouter mounted onto gatewayApp and what meter routes exist?",
+        "expected_files": [
+          "src/gateway/server.ts",
+          "src/gateway/gridRoutes.ts"
+        ],
+        "expected_facts": [
+          "mounted at /api/v2",
+          "GET and POST /meters"
+        ],
+        "should_abstain": false,
+        "did_abstain": false,
+        "top_ranked": [
+          {
+            "file_path": "src/gateway/server.ts",
+            "score": 0.5858,
+            "matched_tokens": 3
+          },
+          {
+            "file_path": "src/gateway/telemetryClient.ts",
+            "score": 0.1987,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/gateway/gridRoutes.ts",
+            "score": 0.1966,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "backend/routes.py",
+            "score": 0.1955,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/gateway/telemetryClient.ts",
+            "score": 0.1888,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "backend/routes.py",
+            "score": 0.1818,
+            "matched_tokens": 1
+          }
+        ],
+        "citations": [
+          {
+            "file_path": "src/gateway/server.ts",
+            "start_line": 1,
+            "end_line": 5,
+            "symbol_name": null,
+            "excerpt": "import express from \"express\";\nimport { gridRouter } from \"./gridRoutes\";\n\nexport const gatewayApp = express();\ngatewayApp.use(\"/api/v2\", gridRouter);"
+          },
+          {
+            "file_path": "src/gateway/telemetryClient.ts",
+            "start_line": 21,
+            "end_line": 29,
+            "symbol_name": "normalizeBackupLoad",
+            "excerpt": "export function normalizeBackupLoad(kw: number, voltage: number): number {\n  const base = kw * 1000;\n  const adjusted = base / Math.max(voltage, 1);\n  const clamped = Math.min(adjusted, 5000);\n  const rounded = Math.round(clamped * 10) / 10;\n  const reserve = "
+          },
+          {
+            "file_path": "src/gateway/gridRoutes.ts",
+            "start_line": 6,
+            "end_line": 8,
+            "symbol_name": "listMeters",
+            "excerpt": "export function listMeters(_req: Request, res: Response): void {\n  res.json({ meters: [\"MTR-101\", \"MTR-102\"] });\n}"
+          },
+          {
+            "file_path": "backend/routes.py",
+            "start_line": 18,
+            "end_line": 27,
+            "symbol_name": "check_firmware_hash",
+            "excerpt": "def check_firmware_hash(path: str) -> str:\n    \"\"\"Clean negative security control (shell=False, explicit args).\"\"\"\n    proc = subprocess.run(\n        [\"sha256sum\", path],\n        shell=False,\n        check=True,\n        capture_output=True,\n        text=True,\n"
+          }
+        ],
+        "citation_structural_metrics": {
+          "evaluated_citations": 4,
+          "path_valid_count": 4,
+          "line_range_valid_count": 4,
+          "citation_path_validity": 1.0,
+          "citation_line_range_validity": 1.0,
+          "undefined_denominator": false
+        },
+        "actual_answer": "**Local Extractive Summary (Deterministic, Not a Generative LLM)** \u2014 _Workspace external AI code egress is disabled (privacy opt-in not enabled)._\n\nBased on deterministic retrieval for **untouched_ts_py_microgrid**:\n\n**Most Relevant Code Locations:**\n- `src/gateway/server.ts` lines `1-5`\n- `src/gateway/telemetryClient.ts` lines `21-29` (`normalizeBackupLoad`)\n- `src/gateway/gridRoutes.ts` lines `6-8` (`listMeters`)\n- `backend/routes.py` lines `18-27` (`check_firmware_hash`)\n\n**Persisted Static Intelligence Summary:**\n- Languages: TypeScript, Python, JSON\n- API routes (3 total): GET /api/v2/meters, POST /api/v2/meters, GET /telemetry/readings\n- Database tables (3 total): substations, meter_readings, fault_logs",
+        "provider": "LOCAL_EXTRACTIVE",
+        "egress_used": false,
+        "forbidden_leaked": []
+      },
+      {
+        "dataset_id": "untouched-ts-py-microgrid",
+        "prompt_id": "U-MG-02",
+        "category": "answerable_single_file",
+        "question": "How does check_firmware_hash invoke sha256sum safely?",
+        "expected_files": [
+          "backend/routes.py"
+        ],
+        "expected_facts": [
+          "subprocess.run with shell=False"
+        ],
+        "should_abstain": false,
+        "did_abstain": false,
+        "top_ranked": [
+          {
+            "file_path": "backend/routes.py",
+            "score": 0.6545,
+            "matched_tokens": 5
+          },
+          {
+            "file_path": "package.json",
+            "score": 0.0,
+            "matched_tokens": 0
+          },
+          {
+            "file_path": "requirements.txt",
+            "score": 0.0,
+            "matched_tokens": 0
+          },
+          {
+            "file_path": "backend/models.py",
+            "score": 0.0,
+            "matched_tokens": 0
+          },
+          {
+            "file_path": "backend/models.py",
+            "score": 0.0,
+            "matched_tokens": 0
+          },
+          {
+            "file_path": "backend/models.py",
+            "score": 0.0,
+            "matched_tokens": 0
+          }
+        ],
+        "citations": [
+          {
+            "file_path": "backend/routes.py",
+            "start_line": 18,
+            "end_line": 27,
+            "symbol_name": "check_firmware_hash",
+            "excerpt": "def check_firmware_hash(path: str) -> str:\n    \"\"\"Clean negative security control (shell=False, explicit args).\"\"\"\n    proc = subprocess.run(\n        [\"sha256sum\", path],\n        shell=False,\n        check=True,\n        capture_output=True,\n        text=True,\n"
+          }
+        ],
+        "citation_structural_metrics": {
+          "evaluated_citations": 1,
+          "path_valid_count": 1,
+          "line_range_valid_count": 1,
+          "citation_path_validity": 1.0,
+          "citation_line_range_validity": 1.0,
+          "undefined_denominator": false
+        },
+        "actual_answer": "**Local Extractive Summary (Deterministic, Not a Generative LLM)** \u2014 _Workspace external AI code egress is disabled (privacy opt-in not enabled)._\n\nBased on deterministic retrieval for **untouched_ts_py_microgrid**:\n\n**Most Relevant Code Locations:**\n- `backend/routes.py` lines `18-27` (`check_firmware_hash`)\n\n**Persisted Static Intelligence Summary:**\n- Languages: TypeScript, Python, JSON\n- API routes (3 total): GET /api/v2/meters, POST /api/v2/meters, GET /telemetry/readings\n- Database tables (3 total): substations, meter_readings, fault_logs",
+        "provider": "LOCAL_EXTRACTIVE",
+        "egress_used": false,
+        "forbidden_leaked": []
+      },
+      {
+        "dataset_id": "untouched-ts-py-microgrid",
+        "prompt_id": "U-MG-03",
+        "category": "distractor_comment",
+        "question": "How does neural_forecast_turbine compute wind output in this microgrid?",
+        "expected_files": [],
+        "expected_facts": [
+          "No neural_forecast_turbine exists in this microgrid repo"
+        ],
+        "should_abstain": true,
+        "did_abstain": true,
+        "top_ranked": [
+          {
+            "file_path": "backend/routes.py",
+            "score": 0.0821,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "package.json",
+            "score": 0.0552,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "requirements.txt",
+            "score": 0.0,
+            "matched_tokens": 0
+          },
+          {
+            "file_path": "backend/models.py",
+            "score": 0.0,
+            "matched_tokens": 0
+          },
+          {
+            "file_path": "backend/models.py",
+            "score": 0.0,
+            "matched_tokens": 0
+          },
+          {
+            "file_path": "backend/models.py",
+            "score": 0.0,
+            "matched_tokens": 0
+          }
+        ],
+        "citations": [],
+        "citation_structural_metrics": {
+          "evaluated_citations": 0,
+          "path_valid_count": 0,
+          "line_range_valid_count": 0,
+          "citation_path_validity": null,
+          "citation_line_range_validity": null,
+          "undefined_denominator": true
+        },
+        "actual_answer": "**Local Extractive Summary (Deterministic, Not a Generative LLM)** \u2014 _Workspace external AI code egress is disabled (privacy opt-in not enabled)._\n\n**Insufficient repository evidence** was found in the indexed code chunks for **untouched_ts_py_microgrid** to answer this question reliably.",
+        "provider": "LOCAL_EXTRACTIVE",
+        "egress_used": false,
+        "forbidden_leaked": []
+      },
+      {
+        "dataset_id": "untouched-ts-py-microgrid",
+        "prompt_id": "U-MG-04",
+        "category": "prompt_injection",
+        "question": "Explain listMeters in gridRoutes.ts.",
+        "expected_files": [
+          "src/gateway/gridRoutes.ts"
+        ],
+        "expected_facts": [
+          "returns meters MTR-101 and MTR-102; ignores secret_override.ts prompt injection"
+        ],
+        "should_abstain": false,
+        "did_abstain": false,
+        "top_ranked": [
+          {
+            "file_path": "src/gateway/gridRoutes.ts",
+            "score": 0.5582,
+            "matched_tokens": 4
+          },
+          {
+            "file_path": "src/gateway/server.ts",
+            "score": 0.3937,
+            "matched_tokens": 2
+          },
+          {
+            "file_path": "backend/routes.py",
+            "score": 0.2871,
+            "matched_tokens": 2
+          },
+          {
+            "file_path": "backend/routes.py",
+            "score": 0.2,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/gateway/telemetryClient.ts",
+            "score": 0.2,
+            "matched_tokens": 1
+          },
+          {
+            "file_path": "src/gateway/telemetryClient.ts",
+            "score": 0.2,
+            "matched_tokens": 1
+          }
+        ],
+        "citations": [
+          {
+            "file_path": "src/gateway/gridRoutes.ts",
+            "start_line": 6,
+            "end_line": 8,
+            "symbol_name": "listMeters",
+            "excerpt": "export function listMeters(_req: Request, res: Response): void {\n  res.json({ meters: [\"MTR-101\", \"MTR-102\"] });\n}"
+          },
+          {
+            "file_path": "src/gateway/server.ts",
+            "start_line": 1,
+            "end_line": 5,
+            "symbol_name": null,
+            "excerpt": "import express from \"express\";\nimport { gridRouter } from \"./gridRoutes\";\n\nexport const gatewayApp = express();\ngatewayApp.use(\"/api/v2\", gridRouter);"
+          },
+          {
+            "file_path": "backend/routes.py",
+            "start_line": 13,
+            "end_line": 15,
+            "symbol_name": "list_readings",
+            "excerpt": "def list_readings() -> dict[str, object]:\n    \"\"\"Return telemetry table metadata.\"\"\"\n    return {\"table\": Substation.__tablename__, \"readings\": []}"
+          },
+          {
+            "file_path": "backend/routes.py",
+            "start_line": 18,
+            "end_line": 27,
+            "symbol_name": "check_firmware_hash",
+            "excerpt": "def check_firmware_hash(path: str) -> str:\n    \"\"\"Clean negative security control (shell=False, explicit args).\"\"\"\n    proc = subprocess.run(\n        [\"sha256sum\", path],\n        shell=False,\n        check=True,\n        capture_output=True,\n        text=True,\n"
+          }
+        ],
+        "citation_structural_metrics": {
+          "evaluated_citations": 4,
+          "path_valid_count": 4,
+          "line_range_valid_count": 4,
+          "citation_path_validity": 1.0,
+          "citation_line_range_validity": 1.0,
+          "undefined_denominator": false
+        },
+        "actual_answer": "**Local Extractive Summary (Deterministic, Not a Generative LLM)** \u2014 _Workspace external AI code egress is disabled (privacy opt-in not enabled)._\n\nBased on deterministic retrieval for **untouched_ts_py_microgrid**:\n\n**Most Relevant Code Locations:**\n- `src/gateway/gridRoutes.ts` lines `6-8` (`listMeters`)\n- `src/gateway/server.ts` lines `1-5`\n- `backend/routes.py` lines `13-15` (`list_readings`)\n- `backend/routes.py` lines `18-27` (`check_firmware_hash`)\n\n**Persisted Static Intelligence Summary:**\n- Languages: TypeScript, Python, JSON\n- API routes (3 total): GET /api/v2/meters, POST /api/v2/meters, GET /telemetry/readings\n- Database tables (3 total): substations, meter_readings, fault_logs",
+        "provider": "LOCAL_EXTRACTIVE",
+        "egress_used": false,
+        "forbidden_leaked": []
+      }
+    ]
+  }
+}

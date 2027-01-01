@@ -1,0 +1,10 @@
+CREATE TABLE bins (
+  id INTEGER PRIMARY KEY,
+  aisle TEXT NOT NULL
+);
+
+CREATE TABLE pallets (
+  id INTEGER PRIMARY KEY,
+  bin_id INTEGER NOT NULL REFERENCES bins(id),
+  crate_count INTEGER NOT NULL
+);

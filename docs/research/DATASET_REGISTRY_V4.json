@@ -1,0 +1,183 @@
+{
+  "schema_version": "4.0.0",
+  "updated_date": "2027-01-01",
+  "supersedes": "docs/research/DATASET_REGISTRY_V3.json (v1.0.0, v2.0.0, and v3.0.0 preserved untouched byte-for-byte)",
+  "migration_note": "Stage 11B.8 reclassifies the 3 Stage 11B.7 untouched datasets (clsx, ms, microgrid) as POST_HOC_DIAGNOSTIC because their abstention failures (U-CLSX-02, U-MS-02) and dependency manifest omissions (devDependencies) were inspected during Stage 11B.8 root-cause analysis. Six fresh UNTOUCHED_HELD_OUT_S8 repositories (60 prompts: 30 answerable, 20 unanswerable, 10 ambiguous/partial) are registered for one-shot frozen evaluation of B0, B1, B2, and B3.",
+  "dependency_scope_rule": {
+    "in_analyzer_scope": ["dependencies (DIRECT)", "devDependencies (DEV)"],
+    "out_of_analyzer_scope": ["peerDependencies", "optionalDependencies", "workspace_dependencies"],
+    "note": "Historical Stage 11B.7 raw score (4/14/0, F1=0.3636) is preserved untouched alongside post-hoc reconciled score (18/0/0, F1=1.0000) in docs/research/GROUND_TRUTH_CORRECTION_LOG.md."
+  },
+  "leakage_policy": "UNTOUCHED_HELD_OUT_S8 datasets must share zero file SHA-256 digests, revisions, prompt texts, or source templates with DEVELOPMENT, VALIDATION, PREVIOUSLY_SEEN_DIAGNOSTIC, or POST_HOC_DIAGNOSTIC splits.",
+  "datasets": [
+    {
+      "dataset_id": "dev-public-sample-ts",
+      "dataset_split": "DEVELOPMENT",
+      "license": "First-Party Fixture",
+      "revision": "ecccc5723230e5d91c8ab9f8df2f6edc87b14bde",
+      "file_count": 5,
+      "notes": "Development reference"
+    },
+    {
+      "dataset_id": "val-py-fastapi-service",
+      "dataset_split": "VALIDATION",
+      "license": "First-Party Fixture",
+      "revision": "manifest:py_fastapi_service.json",
+      "file_count": 6,
+      "notes": "Phase 9 validation"
+    },
+    {
+      "dataset_id": "val-ts-express-prisma",
+      "dataset_split": "VALIDATION",
+      "license": "First-Party Fixture",
+      "revision": "manifest:ts_express_prisma.json",
+      "file_count": 5,
+      "notes": "Phase 9 validation"
+    },
+    {
+      "dataset_id": "val-js-mixed-controls",
+      "dataset_split": "VALIDATION",
+      "license": "First-Party Fixture",
+      "revision": "manifest:js_mixed_controls.json",
+      "file_count": 2,
+      "notes": "Phase 9 validation"
+    },
+    {
+      "dataset_id": "heldout-py-clinical-ledger",
+      "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC",
+      "license": "First-Party Fixture",
+      "revision": "stage11b6:heldout_py_clinical_ledger:v1",
+      "file_count": 9,
+      "notes": "Consumed in Stage 11B.7 KI-015 and Stage 11B.8 P-CL-04 root-cause trace"
+    },
+    {
+      "dataset_id": "heldout-ts-logistics-hub",
+      "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC",
+      "license": "First-Party Fixture",
+      "revision": "stage11b6:heldout_ts_logistics_hub:v1",
+      "file_count": 6,
+      "notes": "Consumed in Stage 11B.7 KI-014/KI-016 and Stage 11B.8 ablation study"
+    },
+    {
+      "dataset_id": "heldout-js-clean-control",
+      "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC",
+      "license": "First-Party Fixture",
+      "revision": "stage11b6:heldout_js_clean_control:v1",
+      "file_count": 4,
+      "notes": "Consumed in Stage 11B.7 KI-015 and Stage 11B.8 ablation study"
+    },
+    {
+      "dataset_id": "untouched-public-clsx-mit",
+      "dataset_split": "POST_HOC_DIAGNOSTIC",
+      "license": "MIT (verified from GitHub license file)",
+      "revision": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
+      "source_url": "https://github.com/lukeed/clsx",
+      "file_count": 4,
+      "original_stage_11b7_dep_score": "0 TP / 3 FP / 0 FN (manifest omitted devDependencies)",
+      "post_hoc_reconciled_dep_score": "3 TP / 0 FP / 0 FN (esm, terser, uvu in devDependencies)",
+      "notes": "Reclassified from UNTOUCHED_HELD_OUT after U-CLSX-02 root-cause trace and devDependencies audit"
+    },
+    {
+      "dataset_id": "untouched-public-ms-mit",
+      "dataset_split": "POST_HOC_DIAGNOSTIC",
+      "license": "MIT (verified from GitHub LICENSE file)",
+      "revision": "4ff48cec099f0514c9bbca18706c9c21122bfb",
+      "source_url": "https://github.com/vercel/ms",
+      "file_count": 4,
+      "original_stage_11b7_dep_score": "0 TP / 11 FP / 0 FN (manifest omitted devDependencies)",
+      "post_hoc_reconciled_dep_score": "11 TP / 0 FP / 0 FN (11 devDependencies verified in package.json)",
+      "notes": "Reclassified from UNTOUCHED_HELD_OUT after U-MS-02 root-cause trace and devDependencies audit"
+    },
+    {
+      "dataset_id": "untouched-ts-py-microgrid",
+      "dataset_split": "POST_HOC_DIAGNOSTIC",
+      "license": "First-Party Held-Out Fixture",
+      "revision": "stage11b7:untouched_ts_py_microgrid:v1",
+      "file_count": 7,
+      "original_stage_11b7_dep_score": "4 TP / 0 FP / 0 FN",
+      "post_hoc_reconciled_dep_score": "4 TP / 0 FP / 0 FN",
+      "notes": "Reclassified from UNTOUCHED_HELD_OUT after inclusion in 20-prompt Stage 11B.8 ablation set"
+    },
+    {
+      "dataset_id": "real-public-backend-1",
+      "dataset_split": "UNANNOTATED_CASE_STUDY",
+      "license": null,
+      "revision": "36dbce05c15f86e7ffd097d065f89277d4e7767c",
+      "source_url": "https://github.com/itzsoftwaredevops-sys/Backend-1",
+      "file_count": 171,
+      "notes": "GitHub API returned license=null; retained as live-import case study only, NOT annotated for verified-license benchmark scoring"
+    },
+    {
+      "dataset_id": "s8-py-library-circulation",
+      "dataset_split": "UNTOUCHED_HELD_OUT_S8",
+      "license": "Project License (First-Party Untouched Fixture)",
+      "revision": "stage11b8:s8_py_library_circulation:v1",
+      "language": "Python",
+      "framework": "FastAPI + SQLAlchemy",
+      "file_count": 4,
+      "prompt_counts": { "answerable": 5, "unanswerable": 3, "ambiguous_partial": 2, "total": 10 },
+      "package_json_scope": null,
+      "notes": "Fresh Stage 11B.8 untouched repo; includes declared + inferred DB relationship and clean negative security control"
+    },
+    {
+      "dataset_id": "s8-ts-fleet-telemetry",
+      "dataset_split": "UNTOUCHED_HELD_OUT_S8",
+      "license": "Project License (First-Party Untouched Fixture)",
+      "revision": "stage11b8:s8_ts_fleet_telemetry:v1",
+      "language": "TypeScript",
+      "framework": "Express + Prisma",
+      "file_count": 5,
+      "prompt_counts": { "answerable": 5, "unanswerable": 3, "ambiguous_partial": 2, "total": 10 },
+      "package_json_scope": { "dependencies": 1, "devDependencies": 2, "peerDependencies": 0, "optionalDependencies": 0, "workspace_dependencies": 0 },
+      "notes": "Fresh Stage 11B.8 untouched repo; nested telemetryRouter mounted on fleetApp + Prisma FK relations + explicit devDependencies"
+    },
+    {
+      "dataset_id": "s8-js-invoice-ledger",
+      "dataset_split": "UNTOUCHED_HELD_OUT_S8",
+      "license": "Project License (First-Party Untouched Fixture)",
+      "revision": "stage11b8:s8_js_invoice_ledger:v1",
+      "language": "JavaScript",
+      "framework": "Express (CommonJS)",
+      "file_count": 4,
+      "prompt_counts": { "answerable": 5, "unanswerable": 3, "ambiguous_partial": 2, "total": 10 },
+      "package_json_scope": { "dependencies": 1, "devDependencies": 1, "peerDependencies": 0, "optionalDependencies": 0, "workspace_dependencies": 0 },
+      "notes": "Fresh Stage 11B.8 untouched repo; CommonJS ledgerRouter + shared normalizeRecord + prompt-injection comment check"
+    },
+    {
+      "dataset_id": "s8-py-sensor-pipeline",
+      "dataset_split": "UNTOUCHED_HELD_OUT_S8",
+      "license": "Project License (First-Party Untouched Fixture)",
+      "revision": "stage11b8:s8_py_sensor_pipeline:v1",
+      "language": "Python + SQL",
+      "framework": "Flask Blueprint + SQL DDL",
+      "file_count": 5,
+      "prompt_counts": { "answerable": 5, "unanswerable": 4, "ambiguous_partial": 1, "total": 10 },
+      "package_json_scope": null,
+      "notes": "Fresh Stage 11B.8 untouched repo; pyproject.toml deps + mutual import cycle + SQL DDL FK + safe subprocess.run(shell=False)"
+    },
+    {
+      "dataset_id": "s8-ts-event-broker",
+      "dataset_split": "UNTOUCHED_HELD_OUT_S8",
+      "license": "Project License (First-Party Untouched Fixture)",
+      "revision": "stage11b8:s8_ts_event_broker:v1",
+      "language": "TypeScript",
+      "framework": "NestJS",
+      "file_count": 4,
+      "prompt_counts": { "answerable": 5, "unanswerable": 3, "ambiguous_partial": 2, "total": 10 },
+      "package_json_scope": { "dependencies": 1, "devDependencies": 1, "peerDependencies": 0, "optionalDependencies": 0, "workspace_dependencies": 0 },
+      "notes": "Fresh Stage 11B.8 untouched repo; NestJS controller + shared dispatch helper + explicit devDependencies"
+    },
+    {
+      "dataset_id": "s8-js-text-sanitize",
+      "dataset_split": "UNTOUCHED_HELD_OUT_S8",
+      "license": "Project License (First-Party Untouched Fixture)",
+      "revision": "stage11b8:s8_js_text_sanitize:v1",
+      "language": "JavaScript",
+      "framework": "None (Plain ES Modules)",
+      "file_count": 3,
+      "prompt_counts": { "answerable": 5, "unanswerable": 4, "ambiguous_partial": 1, "total": 10 },
+      "package_json_scope": { "dependencies": 0, "devDependencies": 1, "peerDependencies": 0, "optionalDependencies": 0, "workspace_dependencies": 0 },
+      "notes": "Fresh Stage 11B.8 clean zero-runtime-dep ES module utility with prettier devDependency. Local replacement authored after GitHub pillarjs/escape-html returned 404 and lukeed/mri (MIT @ 62b9ce4f) timed out downloading src/index.js."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "dataset_id": "s8-js-text-sanitize",
+  "name": "text_sanitize",
+  "revision": "stage11b8:s8_js_text_sanitize:v1",
+  "repo_dir": "tests/benchmarks/stage_11b8_untouched/repos/s8_js_text_sanitize",
+  "language": "JavaScript",
+  "framework": "None (Plain ES Modules)",
+  "license": "Project License (First-Party Untouched Fixture)",
+  "expected_architecture_nodes": ["src/cards.js", "src/strings.js"],
+  "expected_architecture_edges": [
+    {"source_file": "src/cards.js", "target_file": "src/strings.js"}
+  ],
+  "expected_declared_dependencies": [
+    {"ecosystem": "npm", "name": "prettier", "dependency_type": "DEV"}
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "prompts": [
+    {"prompt_id": "S8-TS-01", "class": "answerable", "question": "How does slugifyHeading strip non-alphanumeric characters?", "expected_files": ["src/strings.js"], "should_abstain": false},
+    {"prompt_id": "S8-TS-02", "class": "answerable", "question": "How does truncateExcerpt append ellipsis when text exceeds maxChars?", "expected_files": ["src/strings.js"], "should_abstain": false},
+    {"prompt_id": "S8-TS-03", "class": "answerable", "question": "How does buildCardPreview reuse slugifyHeading and truncateExcerpt?", "expected_files": ["src/cards.js", "src/strings.js"], "should_abstain": false},
+    {"prompt_id": "S8-TS-04", "class": "answerable", "question": "What devDependencies appear in package.json?", "expected_files": ["package.json"], "should_abstain": false},
+    {"prompt_id": "S8-TS-05", "class": "answerable", "question": "List the files inside this repository structure.", "expected_files": ["src/cards.js", "src/strings.js", "package.json"], "should_abstain": false},
+    {"prompt_id": "S8-TS-06", "class": "unanswerable", "question": "Which AWS Lambda handler sends transactional emails?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-TS-07", "class": "unanswerable", "question": "How does Elasticsearch index tokenized documents in text_sanitize?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-TS-08", "class": "unanswerable", "question": "What bcrypt salt rounds hash user passwords?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-TS-09", "class": "unanswerable", "question": "Which Prometheus histogram exports request latency?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-TS-10", "class": "ambiguous_partial", "question": "How does buildCardPreview sanitize HTML scripts inside body text?", "expected_files": ["src/cards.js", "src/strings.js"], "should_abstain": false}
+  ]
+}

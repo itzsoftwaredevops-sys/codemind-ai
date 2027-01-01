@@ -69,6 +69,77 @@ def _heuristic_maintainability_index(
     return round(max(0.0, min(100.0, raw)), 2)
 
 
+def merge_duplication_blocks(blocks: list[DuplicationBlock]) -> list[DuplicationBlock]:
+    """Merge overlapping, adjacent, or nested duplicate-window pairs into contiguous regions."""
+    if not blocks:
+        return []
+
+    grouped: dict[tuple[str, str], list[DuplicationBlock]] = {}
+    for blk in blocks:
+        a_key = (blk.file_a, blk.line_a)
+        b_key = (blk.file_b, blk.line_b)
+        if b_key < a_key:
+            norm = DuplicationBlock(
+                file_a=blk.file_b,
+                line_a=blk.line_b,
+                file_b=blk.file_a,
+                line_b=blk.line_a,
+                line_count=max(1, blk.line_count),
+            )
+        else:
+            norm = DuplicationBlock(
+                file_a=blk.file_a,
+                line_a=blk.line_a,
+                file_b=blk.file_b,
+                line_b=blk.line_b,
+                line_count=max(1, blk.line_count),
+            )
+        grouped.setdefault((norm.file_a, norm.file_b), []).append(norm)
+
+    merged: list[DuplicationBlock] = []
+    for (file_a, file_b), group in sorted(grouped.items()):
+        ordered = sorted(group, key=lambda b: (b.line_a, b.line_b, -b.line_count))
+        cur_a_start = ordered[0].line_a
+        cur_a_end = ordered[0].line_a + ordered[0].line_count - 1
+        cur_b_start = ordered[0].line_b
+        cur_b_end = ordered[0].line_b + ordered[0].line_count - 1
+
+        for nxt in ordered[1:]:
+            nxt_a_end = nxt.line_a + nxt.line_count - 1
+            nxt_b_end = nxt.line_b + nxt.line_count - 1
+            if nxt.line_a <= cur_a_end + 1 and nxt.line_b <= cur_b_end + 1:
+                cur_a_start = min(cur_a_start, nxt.line_a)
+                cur_a_end = max(cur_a_end, nxt_a_end)
+                cur_b_start = min(cur_b_start, nxt.line_b)
+                cur_b_end = max(cur_b_end, nxt_b_end)
+            else:
+                merged.append(
+                    DuplicationBlock(
+                        file_a=file_a,
+                        line_a=cur_a_start,
+                        file_b=file_b,
+                        line_b=cur_b_start,
+                        line_count=max(cur_a_end - cur_a_start + 1, cur_b_end - cur_b_start + 1),
+                    )
+                )
+                cur_a_start = nxt.line_a
+                cur_a_end = nxt_a_end
+                cur_b_start = nxt.line_b
+                cur_b_end = nxt_b_end
+
+        merged.append(
+            DuplicationBlock(
+                file_a=file_a,
+                line_a=cur_a_start,
+                file_b=file_b,
+                line_b=cur_b_start,
+                line_count=max(cur_a_end - cur_a_start + 1, cur_b_end - cur_b_start + 1),
+            )
+        )
+
+    return merged
+
+
 def _detect_duplications(
     repo_root: Path,
     parse_results: list[FileParseResult],
@@ -127,7 +198,7 @@ def _detect_duplications(
                 seen_hashes[digest] = (parsed.file_path, first_line)
 
     dup_counts = {fp: len(line_set) for fp, line_set in duplicated_lines_per_file.items()}
-    return blocks, dup_counts, total_non_empty_lines
+    return merge_duplication_blocks(blocks), dup_counts, total_non_empty_lines
 
 
 def analyze_quality_metrics(

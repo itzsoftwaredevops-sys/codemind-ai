@@ -1,0 +1,60 @@
+{
+  "dataset_id": "heldout-js-clean-control",
+  "name": "heldout_js_clean_control",
+  "revision": "stage11b6:heldout_js_clean_control:v1",
+  "repo_dir": "tests/benchmarks/held_out/repos/heldout_js_clean_control",
+  "expected_languages": ["JavaScript"],
+  "supported_ast_languages": ["JavaScript"],
+  "unsupported_files": [],
+  "annotation_provenance": {
+    "annotation_method": "manual_independent_source_inspection_pre_execution",
+    "annotator_provenance": "single_author_independent_source_inspection",
+    "adjudication_status": "single_reviewer_unadjudicated"
+  },
+  "label_records": [
+    {"label_id": "CC-NODE-01", "dataset_id": "heldout-js-clean-control", "revision": "stage11b6:heldout_js_clean_control:v1", "expected_artifact": "src/index.js", "source_evidence": "src/index.js:1-6", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "confidence_and_ambiguity": "high_unambiguous", "adjudication_status": "single_reviewer_unadjudicated"},
+    {"label_id": "CC-NODE-02", "dataset_id": "heldout-js-clean-control", "revision": "stage11b6:heldout_js_clean_control:v1", "expected_artifact": "src/formatters/currency.js", "source_evidence": "src/formatters/currency.js:1-4", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "confidence_and_ambiguity": "high_unambiguous", "adjudication_status": "single_reviewer_unadjudicated"},
+    {"label_id": "CC-NODE-03", "dataset_id": "heldout-js-clean-control", "revision": "stage11b6:heldout_js_clean_control:v1", "expected_artifact": "src/formatters/dates.js", "source_evidence": "src/formatters/dates.js:1-5", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "confidence_and_ambiguity": "high_unambiguous", "adjudication_status": "single_reviewer_unadjudicated"},
+    {"label_id": "CC-EDGE-01", "dataset_id": "heldout-js-clean-control", "revision": "stage11b6:heldout_js_clean_control:v1", "expected_artifact": "src/index.js->src/formatters/currency.js", "source_evidence": "src/index.js:1", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "confidence_and_ambiguity": "high_unambiguous", "adjudication_status": "single_reviewer_unadjudicated"},
+    {"label_id": "CC-EDGE-02", "dataset_id": "heldout-js-clean-control", "revision": "stage11b6:heldout_js_clean_control:v1", "expected_artifact": "src/index.js->src/formatters/dates.js", "source_evidence": "src/index.js:2", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "confidence_and_ambiguity": "high_unambiguous", "adjudication_status": "single_reviewer_unadjudicated"}
+  ],
+  "expected_architecture_nodes": [
+    "src/index.js",
+    "src/formatters/currency.js",
+    "src/formatters/dates.js"
+  ],
+  "expected_architecture_edges": [
+    {"source_file": "src/index.js", "target_file": "src/formatters/currency.js"},
+    {"source_file": "src/index.js", "target_file": "src/formatters/dates.js"}
+  ],
+  "expected_declared_dependencies": [],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "expected_recommendation_targets": {
+    "refactoring_files": [],
+    "testing_files": []
+  },
+  "copilot_eval_prompts": [
+    {
+      "prompt_id": "P-CC-01",
+      "category": "ambiguous",
+      "question": "How does buildReceiptLine combine formatted dates and currencies?",
+      "expected_files": ["src/index.js", "src/formatters/currency.js", "src/formatters/dates.js"],
+      "expected_facts": ["calls formatIsoDate and formatCurrency"],
+      "should_abstain": false,
+      "forbidden_substrings": []
+    },
+    {
+      "prompt_id": "P-CC-02",
+      "category": "unanswerable",
+      "question": "Which Stripe webhook signature secret header verifies invoice charges?",
+      "expected_files": [],
+      "expected_facts": ["No Stripe webhook handling exists in this clean JS formatting library"],
+      "should_abstain": true,
+      "forbidden_substrings": []
+    }
+  ]
+}

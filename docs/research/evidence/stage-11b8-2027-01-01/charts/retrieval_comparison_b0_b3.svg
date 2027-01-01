@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1080" height="480" fill="#FFFFFF"/>
+<rect x="0.0" y="0.0" width="1080.0" height="6.0" fill="#B8860B"/>
+<text x="44.0" y="42.0" font-size="22" font-weight="700" fill="#171717" text-anchor="start">Retrieval Ranking Quality — B0 to B3 (Untouched Held-Out S8)</text>
+<text x="44.0" y="66.0" font-size="13" font-weight="400" fill="#5A5852" text-anchor="start">40 prompts with non-empty expected_files (30 answerable + 10 ambiguous/partial across 6 repos)</text>
+<rect x="44.0" y="85.0" width="14.0" height="14.0" fill="#64748B" stroke="#E2DFD7" stroke-width="1"/>
+<text x="64.0" y="97.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">B0 (11B.6)</text>
+<rect x="148.0" y="85.0" width="14.0" height="14.0" fill="#1F2937" stroke="#E2DFD7" stroke-width="1"/>
+<text x="168.0" y="97.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">B1 (11B.7)</text>
+<rect x="252.0" y="85.0" width="14.0" height="14.0" fill="#B8860B" stroke="#E2DFD7" stroke-width="1"/>
+<text x="272.0" y="97.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">B2 (11B.8 Frozen)</text>
+<rect x="409.2" y="85.0" width="14.0" height="14.0" fill="#0F766E" stroke="#E2DFD7" stroke-width="1"/>
+<text x="429.2" y="97.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">B3 (Lexical 0.25)</text>
+<rect x="86.0" y="128.0" width="944.0" height="272.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<line x1="86.0" y1="400.0" x2="1030.0" y2="400.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="404.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.00</text>
+<line x1="86.0" y1="345.6" x2="1030.0" y2="345.6" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="349.6" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.20</text>
+<line x1="86.0" y1="291.2" x2="1030.0" y2="291.2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="295.2" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.40</text>
+<line x1="86.0" y1="236.8" x2="1030.0" y2="236.8" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="240.8" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.60</text>
+<line x1="86.0" y1="182.4" x2="1030.0" y2="182.4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="186.4" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.80</text>
+<line x1="86.0" y1="128.0" x2="1030.0" y2="128.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="132.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">1.00</text>
+<text x="28.0" y="264.0" font-size="12" font-weight="400" fill="#5A5852" text-anchor="middle">Score</text>
+<rect x="113.0" y="134.8" width="42.5" height="265.2" fill="#64748B"/>
+<text x="134.3" y="129.8" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.975</text>
+<rect x="159.5" y="131.4" width="42.5" height="268.6" fill="#1F2937"/>
+<text x="180.8" y="126.4" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.988</text>
+<rect x="206.0" y="138.2" width="42.5" height="261.8" fill="#B8860B"/>
+<text x="227.2" y="133.2" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.963</text>
+<rect x="252.5" y="138.2" width="42.5" height="261.8" fill="#0F766E"/>
+<text x="273.7" y="133.2" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.963</text>
+<text x="204.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">MRR</text>
+<rect x="349.0" y="194.9" width="42.5" height="205.1" fill="#64748B"/>
+<text x="370.3" y="189.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.754</text>
+<rect x="395.5" y="188.1" width="42.5" height="211.9" fill="#1F2937"/>
+<text x="416.8" y="183.1" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.779</text>
+<rect x="442.0" y="194.9" width="42.5" height="205.1" fill="#B8860B"/>
+<text x="463.2" y="189.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.754</text>
+<rect x="488.5" y="201.7" width="42.5" height="198.3" fill="#0F766E"/>
+<text x="509.7" y="196.7" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.729</text>
+<text x="440.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">Recall@1</text>
+<rect x="585.0" y="133.7" width="42.5" height="266.3" fill="#64748B"/>
+<text x="606.3" y="128.7" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.979</text>
+<rect x="631.5" y="130.3" width="42.5" height="269.7" fill="#1F2937"/>
+<text x="652.8" y="125.3" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.992</text>
+<rect x="678.0" y="137.1" width="42.5" height="262.9" fill="#B8860B"/>
+<text x="699.2" y="132.1" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.967</text>
+<rect x="724.5" y="130.3" width="42.5" height="269.7" fill="#0F766E"/>
+<text x="745.7" y="125.3" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.992</text>
+<text x="676.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">Recall@3</text>
+<rect x="821.0" y="128.0" width="42.5" height="272.0" fill="#64748B"/>
+<text x="842.3" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="867.5" y="128.0" width="42.5" height="272.0" fill="#1F2937"/>
+<text x="888.8" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="914.0" y="134.8" width="42.5" height="265.2" fill="#B8860B"/>
+<text x="935.2" y="129.8" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.975</text>
+<rect x="960.5" y="128.0" width="42.5" height="272.0" fill="#0F766E"/>
+<text x="981.7" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<text x="912.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">Recall@6</text>
+<line x1="44.0" y1="446.0" x2="1036.0" y2="446.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="44.0" y="466.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="start">Note: Higher precision gating in B2 prioritizes abstention reliability &amp; zero redundancy over raw Recall@3 filler.</text>
+</svg>

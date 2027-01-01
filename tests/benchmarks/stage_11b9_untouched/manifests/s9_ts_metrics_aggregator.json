@@ -1,0 +1,128 @@
+{
+  "dataset_id": "s9-ts-metrics-aggregator",
+  "name": "metrics_agg",
+  "revision": "stage11b9:s9_ts_metrics_aggregator:v1",
+  "repo_dir": "tests/benchmarks/stage_11b9_untouched/repos/s9_ts_metrics_aggregator",
+  "language": "TypeScript",
+  "framework": "None (Plain TS)",
+  "expected_architecture_nodes": [
+    "src/report.ts",
+    "src/stats.ts"
+  ],
+  "expected_architecture_edges": [
+    {
+      "source_file": "src/report.ts",
+      "target_file": "src/stats.ts"
+    }
+  ],
+  "expected_declared_dependencies": [
+    {
+      "ecosystem": "npm",
+      "name": "typescript",
+      "dependency_type": "DEV"
+    }
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "prompts": [
+    {
+      "prompt_id": "S9-MA-01",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "How does computeMean handle an empty samples array?",
+      "expected_files": [
+        "src/stats.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-MA-02",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "How does clipOutliers bound values above ceiling?",
+      "expected_files": [
+        "src/stats.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-MA-03",
+      "class": "answerable",
+      "slice": "multi_file",
+      "question": "How does summarizeSeries combine clipOutliers and computeMean?",
+      "expected_files": [
+        "src/report.ts",
+        "src/stats.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-MA-04",
+      "class": "metadata",
+      "slice": "metadata",
+      "question": "Where are the source files located in this repository?",
+      "expected_files": [
+        "src/report.ts",
+        "src/stats.ts",
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-MA-05",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "What devDependencies are declared in package.json?",
+      "expected_files": [
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-MA-06",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which Snowflake warehouse stores aggregated rollups?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-MA-07",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "How does InfluxDB ingest output from summarizeSeries?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-MA-08",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "Where does computeMean trigger Grafana alert rules?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-MA-09",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "How does summarizeSeries compute mean values and export Parquet files?",
+      "expected_files": [
+        "src/report.ts",
+        "src/stats.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-MA-10",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which SAML2 identity provider protects metrics dashboards?",
+      "expected_files": [],
+      "should_abstain": true
+    }
+  ]
+}

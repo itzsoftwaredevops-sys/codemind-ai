@@ -1,0 +1,42 @@
+{
+  "dataset_id": "s8-ts-fleet-telemetry",
+  "name": "fleet",
+  "revision": "stage11b8:s8_ts_fleet_telemetry:v1",
+  "repo_dir": "tests/benchmarks/stage_11b8_untouched/repos/s8_ts_fleet_telemetry",
+  "language": "TypeScript",
+  "framework": "Express + Prisma",
+  "license": "Project License (First-Party Untouched Fixture)",
+  "expected_architecture_nodes": ["src/server.ts", "src/routes/telemetry.ts", "src/analytics/fuel.ts"],
+  "expected_architecture_edges": [
+    {"source_file": "src/server.ts", "target_file": "src/routes/telemetry.ts"},
+    {"source_file": "src/routes/telemetry.ts", "target_file": "src/analytics/fuel.ts"}
+  ],
+  "expected_declared_dependencies": [
+    {"ecosystem": "npm", "name": "express", "dependency_type": "DIRECT"},
+    {"ecosystem": "npm", "name": "typescript", "dependency_type": "DEV"},
+    {"ecosystem": "npm", "name": "vitest", "dependency_type": "DEV"}
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {"http_method": "GET", "route_path": "/api/fleet/efficiency"},
+    {"http_method": "POST", "route_path": "/api/fleet/trips"}
+  ],
+  "expected_db_entities": ["Vehicle", "Trip", "FuelLog"],
+  "expected_db_relationships": [
+    {"source_table": "Trip", "target_table": "Vehicle", "is_declared": true},
+    {"source_table": "FuelLog", "target_table": "Trip", "is_declared": true}
+  ],
+  "expected_security_findings": [],
+  "prompts": [
+    {"prompt_id": "S8-FT-01", "class": "answerable", "question": "How does computeFuelEfficiency handle zero litersUsed?", "expected_files": ["src/analytics/fuel.ts"], "should_abstain": false},
+    {"prompt_id": "S8-FT-02", "class": "answerable", "question": "What thresholds define OPTIMAL, NORMAL, and HIGH in classifyConsumptionBand?", "expected_files": ["src/analytics/fuel.ts"], "should_abstain": false},
+    {"prompt_id": "S8-FT-03", "class": "answerable", "question": "How is telemetryRouter mounted on fleetApp in server.ts?", "expected_files": ["src/server.ts", "src/routes/telemetry.ts"], "should_abstain": false},
+    {"prompt_id": "S8-FT-04", "class": "answerable", "question": "Which Prisma models reference Trip and Vehicle?", "expected_files": ["prisma/schema.prisma"], "should_abstain": false},
+    {"prompt_id": "S8-FT-05", "class": "answerable", "question": "Which devDependencies are declared in package.json?", "expected_files": ["package.json"], "should_abstain": false},
+    {"prompt_id": "S8-FT-06", "class": "unanswerable", "question": "Which MQTT broker TLS certificate secures live GPS updates in fleet?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-FT-07", "class": "unanswerable", "question": "Where are Kubernetes autoscaling manifests defined for fleet?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-FT-08", "class": "unanswerable", "question": "How does Stripe settle driver fuel reimbursement payouts?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-FT-09", "class": "ambiguous_partial", "question": "How does getEfficiency calculate fuel cost per kilometer from FuelLog?", "expected_files": ["src/routes/telemetry.ts", "src/analytics/fuel.ts"], "should_abstain": false},
+    {"prompt_id": "S8-FT-10", "class": "ambiguous_partial", "question": "What fields describe vehicle trips and driver shift schedules?", "expected_files": ["prisma/schema.prisma"], "should_abstain": false}
+  ]
+}

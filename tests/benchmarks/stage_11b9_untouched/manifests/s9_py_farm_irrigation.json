@@ -1,0 +1,164 @@
+{
+  "dataset_id": "s9-py-farm-irrigation",
+  "name": "irrigation",
+  "revision": "stage11b9:s9_py_farm_irrigation:v1",
+  "repo_dir": "tests/benchmarks/stage_11b9_untouched/repos/s9_py_farm_irrigation",
+  "language": "Python",
+  "framework": "FastAPI + SQLAlchemy",
+  "expected_architecture_nodes": [
+    "irrigation/main.py",
+    "irrigation/models.py",
+    "irrigation/schedule.py"
+  ],
+  "expected_architecture_edges": [
+    {
+      "source_file": "irrigation/main.py",
+      "target_file": "irrigation/models.py"
+    },
+    {
+      "source_file": "irrigation/main.py",
+      "target_file": "irrigation/schedule.py"
+    }
+  ],
+  "expected_declared_dependencies": [
+    {
+      "ecosystem": "PyPI",
+      "name": "fastapi",
+      "dependency_type": "DIRECT"
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "sqlalchemy",
+      "dependency_type": "DIRECT"
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pydantic",
+      "dependency_type": "DIRECT"
+    }
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {
+      "http_method": "GET",
+      "route_path": "/irrigation/plots"
+    },
+    {
+      "http_method": "POST",
+      "route_path": "/irrigation/budget"
+    }
+  ],
+  "expected_db_entities": [
+    "plots",
+    "valve_runs"
+  ],
+  "expected_db_relationships": [
+    {
+      "source_table": "valve_runs",
+      "target_table": "plots",
+      "is_declared": true
+    }
+  ],
+  "expected_security_findings": [],
+  "prompts": [
+    {
+      "prompt_id": "S9-FI-01",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "When does compute_daily_liters return 0.0?",
+      "expected_files": [
+        "irrigation/schedule.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-FI-02",
+      "class": "answerable",
+      "slice": "multi_file",
+      "question": "Which FastAPI route calls compute_daily_liters to estimate water budget?",
+      "expected_files": [
+        "irrigation/main.py",
+        "irrigation/schedule.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-FI-03",
+      "class": "answerable",
+      "slice": "decorator",
+      "question": "What summary and path are decorated on async def list_plots?",
+      "expected_files": [
+        "irrigation/main.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-FI-04",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "Which foreign key connects ValveRun to plots?",
+      "expected_files": [
+        "irrigation/models.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-FI-05",
+      "class": "metadata",
+      "slice": "metadata",
+      "question": "List the files inside this repository structure.",
+      "expected_files": [
+        "irrigation/main.py",
+        "irrigation/models.py",
+        "irrigation/schedule.py",
+        "requirements.txt"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-FI-06",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which Zigbee LoRaWAN gateway receives soil moisture frames?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-FI-07",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "How does Stripe settle automated billing inside compute_daily_liters?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-FI-08",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "Where does list_plots verify Keycloak OAuth2 scopes?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-FI-09",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "How does estimate_budget compute daily liters and trigger SMS alerts?",
+      "expected_files": [
+        "irrigation/main.py",
+        "irrigation/schedule.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-FI-10",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "What columns describe ValveRun and historical rainfall forecasts?",
+      "expected_files": [
+        "irrigation/models.py"
+      ],
+      "should_abstain": false
+    }
+  ]
+}

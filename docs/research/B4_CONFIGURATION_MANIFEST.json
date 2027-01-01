@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "system_id": "B4_stage11b9_full",
+  "frozen_date": "2027-01-01",
+  "branch": "feat/stage-11b9-reliability-consolidation",
+  "prior_baselines": {
+    "B0_commit": "bd3331e899ffc256d7f2a0ff97795757bd11763e",
+    "B1_commit": "2200a3f",
+    "B2_commit": "6dc3e658825c369aee042d397733e6258d2b9ccf",
+    "B3_baseline": "simple_lexical_0.25"
+  },
+  "frozen_b4_constants": {
+    "MIN_CHUNK_CITATION_SCORE": 0.18,
+    "MIN_EVIDENCE_SCORE": 0.22,
+    "SECONDARY_SCORE_RATIO": 0.55,
+    "PARTIAL_COVERAGE_THRESHOLD": 0.4,
+    "false_premise_rule": "CODE_BEHAVIOR & total_concepts>=3 & matched==1 & unmatched>=2 & unmatched_technical>=1 & coverage<=0.34",
+    "metadata_intent": "REPO_METADATA when listing pattern matches without specific code/tech premise"
+  },
+  "frozen_source_sha256s": {
+    "packages/ai-core/src/ai_core/embeddings.py": "ea251d216c0a5109941c3af446469371be256557c73685d94e93272644e80a34",
+    "packages/ai-core/src/ai_core/copilot_agent.py": "50f8ff22ff635fa73bc771e10714da0f2e256ad58359b3c7d85502cf6fdd3f62",
+    "packages/language-adapters/src/language_adapters/python_adapter.py": "6eeab5096e4fcf65853086502625a0d0a11f0246fbaebe5612189be88a1372e9"
+  },
+  "consumed_diagnostic_s8_result": {
+    "tp": 20,
+    "fp": 0,
+    "fn": 0,
+    "tn": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "note": "Consumed Stage 11B.8 diagnostic prompts \u2014 NOT untouched evidence."
+  }
+}

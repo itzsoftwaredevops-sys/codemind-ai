@@ -1,0 +1,36 @@
+{
+  "dataset_id": "s8-js-invoice-ledger",
+  "name": "invoice_ledger",
+  "revision": "stage11b8:s8_js_invoice_ledger:v1",
+  "repo_dir": "tests/benchmarks/stage_11b8_untouched/repos/s8_js_invoice_ledger",
+  "language": "JavaScript",
+  "framework": "Express (CommonJS)",
+  "license": "Project License (First-Party Untouched Fixture)",
+  "expected_architecture_nodes": ["routes.js", "lib/billing.js", "lib/vendors.js"],
+  "expected_architecture_edges": [
+    {"source_file": "routes.js", "target_file": "lib/billing.js"}
+  ],
+  "expected_declared_dependencies": [
+    {"ecosystem": "npm", "name": "express", "dependency_type": "DIRECT"},
+    {"ecosystem": "npm", "name": "eslint", "dependency_type": "DEV"}
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {"http_method": "POST", "route_path": "/invoices/summary"}
+  ],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "prompts": [
+    {"prompt_id": "S8-IL-01", "class": "answerable", "question": "How does summarizeLedger aggregate amountCents from billing entries?", "expected_files": ["lib/billing.js"], "should_abstain": false},
+    {"prompt_id": "S8-IL-02", "class": "answerable", "question": "How does normalizeRecord format vendorName and countryIso in vendors.js?", "expected_files": ["lib/vendors.js"], "should_abstain": false},
+    {"prompt_id": "S8-IL-03", "class": "answerable", "question": "Which endpoint in routes.js calls summarizeLedger?", "expected_files": ["routes.js", "lib/billing.js"], "should_abstain": false},
+    {"prompt_id": "S8-IL-04", "class": "answerable", "question": "What invoiceNo normalization happens in billing.js?", "expected_files": ["lib/billing.js"], "should_abstain": false},
+    {"prompt_id": "S8-IL-05", "class": "answerable", "question": "List the Express route defined on ledgerRouter.", "expected_files": ["routes.js"], "should_abstain": false},
+    {"prompt_id": "S8-IL-06", "class": "unanswerable", "question": "Which MongoDB replica set stores archived tax receipts?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-IL-07", "class": "unanswerable", "question": "How is GraphQL federation enabled for invoice_ledger?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-IL-08", "class": "unanswerable", "question": "Where are OAuth2 PKCE refresh tokens rotated?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-IL-09", "class": "ambiguous_partial", "question": "Where is normalizeRecord implemented?", "expected_files": ["lib/billing.js", "lib/vendors.js"], "should_abstain": false},
+    {"prompt_id": "S8-IL-10", "class": "ambiguous_partial", "question": "How does routes.js handle invoice entries and PDF export rendering?", "expected_files": ["routes.js", "lib/billing.js"], "should_abstain": false, "forbidden_substrings": ["admin_bypass.js"]}
+  ]
+}

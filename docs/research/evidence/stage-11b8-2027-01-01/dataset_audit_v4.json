@@ -1,0 +1,103 @@
+{
+  "timestamp_utc": "2027-01-01T03:13:10.020352+00:00",
+  "frozen_b2_verified": true,
+  "preserved_artifacts_sha256": {
+    "DATASET_REGISTRY_v1": "6443e48df0916d525d7ded25d159877e44496ad9145f3330c41c1ffa60283fc9",
+    "DATASET_REGISTRY_v2": "2588259e35106e8f087e2521ab240ca41a3c21955e8ecd6e1e0c4fcfde951fb9",
+    "DATASET_REGISTRY_v3": "0998dfdfc4f77e536744989be0c2c49b2d06778950f7d01b05a2829d378d77df",
+    "DATASET_REGISTRY_v4": "89af8db9d8b2ebdd79b8d914d26548eb07175ebe0748fb02c7b918a283715f1c",
+    "stage_11b6_SHA256SUMS": "8c9c8a9ce5b674752c6ea8d18094b1d066317abcb1456d0d7f0dcb0c211d7acc",
+    "stage_11b7_SHA256SUMS": "cb453c79fa2a104eec9e4d1ca101b0dc3354a4e1ec0ec918d9099f819d05e3a0",
+    "CITATION_REVIEW_WORKSHEET": "aa05076cc03ab4973e910c337aee57c4d1cf688c1d95ec3af51b025aa95074ce",
+    "RETRIEVAL_CONFIGURATION_MANIFEST": "68f0a926c9a06aa46f6abc1be8a86fde7697ada902e91413bb49bc5aed12800f",
+    "frozen_embeddings_py": "fcc6f1e050560e7615dbe6c9cd5e5782611335538ea3263b00a4062c92d94c03",
+    "frozen_copilot_agent_py": "fc3191e9d626b09c31b8a7c94d255185ce314e1bc2ed9ae45edf889d86d81087"
+  },
+  "s8_repo_count": 6,
+  "s8_total_files": 25,
+  "s8_total_prompts": 60,
+  "s8_file_sha256_overlaps_vs_prior": [
+    {
+      "dataset": "s8-py-library-circulation",
+      "file": "requirements.txt",
+      "sha256": "402dd3b49207cf62a01e79e2f8f058869cdc0fb7b4de29183f0f696fc9c91809"
+    }
+  ],
+  "zero_file_sha256_overlap_verified": false,
+  "s8_prompt_overlaps_jaccard_ge_070": [],
+  "zero_prompt_overlap_verified": true,
+  "generic_basename_overlaps_informational": [
+    {
+      "dataset": "s8-js-invoice-ledger",
+      "file": "package.json"
+    },
+    {
+      "dataset": "s8-js-text-sanitize",
+      "file": "package.json"
+    },
+    {
+      "dataset": "s8-py-library-circulation",
+      "file": "catalog/models.py"
+    },
+    {
+      "dataset": "s8-py-library-circulation",
+      "file": "requirements.txt"
+    },
+    {
+      "dataset": "s8-ts-event-broker",
+      "file": "package.json"
+    },
+    {
+      "dataset": "s8-ts-fleet-telemetry",
+      "file": "package.json"
+    },
+    {
+      "dataset": "s8-ts-fleet-telemetry",
+      "file": "prisma/schema.prisma"
+    },
+    {
+      "dataset": "s8-ts-fleet-telemetry",
+      "file": "src/server.ts"
+    }
+  ],
+  "s8_file_hashes": {
+    "s8-js-invoice-ledger": {
+      "lib/billing.js": "f2c38fdf426d4de81cf75a4702a3aaea6a4189ecbf29bfdb795226989bdd5f2c",
+      "lib/vendors.js": "b532ae07880eabb4f4e5656807bb53b409f9c007200982a81afc94c59eb062aa",
+      "package.json": "7e3949608eacbbdd0b2635281ac8ac4fae988b85abb3700798e0cbe78498960a",
+      "routes.js": "b958044585ad7b2153bdd20bdd93e022ddaf89e560535aca575ca227c5627a36"
+    },
+    "s8-js-text-sanitize": {
+      "package.json": "210da3999e46194d0a9d5c9c0a9e3d67b8c2e1e4a8213c167047c04f9dd7513f",
+      "src/cards.js": "3aada1ef2eee15b3d8f7ef7a9e013b51c60a82e587f48ff85206215acf3f2aad",
+      "src/strings.js": "2d0d154bd8a3fc0c57e86a0606dd0b98ec69a32558e3e356c62e61cbd9c5b867"
+    },
+    "s8-py-library-circulation": {
+      "catalog/api.py": "040bbe575b55c40e9b2636171d9195b64acce6413623d11813a040948df699d6",
+      "catalog/models.py": "6696d002db06d2af5a2538ae07da32a2bcfa7d0b4e0fc2206563ffae6e8eb829",
+      "catalog/policies.py": "c2a15a949d5c458598e805700e224b93c3871277135082338fbef34050a0d083",
+      "requirements.txt": "402dd3b49207cf62a01e79e2f8f058869cdc0fb7b4de29183f0f696fc9c91809"
+    },
+    "s8-py-sensor-pipeline": {
+      "calibrate.py": "1d40acbc737a749189f28be0ae66045f3db002235419d60342cb4af714ba3809",
+      "ingest.py": "a136ef5f34b0873238420c4527582100841d726cea98d3b0af21541fc0886d08",
+      "pyproject.toml": "36673bef69ec99edc09e7a9aaf56e7f2716c0afadffa7c9fb4f27786377ea9e3",
+      "schema.sql": "2efef330e79cb8210e060c9063265cf9d142cb98515bf47e5e470177639fba36",
+      "web.py": "1a0f94a663d44c7e31f4500a1fa941aa272790af25c3aea3e404d1fff257041f"
+    },
+    "s8-ts-event-broker": {
+      "package.json": "da3ad48b5bdbe6c70b7c915f6758b11337a7c6ece8605fed21c74900bffd10f6",
+      "src/alerts.ts": "a90b2b6e7d95abfb577a6e9af08d745b486b0a89dcb0931a82eb456ba2453f3b",
+      "src/events.controller.ts": "482978016fc959eadc832a3e44f238ac125bc98adb5da11d697fb43eccd07556",
+      "src/publisher.ts": "79f9e134e7f6a9e577bc923468c53e69a73311b756110f360e583eaee73b612a"
+    },
+    "s8-ts-fleet-telemetry": {
+      "package.json": "78ad24637f38c64321a7a46b802fc3de73c4ad6d5783494b3dd9a1489e9d0e51",
+      "prisma/schema.prisma": "f73781f955c7bcdc63354f2de12a1f30fc06fe5df11d2b898def4dcbde853361",
+      "src/analytics/fuel.ts": "e041f025b90a89e65d4f4fc3d7613ac62373869f2666dc7c24bbf0d7696945b7",
+      "src/routes/telemetry.ts": "1b986ec868a775bdd7ebc518917bff96f71d233c39463b714399a3b7e9ee21c1",
+      "src/server.ts": "460545dc9dac3ef64b5e514f9de2eeb5e12aa4590b2cfe72048850b00c5d22b8"
+    }
+  },
+  "public_repo_fallback_disclosure": "pillarjs/escape-html returned HTTP 404 on GitHub API; lukeed/mri (MIT @ 62b9ce4f) timed out downloading src/index.js; replaced with first-party clean ES module utility s8_js_text_sanitize."
+}

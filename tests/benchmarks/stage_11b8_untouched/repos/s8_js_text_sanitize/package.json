@@ -1,0 +1,9 @@
+{
+  "name": "s8-js-text-sanitize",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {},
+  "devDependencies": {
+    "prettier": "^3.4.0"
+  }
+}

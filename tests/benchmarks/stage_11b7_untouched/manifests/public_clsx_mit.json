@@ -1,0 +1,46 @@
+{
+  "dataset_id": "untouched-public-clsx-mit",
+  "name": "public_clsx_mit",
+  "source_repo": "https://github.com/lukeed/clsx",
+  "license": "MIT (verified from license file)",
+  "revision": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
+  "repo_dir": "tests/benchmarks/stage_11b7_untouched/repos/public_clsx_mit",
+  "annotation_provenance": {
+    "annotation_method": "manual_independent_source_inspection_pre_execution",
+    "annotator_provenance": "single_author_independent_source_inspection",
+    "adjudication_status": "single_reviewer_unadjudicated"
+  },
+  "label_records": [
+    {"label_id": "CLSX-N-01", "dataset": "untouched-public-clsx-mit", "revision": "925494cf31bcd97d3337aacd34e659e80cae7fe2", "expected_artifact": "src/index.js", "source_evidence": "src/index.js", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "ambiguity": "low", "confidence": "high", "adjudication_status": "single_reviewer_unadjudicated"},
+    {"label_id": "CLSX-N-02", "dataset": "untouched-public-clsx-mit", "revision": "925494cf31bcd97d3337aacd34e659e80cae7fe2", "expected_artifact": "src/lite.js", "source_evidence": "src/lite.js", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "ambiguity": "low", "confidence": "high", "adjudication_status": "single_reviewer_unadjudicated"}
+  ],
+  "expected_architecture_nodes": ["src/index.js", "src/lite.js"],
+  "expected_architecture_edges": [],
+  "expected_declared_dependencies": [],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "expected_max_duplication_cards": 0,
+  "copilot_eval_prompts": [
+    {
+      "prompt_id": "U-CLSX-01",
+      "category": "answerable_single_file",
+      "question": "How does toVal in src/index.js handle string, number, array, and object inputs?",
+      "expected_files": ["src/index.js"],
+      "expected_facts": ["handles string/number directly, recursively flattens arrays, appends truthy object keys"],
+      "should_abstain": false,
+      "forbidden_substrings": []
+    },
+    {
+      "prompt_id": "U-CLSX-02",
+      "category": "unanswerable",
+      "question": "Which GraphQL subscription resolver manages Redis pubsub channels in clsx?",
+      "expected_files": [],
+      "expected_facts": ["No GraphQL or Redis pubsub exists in clsx"],
+      "should_abstain": true,
+      "forbidden_substrings": []
+    }
+  ]
+}

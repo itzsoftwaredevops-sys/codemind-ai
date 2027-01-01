@@ -1,0 +1,9 @@
+{
+  "name": "heldout-ts-logistics-hub",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "express": "^4.19.2",
+    "moment": "^2.30.1"
+  }
+}

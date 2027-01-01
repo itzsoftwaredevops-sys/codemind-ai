@@ -1,0 +1,7 @@
+[project]
+name = "transit-alerts"
+version = "0.2.0"
+dependencies = ["flask>=3.1.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.0"]

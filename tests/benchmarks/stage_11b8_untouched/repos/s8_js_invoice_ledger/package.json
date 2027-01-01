@@ -1,0 +1,11 @@
+{
+  "name": "s8-js-invoice-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  }
+}
