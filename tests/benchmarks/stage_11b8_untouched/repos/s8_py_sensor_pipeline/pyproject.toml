@@ -1,0 +1,11 @@
+[project]
+name = "s8-py-sensor-pipeline"
+version = "0.1.0"
+dependencies = [
+  "flask>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]

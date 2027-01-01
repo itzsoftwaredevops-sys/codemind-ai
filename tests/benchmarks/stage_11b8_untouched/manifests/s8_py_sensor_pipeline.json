@@ -1,0 +1,41 @@
+{
+  "dataset_id": "s8-py-sensor-pipeline",
+  "name": "sensor",
+  "revision": "stage11b8:s8_py_sensor_pipeline:v1",
+  "repo_dir": "tests/benchmarks/stage_11b8_untouched/repos/s8_py_sensor_pipeline",
+  "language": "Python + SQL",
+  "framework": "Flask Blueprint + SQL DDL",
+  "license": "Project License (First-Party Untouched Fixture)",
+  "expected_architecture_nodes": ["web.py", "ingest.py", "calibrate.py"],
+  "expected_architecture_edges": [
+    {"source_file": "web.py", "target_file": "ingest.py"},
+    {"source_file": "ingest.py", "target_file": "calibrate.py"},
+    {"source_file": "calibrate.py", "target_file": "ingest.py"}
+  ],
+  "expected_declared_dependencies": [
+    {"ecosystem": "PyPI", "name": "flask", "dependency_type": "DIRECT"},
+    {"ecosystem": "PyPI", "name": "pytest", "dependency_type": "DEV"}
+  ],
+  "expected_cycle_files": ["ingest.py", "calibrate.py"],
+  "expected_api_endpoints": [
+    {"http_method": "GET", "route_path": "/sensor/health"},
+    {"http_method": "POST", "route_path": "/sensor/calibrate"}
+  ],
+  "expected_db_entities": ["stations", "readings"],
+  "expected_db_relationships": [
+    {"source_table": "readings", "target_table": "stations", "is_declared": true}
+  ],
+  "expected_security_findings": [],
+  "prompts": [
+    {"prompt_id": "S8-SP-01", "class": "answerable", "question": "How does calibrate_reading adjust raw_celsius with offset?", "expected_files": ["calibrate.py"], "should_abstain": false},
+    {"prompt_id": "S8-SP-02", "class": "answerable", "question": "How does verify_dump_checksum run sha256sum safely?", "expected_files": ["ingest.py"], "should_abstain": false},
+    {"prompt_id": "S8-SP-03", "class": "answerable", "question": "Describe the mutual import cycle between ingest_batch and calibrate_reading.", "expected_files": ["ingest.py", "calibrate.py"], "should_abstain": false},
+    {"prompt_id": "S8-SP-04", "class": "answerable", "question": "What foreign key links readings to stations in schema.sql?", "expected_files": ["schema.sql"], "should_abstain": false},
+    {"prompt_id": "S8-SP-05", "class": "answerable", "question": "Which Flask blueprint routes exist on sensor_bp?", "expected_files": ["web.py"], "should_abstain": false},
+    {"prompt_id": "S8-SP-06", "class": "unanswerable", "question": "Which Terraform module provisions S3 buckets for sensor?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-SP-07", "class": "unanswerable", "question": "How does Celery beat schedule hourly backups in sensor?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-SP-08", "class": "unanswerable", "question": "What gRPC protobuf service streams voltage metrics?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-SP-09", "class": "unanswerable", "question": "Which Redis cluster caches sensor alerts?", "expected_files": [], "should_abstain": true},
+    {"prompt_id": "S8-SP-10", "class": "ambiguous_partial", "question": "How does run_calibration process celsius batches and store them in readings?", "expected_files": ["web.py", "ingest.py", "schema.sql"], "should_abstain": false}
+  ]
+}
