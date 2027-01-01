@@ -21,6 +21,8 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S107"]
+"tests/benchmarks/held_out/repos/**" = ["I001", "S602", "S603", "S607"]
+"tests/benchmarks/stage_11b7_untouched/repos/**" = ["I001", "S602", "S603", "S607"]
 
 [tool.mypy]
 python_version = "3.12"
