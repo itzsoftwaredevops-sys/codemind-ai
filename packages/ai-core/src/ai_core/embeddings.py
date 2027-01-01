@@ -45,6 +45,48 @@ def _tokenize(text: str) -> list[str]:
     return tokens
 
 
+_ENGLISH_STOP_WORDS: frozenset[str] = frozenset(
+    {
+        "the", "and", "for", "how", "does", "what", "which", "where", "when", "why", "who",
+        "this", "that", "these", "those", "with", "from", "into", "about", "here", "there",
+        "are", "was", "were", "been", "being", "have", "has", "had", "did", "can", "could",
+        "will", "would", "shall", "should", "may", "might", "must", "not", "all", "any",
+        "each", "both", "between", "whether", "then", "than", "also", "only", "just",
+        "explain", "describe", "trace", "show", "tell", "implement", "implemented",
+        "combine", "calculate", "connect", "invoke", "stores", "expose", "verifies",
+        "work", "works", "used", "using", "use", "uses", "make", "makes",
+        "in", "on", "at", "to", "of", "by", "as", "an", "or", "is", "be", "do", "it", "its",
+        "if", "we", "me", "my", "our", "you", "your", "repo", "repository", "code", "file",
+        "files", "service", "project", "application", "system",
+    }
+)
+_MANIFEST_BASENAMES: frozenset[str] = frozenset(
+    {
+        "package.json",
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "yarn.lock",
+        "requirements.txt",
+        "pyproject.toml",
+        "poetry.lock",
+    }
+)
+_MANIFEST_QUERY_TERMS: frozenset[str] = frozenset(
+    {"package", "packages", "dependency", "dependencies", "requirements", "manifest", "version"}
+)
+
+
+def extract_query_content_tokens(text: str) -> list[str]:
+    """Return deduplicated content tokens preserving repository identifiers and subtokens."""
+    seen: set[str] = set()
+    content: list[str] = []
+    for tok in _tokenize(text):
+        if len(tok) < 2 or tok in _ENGLISH_STOP_WORDS:
+            continue
+        if tok not in seen:
+            seen.add(tok)
+            content.append(tok)
+    return content
 def embed_text_deterministic(text: str, dim: int = EMBEDDING_DIM) -> list[float]:
     """Generate a normalized deterministic embedding vector using signed feature hashing."""
     vec = [0.0] * dim
@@ -192,30 +234,43 @@ def rank_chunks_hybrid(
     top_k: int = 8,
 ) -> list[dict[str, Any]]:
     """Rank persisted code chunks using vector cosine similarity plus lexical/path overlap."""
-    query_tokens = set(_tokenize(query))
+    content_tokens = extract_query_content_tokens(query)
+    query_tokens = content_tokens or [t for t in _tokenize(query) if len(t) >= 2]
+    wants_manifest = any(t in _MANIFEST_QUERY_TERMS for t in query_tokens)
+    effective_q_vec = (
+        embed_text_deterministic(" ".join(content_tokens)) if content_tokens else query_embedding
+    )
     scored: list[tuple[float, dict[str, Any]]] = []
 
     for row in candidates:
         vec = row.get("embedding") or []
-        vec_score = max(0.0, cosine_similarity(query_embedding, vec))
+        vec_score = max(0.0, cosine_similarity(effective_q_vec, vec))
 
         path_str = str(row.get("file_path", "")).lower()
         sym_str = str(row.get("symbol_name") or "").lower()
         snippet_str = str(row.get("snippet", "")).lower()
 
-        lexical_hits = 0.0
-        if query_tokens:
-            matched = sum(
-                1
-                for tok in query_tokens
-                if tok in path_str or tok in sym_str or tok in snippet_str
-            )
-            lexical_hits = matched / len(query_tokens)
+        chunk_token_set = set(_tokenize(f"{path_str} {sym_str} {snippet_str}"))
+        path_sym_token_set = set(_tokenize(f"{path_str} {sym_str}"))
 
-        path_boost = 0.15 if any(tok in path_str or tok in sym_str for tok in query_tokens) else 0.0
-        combined = (0.65 * vec_score) + (0.35 * lexical_hits) + path_boost
+        matched_tokens = [tok for tok in query_tokens if tok in chunk_token_set]
+        path_sym_matches = [tok for tok in query_tokens if tok in path_sym_token_set]
+
+        if not matched_tokens:
+            combined = 0.0
+            lexical_hits = 0.0
+        else:
+            lexical_hits = len(matched_tokens) / len(query_tokens)
+            path_boost = 0.15 if path_sym_matches else 0.0
+            combined = (0.65 * vec_score) + (0.35 * lexical_hits) + path_boost
+            basename = Path(path_str).name.lower()
+            if basename in _MANIFEST_BASENAMES and not wants_manifest:
+                combined *= 0.5
+
         enriched = dict(row)
         enriched["retrieval_score"] = round(combined, 4)
+        enriched["matched_token_count"] = len(matched_tokens)
+        enriched["lexical_overlap"] = round(lexical_hits, 4)
         scored.append((combined, enriched))
 
     scored.sort(key=lambda item: item[0], reverse=True)

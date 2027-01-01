@@ -182,6 +182,10 @@ def _external_llm_node(state: _CopilotState) -> dict[str, Any]:
     return {"llm_response": resp, "mode": "EXTERNAL_LLM"}
 
 
+MIN_CHUNK_CITATION_SCORE = 0.12
+MIN_EVIDENCE_SCORE = 0.18
+
+
 def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
     inp = state["agent_input"]
     chunks = state.get("retrieved_chunks", [])
@@ -193,11 +197,20 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
         else "No external AI provider API key is configured"
     )
 
+    eligible_chunks = [
+        c
+        for c in chunks[:4]
+        if float(c.get("retrieval_score", 0.0) or 0.0) >= MIN_CHUNK_CITATION_SCORE
+        and (
+            "matched_token_count" not in c
+            or int(c.get("matched_token_count", 0) or 0) > 0
+        )
+    ]
     max_score = max(
-        (float(c.get("retrieval_score", 0.0) or 0.0) for c in chunks),
+        (float(c.get("retrieval_score", 0.0) or 0.0) for c in eligible_chunks),
         default=0.0,
     )
-    insufficient_evidence = (not chunks) or (max_score <= 0.0)
+    insufficient_evidence = (not eligible_chunks) or (max_score < MIN_EVIDENCE_SCORE)
 
     lines: list[str] = [
         (
@@ -217,35 +230,35 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
         lines.append(f"Based on deterministic retrieval for **{inp.project_name}**:")
         lines.append("")
         lines.append("**Most Relevant Code Locations:**")
-        selected_chunks = list(chunks[:4])
+        selected_chunks = eligible_chunks
         for chunk in selected_chunks:
             sym = f" (`{chunk['symbol_name']}`)" if chunk.get("symbol_name") else ""
             lines.append(
                 f"- `{chunk['file_path']}` lines `{chunk['start_line']}-{chunk['end_line']}`{sym}"
             )
 
-    langs = struct.get("languages") or []
-    endpoints = struct.get("api_endpoints") or []
-    entities = struct.get("database_entities") or []
-    findings = struct.get("security_findings") or []
+        langs = struct.get("languages") or []
+        endpoints = struct.get("api_endpoints") or []
+        entities = struct.get("database_entities") or []
+        findings = struct.get("security_findings") or []
 
-    fact_parts: list[str] = []
-    if langs:
-        fact_parts.append(f"Languages: {', '.join(str(x) for x in langs[:6])}")
-    if endpoints:
-        ep_labels = [f"{e.get('http_method')} {e.get('route_path')}" for e in endpoints[:5]]
-        fact_parts.append(f"API routes ({len(endpoints)} total): {', '.join(ep_labels)}")
-    if entities:
-        tbl_labels = [str(e.get("table_name")) for e in entities[:6]]
-        fact_parts.append(f"Database tables ({len(entities)} total): {', '.join(tbl_labels)}")
-    if findings:
-        fact_parts.append(f"Security findings tracked: {len(findings)}")
+        fact_parts: list[str] = []
+        if langs:
+            fact_parts.append(f"Languages: {', '.join(str(x) for x in langs[:6])}")
+        if endpoints:
+            ep_labels = [f"{e.get('http_method')} {e.get('route_path')}" for e in endpoints[:5]]
+            fact_parts.append(f"API routes ({len(endpoints)} total): {', '.join(ep_labels)}")
+        if entities:
+            tbl_labels = [str(e.get("table_name")) for e in entities[:6]]
+            fact_parts.append(f"Database tables ({len(entities)} total): {', '.join(tbl_labels)}")
+        if findings:
+            fact_parts.append(f"Security findings tracked: {len(findings)}")
 
-    if fact_parts:
-        lines.append("")
-        lines.append("**Persisted Static Intelligence Summary:**")
-        for fp in fact_parts:
-            lines.append(f"- {fp}")
+        if fact_parts:
+            lines.append("")
+            lines.append("**Persisted Static Intelligence Summary:**")
+            for fp in fact_parts:
+                lines.append(f"- {fp}")
 
     cites = [
         {
