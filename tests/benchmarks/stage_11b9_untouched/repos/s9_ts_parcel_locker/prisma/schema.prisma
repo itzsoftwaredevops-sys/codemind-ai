@@ -1,0 +1,12 @@
+model Locker {
+  id       Int      @id @default(autoincrement())
+  bayCode  String
+  parcels  Parcel[]
+}
+
+model Parcel {
+  id        Int    @id @default(autoincrement())
+  lockerId  Int
+  locker    Locker @relation(fields: [lockerId], references: [id])
+  weightKg  Float
+}

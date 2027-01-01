@@ -1,0 +1,158 @@
+{
+  "dataset_id": "s9-ts-parcel-locker",
+  "name": "parcel_locker",
+  "revision": "stage11b9:s9_ts_parcel_locker:v1",
+  "repo_dir": "tests/benchmarks/stage_11b9_untouched/repos/s9_ts_parcel_locker",
+  "language": "TypeScript",
+  "framework": "Express + Prisma",
+  "expected_architecture_nodes": [
+    "src/server.ts",
+    "src/routes/lockers.ts",
+    "src/fees.ts"
+  ],
+  "expected_architecture_edges": [
+    {
+      "source_file": "src/server.ts",
+      "target_file": "src/routes/lockers.ts"
+    },
+    {
+      "source_file": "src/routes/lockers.ts",
+      "target_file": "src/fees.ts"
+    }
+  ],
+  "expected_declared_dependencies": [
+    {
+      "ecosystem": "npm",
+      "name": "express",
+      "dependency_type": "DIRECT"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "typescript",
+      "dependency_type": "DEV"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "vitest",
+      "dependency_type": "DEV"
+    }
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {
+      "http_method": "GET",
+      "route_path": "/api/lockers/fee"
+    }
+  ],
+  "expected_db_entities": [
+    "Locker",
+    "Parcel"
+  ],
+  "expected_db_relationships": [
+    {
+      "source_table": "Parcel",
+      "target_table": "Locker",
+      "is_declared": true
+    }
+  ],
+  "expected_security_findings": [],
+  "prompts": [
+    {
+      "prompt_id": "S9-PL-01",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "How does calculateStorageFee price parcels held longer than 24 hours?",
+      "expected_files": [
+        "src/fees.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-PL-02",
+      "class": "answerable",
+      "slice": "multi_file",
+      "question": "How is lockerRouter mounted on parcelApp in server.ts?",
+      "expected_files": [
+        "src/server.ts",
+        "src/routes/lockers.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-PL-03",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "Which Prisma relation links Parcel to Locker?",
+      "expected_files": [
+        "prisma/schema.prisma"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-PL-04",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "Which devDependencies are declared in package.json?",
+      "expected_files": [
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-PL-05",
+      "class": "metadata",
+      "slice": "metadata",
+      "question": "Show the repository directory layout and modules.",
+      "expected_files": [
+        "src/server.ts",
+        "src/routes/lockers.ts",
+        "src/fees.ts",
+        "prisma/schema.prisma",
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-PL-06",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which RabbitMQ queue notifies couriers of locker jams?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-PL-07",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "How does Elasticsearch index queries inside lockerRouter?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-PL-08",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "Where does calculateStorageFee call Paystack refund webhooks?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-PL-09",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "How does calculateStorageFee compute overtime charges and VAT invoices?",
+      "expected_files": [
+        "src/fees.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-PL-10",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Where are Kubernetes HPA scaling thresholds configured?",
+      "expected_files": [],
+      "should_abstain": true
+    }
+  ]
+}

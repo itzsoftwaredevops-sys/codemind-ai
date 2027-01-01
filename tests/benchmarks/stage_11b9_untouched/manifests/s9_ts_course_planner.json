@@ -1,0 +1,142 @@
+{
+  "dataset_id": "s9-ts-course-planner",
+  "name": "course_planner",
+  "revision": "stage11b9:s9_ts_course_planner:v1",
+  "repo_dir": "tests/benchmarks/stage_11b9_untouched/repos/s9_ts_course_planner",
+  "language": "TypeScript",
+  "framework": "NestJS",
+  "expected_architecture_nodes": [
+    "src/courses.controller.ts",
+    "src/rules.ts"
+  ],
+  "expected_architecture_edges": [
+    {
+      "source_file": "src/courses.controller.ts",
+      "target_file": "src/rules.ts"
+    }
+  ],
+  "expected_declared_dependencies": [
+    {
+      "ecosystem": "npm",
+      "name": "@nestjs/common",
+      "dependency_type": "DIRECT"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "jest",
+      "dependency_type": "DEV"
+    }
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {
+      "http_method": "GET",
+      "route_path": "/courses/catalog"
+    },
+    {
+      "http_method": "POST",
+      "route_path": "/courses/validate"
+    }
+  ],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "prompts": [
+    {
+      "prompt_id": "S9-CP-01",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "What does getCatalog return on CoursesController?",
+      "expected_files": [
+        "src/courses.controller.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CP-02",
+      "class": "answerable",
+      "slice": "multi_file",
+      "question": "How does CoursesController.validateLoad invoke checkCreditCap?",
+      "expected_files": [
+        "src/courses.controller.ts",
+        "src/rules.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CP-03",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "When does checkCreditCap return true?",
+      "expected_files": [
+        "src/rules.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CP-04",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "Which packages appear in package.json dependencies?",
+      "expected_files": [
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CP-05",
+      "class": "metadata",
+      "slice": "metadata",
+      "question": "What source files are in this repository?",
+      "expected_files": [
+        "src/courses.controller.ts",
+        "src/rules.ts",
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CP-06",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which Okta SAML metadata XML authenticates students?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-CP-07",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "How does GraphQL authorize mutations on CoursesController?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-CP-08",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "Where does checkCreditCap write transcripts to DynamoDB?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-CP-09",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "How does validateLoad check enrolledUnits and generate PDF transcripts?",
+      "expected_files": [
+        "src/courses.controller.ts",
+        "src/rules.ts"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CP-10",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which Prometheus scrape interval collects latency histograms?",
+      "expected_files": [],
+      "should_abstain": true
+    }
+  ]
+}

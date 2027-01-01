@@ -1,0 +1,6 @@
+{
+  "name": "parcel-locker",
+  "version": "1.0.0",
+  "dependencies": {"express": "^4.21.2"},
+  "devDependencies": {"typescript": "^5.7.2", "vitest": "^2.1.8"}
+}

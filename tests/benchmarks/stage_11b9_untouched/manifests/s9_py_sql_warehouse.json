@@ -1,0 +1,145 @@
+{
+  "dataset_id": "s9-py-sql-warehouse",
+  "name": "warehouse",
+  "revision": "stage11b9:s9_py_sql_warehouse:v1",
+  "repo_dir": "tests/benchmarks/stage_11b9_untouched/repos/s9_py_sql_warehouse",
+  "language": "Python + SQL",
+  "framework": "SQL DDL",
+  "expected_architecture_nodes": [
+    "stock.py",
+    "dispatch.py"
+  ],
+  "expected_architecture_edges": [
+    {
+      "source_file": "stock.py",
+      "target_file": "dispatch.py"
+    },
+    {
+      "source_file": "dispatch.py",
+      "target_file": "stock.py"
+    }
+  ],
+  "expected_declared_dependencies": [
+    {
+      "ecosystem": "PyPI",
+      "name": "psycopg",
+      "dependency_type": "DIRECT"
+    }
+  ],
+  "expected_cycle_files": [
+    "stock.py",
+    "dispatch.py"
+  ],
+  "expected_api_endpoints": [],
+  "expected_db_entities": [
+    "bins",
+    "pallets"
+  ],
+  "expected_db_relationships": [
+    {
+      "source_table": "pallets",
+      "target_table": "bins",
+      "is_declared": true
+    }
+  ],
+  "expected_security_findings": [],
+  "prompts": [
+    {
+      "prompt_id": "S9-WH-01",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "How does checksum_manifest invoke sha256sum safely?",
+      "expected_files": [
+        "stock.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-WH-02",
+      "class": "answerable",
+      "slice": "multi_file",
+      "question": "Describe the mutual cycle between pick_pallet and queue_pallet.",
+      "expected_files": [
+        "stock.py",
+        "dispatch.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-WH-03",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "Which foreign key links pallets to bins in schema.sql?",
+      "expected_files": [
+        "schema.sql"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-WH-04",
+      "class": "metadata",
+      "slice": "metadata",
+      "question": "List the files inside this repository structure.",
+      "expected_files": [
+        "stock.py",
+        "dispatch.py",
+        "schema.sql",
+        "requirements.txt"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-WH-05",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "What dependency is listed in requirements.txt?",
+      "expected_files": [
+        "requirements.txt"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-WH-06",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which gRPC server streams forklift GPS locations?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-WH-07",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "How does ClickHouse ingest records from queue_pallet?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-WH-08",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "Where does checksum_manifest upload archives to Azure Blob?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-WH-09",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "How does pick_pallet queue crates and notify Slack channels?",
+      "expected_files": [
+        "stock.py",
+        "dispatch.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-WH-10",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Where is OpenTelemetry Jaeger tracing configured?",
+      "expected_files": [],
+      "should_abstain": true
+    }
+  ]
+}

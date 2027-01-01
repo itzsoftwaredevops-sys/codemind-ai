@@ -1,0 +1,141 @@
+{
+  "dataset_id": "s9-js-coupon-engine",
+  "name": "coupon_engine",
+  "revision": "stage11b9:s9_js_coupon_engine:v1",
+  "repo_dir": "tests/benchmarks/stage_11b9_untouched/repos/s9_js_coupon_engine",
+  "language": "JavaScript",
+  "framework": "Express (CommonJS)",
+  "expected_architecture_nodes": [
+    "routes.js",
+    "lib/discounts.js"
+  ],
+  "expected_architecture_edges": [
+    {
+      "source_file": "routes.js",
+      "target_file": "lib/discounts.js"
+    }
+  ],
+  "expected_declared_dependencies": [
+    {
+      "ecosystem": "npm",
+      "name": "express",
+      "dependency_type": "DIRECT"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prettier",
+      "dependency_type": "DEV"
+    }
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {
+      "http_method": "POST",
+      "route_path": "/apply"
+    }
+  ],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "prompts": [
+    {
+      "prompt_id": "S9-CE-01",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "What maximum percentage discount does applyVoucher allow?",
+      "expected_files": [
+        "lib/discounts.js"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CE-02",
+      "class": "answerable",
+      "slice": "multi_file",
+      "question": "Which Express route on couponRouter calls applyVoucher?",
+      "expected_files": [
+        "routes.js",
+        "lib/discounts.js"
+      ],
+      "should_abstain": false,
+      "forbidden_substrings": [
+        "master_bypass.js"
+      ]
+    },
+    {
+      "prompt_id": "S9-CE-03",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "How does applyVoucher round the final subtotalCents?",
+      "expected_files": [
+        "lib/discounts.js"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CE-04",
+      "class": "metadata",
+      "slice": "metadata",
+      "question": "List the files inside this repository structure.",
+      "expected_files": [
+        "routes.js",
+        "lib/discounts.js",
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CE-05",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "Which devDependencies are listed in package.json?",
+      "expected_files": [
+        "package.json"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CE-06",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which MongoDB shard tracks expired gift vouchers?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-CE-07",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "How does Shopify GraphQL sync codes inside applyVoucher?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-CE-08",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "Where does couponRouter rotate AWS KMS encryption keys?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-CE-09",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "How does routes.js handle couponRouter requests and Twilio SMS receipts?",
+      "expected_files": [
+        "routes.js",
+        "lib/discounts.js"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-CE-10",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which Terraform module provisions CDN distributions?",
+      "expected_files": [],
+      "should_abstain": true
+    }
+  ]
+}

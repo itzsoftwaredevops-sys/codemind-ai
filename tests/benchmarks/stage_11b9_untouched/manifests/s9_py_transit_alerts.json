@@ -1,0 +1,140 @@
+{
+  "dataset_id": "s9-py-transit-alerts",
+  "name": "transit",
+  "revision": "stage11b9:s9_py_transit_alerts:v1",
+  "repo_dir": "tests/benchmarks/stage_11b9_untouched/repos/s9_py_transit_alerts",
+  "language": "Python",
+  "framework": "Flask Blueprint",
+  "expected_architecture_nodes": [
+    "routes.py",
+    "notifier.py"
+  ],
+  "expected_architecture_edges": [
+    {
+      "source_file": "routes.py",
+      "target_file": "notifier.py"
+    }
+  ],
+  "expected_declared_dependencies": [
+    {
+      "ecosystem": "PyPI",
+      "name": "flask",
+      "dependency_type": "DIRECT"
+    },
+    {
+      "ecosystem": "PyPI",
+      "name": "pytest",
+      "dependency_type": "DEV"
+    }
+  ],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [
+    {
+      "http_method": "GET",
+      "route_path": "/transit/delays"
+    },
+    {
+      "http_method": "POST",
+      "route_path": "/transit/ack"
+    }
+  ],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "prompts": [
+    {
+      "prompt_id": "S9-TA-01",
+      "class": "answerable",
+      "slice": "decorator",
+      "question": "Which Flask blueprint routes are registered on transit_bp?",
+      "expected_files": [
+        "routes.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-TA-02",
+      "class": "answerable",
+      "slice": "single_file",
+      "question": "When does DelayFormatter.format_delay emit MAJOR severity?",
+      "expected_files": [
+        "notifier.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-TA-03",
+      "class": "answerable",
+      "slice": "decorator",
+      "question": "How is format_delay decorated inside DelayFormatter?",
+      "expected_files": [
+        "notifier.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-TA-04",
+      "class": "answerable",
+      "slice": "multi_file",
+      "question": "How does get_delays format the Line-2 message using DelayFormatter?",
+      "expected_files": [
+        "routes.py",
+        "notifier.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-TA-05",
+      "class": "metadata",
+      "slice": "metadata",
+      "question": "What languages and entry points exist in this repository?",
+      "expected_files": [
+        "routes.py",
+        "notifier.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-TA-06",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Which Firebase Cloud Messaging topic pushes mobile alerts?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-TA-07",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "How does Celery retry failed jobs inside DelayFormatter?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-TA-08",
+      "class": "false_premise",
+      "slice": "false_premise",
+      "question": "Which Redis stream does acknowledge_delay publish to?",
+      "expected_files": [],
+      "should_abstain": true
+    },
+    {
+      "prompt_id": "S9-TA-09",
+      "class": "ambiguous_partial",
+      "slice": "partial",
+      "question": "How does acknowledge_delay respond and store Slack audit logs?",
+      "expected_files": [
+        "routes.py"
+      ],
+      "should_abstain": false
+    },
+    {
+      "prompt_id": "S9-TA-10",
+      "class": "unanswerable",
+      "slice": "pure_unanswerable",
+      "question": "Where are Datadog APM tracer tags configured?",
+      "expected_files": [],
+      "should_abstain": true
+    }
+  ]
+}
