@@ -22,6 +22,8 @@ See [`CODEMIND_ROADMAP.md`](./CODEMIND_ROADMAP.md) and [`docs/audit/PHASE10_CODE
 
 ---
 
+[Project overview · CODEMIND AI and repository analysis](https://abdulganiyyu-dev.web.app/projects/codemind-ai)
+
 ## Feature Overview
 
 * **Identity, RBAC & Multi-Tenant Workspaces (Phase 1):** Argon2id password hashing, HS256 JWT access tokens, HttpOnly refresh session rotation, double-submit `X-CSRF-Token` validation, workspace roles (`WORKSPACE_OWNER`, `ADMIN`, `DEVELOPER`, `VIEWER`, `SUPER_ADMIN`), and project/audit management.
