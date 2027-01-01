@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="440" viewBox="0 0 1080 440" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1080" height="440" fill="#FFFFFF"/>
+<rect x="0.0" y="0.0" width="1080.0" height="6.0" fill="#B8860B"/>
+<text x="44.0" y="42.0" font-size="22" font-weight="700" fill="#171717" text-anchor="start">Abstention Confusion Matrices — Untouched Held-Out S8 (n = 60 Prompts)</text>
+<text x="44.0" y="66.0" font-size="13" font-weight="400" fill="#5A5852" text-anchor="start">Positive class = should_abstain (20 unanswerable, 40 non-abstaining across 6 repos)</text>
+<rect x="46.0" y="108.0" width="230.0" height="260.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="161.0" y="136.0" font-size="14" font-weight="700" fill="#171717" text-anchor="middle">B0 (Stage 11B.6)</text>
+<rect x="60.0" y="154.0" width="98.0" height="76.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="109.0" y="190.0" font-size="18" font-weight="700" fill="#15803D" text-anchor="middle">TP: 5</text>
+<text x="109.0" y="212.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Correct Abstain</text>
+<rect x="164.0" y="154.0" width="98.0" height="76.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="213.0" y="190.0" font-size="18" font-weight="700" fill="#B91C1C" text-anchor="middle">FN: 15</text>
+<text x="213.0" y="212.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed Abstain</text>
+<rect x="60.0" y="236.0" width="98.0" height="76.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="109.0" y="272.0" font-size="18" font-weight="700" fill="#D97706" text-anchor="middle">FP: 1</text>
+<text x="109.0" y="294.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abstain</text>
+<rect x="164.0" y="236.0" width="98.0" height="76.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="213.0" y="272.0" font-size="18" font-weight="700" fill="#0F766E" text-anchor="middle">TN: 39</text>
+<text x="213.0" y="294.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Correct Answer</text>
+<text x="161.0" y="340.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">P=0.833  R=0.250  F1=0.385</text>
+<rect x="298.0" y="108.0" width="230.0" height="260.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="413.0" y="136.0" font-size="14" font-weight="700" fill="#171717" text-anchor="middle">B1 (Stage 11B.7)</text>
+<rect x="312.0" y="154.0" width="98.0" height="76.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="361.0" y="190.0" font-size="18" font-weight="700" fill="#15803D" text-anchor="middle">TP: 15</text>
+<text x="361.0" y="212.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Correct Abstain</text>
+<rect x="416.0" y="154.0" width="98.0" height="76.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="465.0" y="190.0" font-size="18" font-weight="700" fill="#B91C1C" text-anchor="middle">FN: 5</text>
+<text x="465.0" y="212.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed Abstain</text>
+<rect x="312.0" y="236.0" width="98.0" height="76.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="361.0" y="272.0" font-size="18" font-weight="700" fill="#D97706" text-anchor="middle">FP: 1</text>
+<text x="361.0" y="294.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abstain</text>
+<rect x="416.0" y="236.0" width="98.0" height="76.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="465.0" y="272.0" font-size="18" font-weight="700" fill="#0F766E" text-anchor="middle">TN: 39</text>
+<text x="465.0" y="294.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Correct Answer</text>
+<text x="413.0" y="340.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">P=0.938  R=0.750  F1=0.833</text>
+<rect x="550.0" y="108.0" width="230.0" height="260.0" fill="#F8F7F4" stroke="#B8860B" stroke-width="1"/>
+<text x="665.0" y="136.0" font-size="14" font-weight="700" fill="#171717" text-anchor="middle">B2 (Stage 11B.8 Frozen)</text>
+<rect x="564.0" y="154.0" width="98.0" height="76.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="613.0" y="190.0" font-size="18" font-weight="700" fill="#15803D" text-anchor="middle">TP: 19</text>
+<text x="613.0" y="212.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Correct Abstain</text>
+<rect x="668.0" y="154.0" width="98.0" height="76.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="717.0" y="190.0" font-size="18" font-weight="700" fill="#B91C1C" text-anchor="middle">FN: 1</text>
+<text x="717.0" y="212.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed Abstain</text>
+<rect x="564.0" y="236.0" width="98.0" height="76.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="613.0" y="272.0" font-size="18" font-weight="700" fill="#D97706" text-anchor="middle">FP: 2</text>
+<text x="613.0" y="294.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abstain</text>
+<rect x="668.0" y="236.0" width="98.0" height="76.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="717.0" y="272.0" font-size="18" font-weight="700" fill="#0F766E" text-anchor="middle">TN: 38</text>
+<text x="717.0" y="294.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Correct Answer</text>
+<text x="665.0" y="340.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">P=0.905  R=0.950  F1=0.927</text>
+<rect x="802.0" y="108.0" width="230.0" height="260.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="917.0" y="136.0" font-size="14" font-weight="700" fill="#171717" text-anchor="middle">B3 (Lexical 0.25)</text>
+<rect x="816.0" y="154.0" width="98.0" height="76.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="865.0" y="190.0" font-size="18" font-weight="700" fill="#15803D" text-anchor="middle">TP: 17</text>
+<text x="865.0" y="212.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Correct Abstain</text>
+<rect x="920.0" y="154.0" width="98.0" height="76.0" fill="#FEE2E2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="969.0" y="190.0" font-size="18" font-weight="700" fill="#B91C1C" text-anchor="middle">FN: 3</text>
+<text x="969.0" y="212.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Missed Abstain</text>
+<rect x="816.0" y="236.0" width="98.0" height="76.0" fill="#FEF3C7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="865.0" y="272.0" font-size="18" font-weight="700" fill="#D97706" text-anchor="middle">FP: 1</text>
+<text x="865.0" y="294.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">False Abstain</text>
+<rect x="920.0" y="236.0" width="98.0" height="76.0" fill="#DCFCE7" stroke="#E2DFD7" stroke-width="1"/>
+<text x="969.0" y="272.0" font-size="18" font-weight="700" fill="#0F766E" text-anchor="middle">TN: 39</text>
+<text x="969.0" y="294.0" font-size="10" font-weight="400" fill="#5A5852" text-anchor="middle">Correct Answer</text>
+<text x="917.0" y="340.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">P=0.944  R=0.850  F1=0.895</text>
+<line x1="44.0" y1="406.0" x2="1036.0" y2="406.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="44.0" y="426.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="start">Source: docs/research/evidence/stage-11b8-2027-01-01/untouched_comparative_results.json (LOCAL_EXTRACTIVE, 0 external LLM calls)</text>
+</svg>

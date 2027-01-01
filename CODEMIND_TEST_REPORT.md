@@ -306,3 +306,25 @@ This document records **only actually executed tests, linters, type checks, and 
 | `git diff --check` | `0` | Zero whitespace/conflict errors |
 
 > **Not Re-Run in Stage 11B.7:** Frontend TypeScript, ESLint, Next.js build, and Playwright E2E were not re-run because zero frontend files (`apps/web`, `packages/ui`, `packages/shared`) were modified. Note: wrapping 2 lines in `scripts/evaluate_stage_11b7.py` after the evaluation run means its file SHA-256 differs slightly from the recorded pre-wrap script digest in `bundle_manifest.json` without changing any evaluation logic or outputs.
+
+---
+
+## Latest Run: Stage 11B.8 (Evidence-Grounded Abstention & Comparative Evaluation — Local Verified)
+
+- **Date:** `2027-01-01`
+- **Branch / Base HEAD:** `feat/stage-11b8-evidence-grounding` (over preserved Stage 11B.6/11B.7 commits `44e8bc1`..`93bd6ca`, tree `8af9ae77ceefeaef347d6615f31a534465f6e6fb`)
+- **Environment:** `Windows-11-10.0.22000-SP0`, Python `3.14.5` (`.venv`), `8` CPUs
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`Verified 20 directories and 29 files.`) |
+| `ruff check .` | `0` | `All checks passed!` *(after resolving 22 line-length / 1 unused-import items in new Stage 11B.8 scripts)* |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 110 source files` |
+| `pytest tests -v` | `0` | **`104 passed, 1 skipped, 17 warnings in 209.51s (0:03:29)`** (incl. `4/4` `test_stage11b8_copilot_reliability.py`, `5/5` `test_stage11b7_remediations.py`, `3/3` `test_dependency_safety_controls.py`, `2/2` `test_brand_assets_integrity.py`, `1/1` `test_process_restart_persistence.py`; `1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings) |
+| `pnpm audit --prod --json` / `pnpm audit --json` | `0` / `0` | `{"info":0,"low":0,"moderate":0,"high":0,"critical":0}` (both) |
+| PyPI + OSV `KI-013` live recheck (`2027-01-01`) | `0` | `orjson==3.13.0` (`pypi_latest=3.13.0`, `8` OSV entries = `4` CVEs); `pillow==13.0.0` (`pypi_latest=13.0.0`, `1` OSV entry `GHSA-rr9w-vmjp-9cg9`) — no published fix yet; Option 1 active through `2027-01-30` |
+| `scripts/evaluate_stage_11b8.py` (Frozen `B2` verified) | `0` | `6` untouched repos, `60` prompts (`B0`–`B3`): `B2` Abstention F1 **`0.9268`**, Citations **`57`** (`0` redundant), `6/6` Phase I automated targets met; static regression `1.0000` (`6/6` EM) on all `9` populated capabilities + clean negative control `0/0/0` (`6/6` EM) |
+| `scripts/generate_stage_11b8_charts.py` | `0` | `10` charts (`5` SVG + `5` PNG) under `docs/research/evidence/stage-11b8-2027-01-01/charts/`; `SHA256SUMS.txt` (`16` files, digest `515e9515708a1d2978c89dcb92fece914db269e049f4e07a3d475561e86e2527`) |
+| Secret regex scan & `git diff --check` | `0` / `0` | `SECRET_HITS= []`, zero whitespace/conflict marker errors |
+
+> **Not Re-Run in Stage 11B.8:** Frontend TypeScript, ESLint, Next.js build, and Playwright E2E were not re-run because zero frontend files (`apps/web`, `packages/ui`, `packages/shared`) were modified. External LLMs (`EXT-4`), external SMTP (`EXT-2`), authenticated GitHub (`EXT-3b`), and cloud provisioning (`EXT-1`) remain `BLOCKED` / paused (**₦0** spent).

@@ -1,0 +1,23 @@
+{
+  "stage": "11B.8",
+  "bundle_dir": "docs/research/evidence/stage-11b8-2027-01-01",
+  "git": {
+    "head_sha": "93bd6ca47d3ad2b86c12b38e9898322a39c0751e",
+    "tree_sha": "8af9ae77ceefeaef347d6615f31a534465f6e6fb",
+    "branch": "feat/stage-11b8-evidence-grounding",
+    "main_sha": "ecccc5723230e5d91c8ab9f8df2f6edc87b14bde"
+  },
+  "host": {
+    "platform": "Windows-11-10.0.22000-SP0",
+    "python_version": "3.14.5",
+    "cpu_count": 8,
+    "free_disk_bytes": 31666466816
+  },
+  "script_sha256s": {
+    "scripts/evaluate_stage_11b8.py": "f380a18a873044ce1be842dad180d1447b1426f5254ec50a7e93d0b5cce599e8",
+    "scripts/run_retrieval_ablations.py": "5ff726a1662a28c2bf0e72e27a2a4f8afc8eca6c700bb24a976de770176d352a",
+    "scripts/run_research_evaluation.py": "b680af8767f493bc67dc9bff1603d91dc45f6eec3b82ef7548c587c6aa90344d"
+  },
+  "external_calls": 0,
+  "expenditure_ngn": 0
+}

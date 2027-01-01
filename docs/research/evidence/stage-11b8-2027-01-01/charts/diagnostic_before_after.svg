@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1080" height="480" fill="#FFFFFF"/>
+<rect x="0.0" y="0.0" width="1080.0" height="6.0" fill="#B8860B"/>
+<text x="44.0" y="42.0" font-size="22" font-weight="700" fill="#171717" text-anchor="start">Consumed Diagnostic Ablation Study (20 Prompts, Stage 11B.6 + 11B.7)</text>
+<text x="44.0" y="66.0" font-size="13" font-weight="400" fill="#5A5852" text-anchor="start">Isolating contribution of stemming, eligibility gate, secondary filter &amp; dedup (NOT untouched confirmation)</text>
+<rect x="44.0" y="85.0" width="14.0" height="14.0" fill="#1F2937" stroke="#E2DFD7" stroke-width="1"/>
+<text x="64.0" y="97.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">MRR</text>
+<rect x="94.8" y="85.0" width="14.0" height="14.0" fill="#B8860B" stroke="#E2DFD7" stroke-width="1"/>
+<text x="114.8" y="97.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">Abstention F1</text>
+<rect x="221.6" y="85.0" width="14.0" height="14.0" fill="#15803D" stroke="#E2DFD7" stroke-width="1"/>
+<text x="241.6" y="97.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">Coverage</text>
+<rect x="86.0" y="128.0" width="944.0" height="272.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<line x1="86.0" y1="400.0" x2="1030.0" y2="400.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="404.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.00</text>
+<line x1="86.0" y1="345.6" x2="1030.0" y2="345.6" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="349.6" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.20</text>
+<line x1="86.0" y1="291.2" x2="1030.0" y2="291.2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="295.2" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.40</text>
+<line x1="86.0" y1="236.8" x2="1030.0" y2="236.8" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="240.8" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.60</text>
+<line x1="86.0" y1="182.4" x2="1030.0" y2="182.4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="186.4" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.80</text>
+<line x1="86.0" y1="128.0" x2="1030.0" y2="128.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="76.0" y="132.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">1.00</text>
+<text x="28.0" y="264.0" font-size="12" font-weight="400" fill="#5A5852" text-anchor="middle">Score</text>
+<rect x="98.5" y="137.7" width="28.3" height="262.3" fill="#1F2937"/>
+<text x="112.7" y="132.7" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.964</text>
+<rect x="130.8" y="400.0" width="28.3" height="0.0" fill="#B8860B"/>
+<text x="145.0" y="395.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.000</text>
+<rect x="163.2" y="128.0" width="28.3" height="272.0" fill="#15803D"/>
+<text x="177.3" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<text x="145.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B0</text>
+<rect x="216.5" y="140.9" width="28.3" height="259.1" fill="#1F2937"/>
+<text x="230.7" y="135.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.952</text>
+<rect x="248.8" y="202.2" width="28.3" height="197.8" fill="#B8860B"/>
+<text x="263.0" y="197.2" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.727</text>
+<rect x="281.2" y="147.4" width="28.3" height="252.6" fill="#15803D"/>
+<text x="295.3" y="142.4" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.929</text>
+<text x="263.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B1</text>
+<rect x="334.5" y="128.0" width="28.3" height="272.0" fill="#1F2937"/>
+<text x="348.7" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="366.8" y="128.0" width="28.3" height="272.0" fill="#B8860B"/>
+<text x="381.0" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="399.2" y="128.0" width="28.3" height="272.0" fill="#15803D"/>
+<text x="413.3" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<text x="381.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B2 Full</text>
+<rect x="452.5" y="162.0" width="28.3" height="238.0" fill="#1F2937"/>
+<text x="466.7" y="157.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.875</text>
+<rect x="484.8" y="173.3" width="28.3" height="226.7" fill="#B8860B"/>
+<text x="499.0" y="168.3" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.833</text>
+<rect x="517.2" y="147.4" width="28.3" height="252.6" fill="#15803D"/>
+<text x="531.3" y="142.4" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.929</text>
+<text x="499.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B3 Lex</text>
+<rect x="570.5" y="153.9" width="28.3" height="246.1" fill="#1F2937"/>
+<text x="584.7" y="148.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.905</text>
+<rect x="602.8" y="166.9" width="28.3" height="233.1" fill="#B8860B"/>
+<text x="617.0" y="161.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.857</text>
+<rect x="635.2" y="166.9" width="28.3" height="233.1" fill="#15803D"/>
+<text x="649.3" y="161.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.857</text>
+<text x="617.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">-Stem</text>
+<rect x="688.5" y="128.0" width="28.3" height="272.0" fill="#1F2937"/>
+<text x="702.7" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="720.8" y="128.0" width="28.3" height="272.0" fill="#B8860B"/>
+<text x="735.0" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="753.2" y="128.0" width="28.3" height="272.0" fill="#15803D"/>
+<text x="767.3" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<text x="735.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">-Elig</text>
+<rect x="806.5" y="128.0" width="28.3" height="272.0" fill="#1F2937"/>
+<text x="820.7" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="838.8" y="128.0" width="28.3" height="272.0" fill="#B8860B"/>
+<text x="853.0" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="871.2" y="128.0" width="28.3" height="272.0" fill="#15803D"/>
+<text x="885.3" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<text x="853.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">-Sec</text>
+<rect x="924.5" y="128.0" width="28.3" height="272.0" fill="#1F2937"/>
+<text x="938.7" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="956.8" y="128.0" width="28.3" height="272.0" fill="#B8860B"/>
+<text x="971.0" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<rect x="989.2" y="128.0" width="28.3" height="272.0" fill="#15803D"/>
+<text x="1003.3" y="123.0" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">1.000</text>
+<text x="971.0" y="422.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">-Dedup</text>
+<line x1="44.0" y1="446.0" x2="1036.0" y2="446.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="44.0" y="466.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="start">Note: B0 Abstention F1 is undefined (0 TP, 0 FP → plotted as 0.000). Citations: B0=80, B1=48, B2=27, -Elig=31, -Sec=36, -Dedup=28.</text>
+</svg>
