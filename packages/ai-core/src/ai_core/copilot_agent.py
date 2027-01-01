@@ -11,6 +11,8 @@ import httpx
 from langgraph.graph import END, START, StateGraph
 
 from ai_core.embeddings import (
+    _expand_token_set,
+    _tokenize,
     embed_text_deterministic,
     extract_query_profile,
     rank_chunks_hybrid,
@@ -73,6 +75,8 @@ class CopilotAgentOutput:
     completion_tokens: int
     egress_used: bool
     mode: str
+    evidence_state: str = "SUFFICIENT_EVIDENCE"
+    query_intent: str = "CODE_BEHAVIOR"
 
 
 class _CopilotState(TypedDict, total=False):
@@ -82,6 +86,8 @@ class _CopilotState(TypedDict, total=False):
     verified_citations: list[Citation]
     mode: str
     insufficient_evidence: bool
+    evidence_state: str
+    query_intent: str
 
 
 def _build_hardened_prompts(
@@ -243,12 +249,120 @@ def _select_grounded_citations(
     return selected
 
 
+_ENTRY_POINT_BASENAMES: frozenset[str] = frozenset(
+    {
+        "main.py",
+        "app.py",
+        "wsgi.py",
+        "asgi.py",
+        "manage.py",
+        "web.py",
+        "server.ts",
+        "server.js",
+        "index.ts",
+        "index.js",
+        "routes.js",
+        "routes.ts",
+        "page.tsx",
+        "layout.tsx",
+    }
+)
+
+
+def _compute_repo_concept_coverage(
+    concept_groups: Sequence[Mapping[str, Any]],
+    all_chunks: Sequence[Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Check which query concepts appear anywhere across the authorized repository chunks."""
+    if not concept_groups:
+        return [], []
+    vocab: set[str] = set()
+    for row in all_chunks:
+        text = f"{row.get('file_path', '')} {row.get('symbol_name') or ''} {row.get('snippet', '')}"
+        vocab |= _expand_token_set(_tokenize(text.lower()))
+    matched: list[dict[str, Any]] = []
+    unmatched: list[dict[str, Any]] = []
+    for cg in concept_groups:
+        variants = cg.get("variants") or []
+        if any(v in vocab for v in variants):
+            matched.append(dict(cg))
+        else:
+            unmatched.append(dict(cg))
+    return matched, unmatched
+
+
+def _build_metadata_response(
+    *,
+    inp: CopilotAgentInput,
+    reason: str,
+) -> dict[str, Any]:
+    """Produce a deterministic metadata-only summary strictly from authorized run scope."""
+    file_paths = sorted(str(fp) for fp in inp.file_line_bounds)
+    top_dirs = sorted({fp.split("/", 1)[0] for fp in file_paths if "/" in fp})
+    entry_points = [
+        fp
+        for fp in file_paths
+        if fp.rsplit("/", 1)[-1].lower() in _ENTRY_POINT_BASENAMES
+    ]
+    langs = [str(x) for x in (inp.structural_context.get("languages") or [])[:8]]
+
+    lines: list[str] = [
+        (
+            "**Local Extractive Summary (Deterministic, Not a Generative LLM)** "
+            f"— _{reason}._"
+        ),
+        "",
+        (
+            f"**Metadata-Based Repository Summary** for **{inp.project_name}** "
+            "(derived strictly from indexed repository metadata, not code-behavior inference):"
+        ),
+        "",
+        f"- Indexed files ({len(file_paths)} total): "
+        + (", ".join(f"`{fp}`" for fp in file_paths[:25]) if file_paths else "none indexed"),
+    ]
+    if top_dirs:
+        lines.append("- Top-level directories: " + ", ".join(f"`{d}/`" for d in top_dirs[:15]))
+    if langs:
+        lines.append("- Detected languages: " + ", ".join(langs))
+    if entry_points:
+        lines.append(
+            "- Candidate entry points: " + ", ".join(f"`{ep}`" for ep in entry_points[:8])
+        )
+
+    rep_files = (entry_points + [fp for fp in file_paths if fp not in entry_points])[:4]
+    cites = [
+        {
+            "file_path": fp,
+            "start_line": 1,
+            "end_line": min(20, max(1, int(inp.file_line_bounds[fp]))),
+        }
+        for fp in rep_files
+    ]
+    return {
+        "llm_response": LLMResponse(
+            content="\n".join(lines),
+            citations_raw=cites,
+            provider=AIProviderName.LOCAL_EXTRACTIVE.value,
+            model=DEFAULT_MODELS[AIProviderName.LOCAL_EXTRACTIVE.value],
+            prompt_tokens=0,
+            completion_tokens=0,
+            egress_used=False,
+        ),
+        "mode": "LOCAL_GROUNDED",
+        "insufficient_evidence": False,
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "query_intent": "REPO_METADATA",
+    }
+
+
 def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
     inp = state["agent_input"]
     chunks = state.get("retrieved_chunks", [])
     struct = inp.structural_context
     profile = extract_query_profile(inp.question, project_name=inp.project_name)
     substantive_tokens: list[str] = profile["substantive_tokens"]
+    concept_groups: list[dict[str, Any]] = profile.get("concept_groups", [])
+    query_intent: str = str(profile.get("query_intent", "CODE_BEHAVIOR"))
 
     reason = (
         "Workspace external AI code egress is disabled (privacy opt-in not enabled)"
@@ -256,13 +370,36 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
         else "No external AI provider API key is configured"
     )
 
+    # C3: Grounded deterministic metadata/listing questions use authorized run metadata directly.
+    if query_intent == "REPO_METADATA" and (inp.file_line_bounds or struct.get("languages")):
+        return _build_metadata_response(inp=inp, reason=reason)
+
     selected_chunks = _select_grounded_citations(chunks)
     max_score = (
         float(selected_chunks[0].get("retrieval_score", 0.0) or 0.0)
         if selected_chunks
         else 0.0
     )
-    insufficient_evidence = (not selected_chunks) or (max_score < MIN_EVIDENCE_SCORE)
+
+    # C1: Concept-level & entity-anchored false-premise check across authorized repo chunks.
+    repo_matched_c, repo_unmatched_c = _compute_repo_concept_coverage(concept_groups, inp.chunks)
+    total_concepts = len(concept_groups)
+    concept_coverage = (len(repo_matched_c) / total_concepts) if total_concepts else 1.0
+    unmatched_technical = [c["raw"] for c in repo_unmatched_c if c.get("is_technical")]
+    is_false_premise = bool(
+        query_intent == "CODE_BEHAVIOR"
+        and total_concepts >= 3
+        and len(repo_matched_c) == 1
+        and len(repo_unmatched_c) >= 2
+        and len(unmatched_technical) >= 1
+        and concept_coverage <= 0.34
+    )
+
+    insufficient_evidence = (
+        (not selected_chunks)
+        or (max_score < MIN_EVIDENCE_SCORE)
+        or is_false_premise
+    )
 
     covered_tokens: set[str] = set()
     for c in selected_chunks:
@@ -270,7 +407,14 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
     coverage_ratio = (
         len(covered_tokens) / len(substantive_tokens) if substantive_tokens else 1.0
     )
-    unmatched_tokens = [t for t in substantive_tokens if t not in covered_tokens]
+    unmatched_tokens = [c["raw"] for c in repo_unmatched_c]
+    has_partial_gap = bool(
+        (not insufficient_evidence)
+        and (
+            (substantive_tokens and coverage_ratio < PARTIAL_COVERAGE_THRESHOLD)
+            or (unmatched_technical and len(repo_matched_c) >= 1)
+        )
+    )
 
     lines: list[str] = [
         (
@@ -280,8 +424,22 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
         "",
     ]
 
-    if insufficient_evidence:
+    if is_false_premise:
         selected_chunks = []
+        matched_label = ", ".join(f"`{c['raw']}`" for c in repo_matched_c) or "none"
+        missing_label = ", ".join(f"`{c['raw']}`" for c in repo_unmatched_c[:6])
+        evidence_state = "INSUFFICIENT_EVIDENCE"
+        lines.append(
+            "**Insufficient repository evidence** to support the requested behavior or "
+            f"integration in **{inp.project_name}**."
+        )
+        lines.append(
+            f"While the indexed code references {matched_label}, no supporting evidence was "
+            f"found for the unsupported premise terms: {missing_label}."
+        )
+    elif insufficient_evidence:
+        selected_chunks = []
+        evidence_state = "INSUFFICIENT_EVIDENCE"
         langs_hint = ", ".join(str(x) for x in (struct.get("languages") or [])[:5])
         lines.append(
             "**Insufficient repository evidence** was found in the indexed code chunks "
@@ -293,13 +451,16 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
             + (f" (indexed languages: {langs_hint})." if langs_hint else ".")
         )
     else:
-        if substantive_tokens and coverage_ratio < PARTIAL_COVERAGE_THRESHOLD:
+        if has_partial_gap:
+            evidence_state = "PARTIAL_EVIDENCE"
             lines.append(
                 f"**Partial repository evidence** located for **{inp.project_name}** "
-                f"(matched {len(covered_tokens)}/{len(substantive_tokens)} key terms; "
-                f"unmatched terms: {', '.join(unmatched_tokens[:6])})."
+                f"(matched {len(repo_matched_c)}/{total_concepts or len(substantive_tokens)} "
+                "key concepts; unsupported/unmatched terms: "
+                f"{', '.join(unmatched_tokens[:6])})."
             )
         else:
+            evidence_state = "SUFFICIENT_EVIDENCE"
             lines.append(f"Based on deterministic retrieval for **{inp.project_name}**:")
         lines.append("")
         lines.append("**Most Relevant Code Locations:**")
@@ -352,6 +513,8 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
         ),
         "mode": "LOCAL_GROUNDED",
         "insufficient_evidence": insufficient_evidence,
+        "evidence_state": evidence_state,
+        "query_intent": query_intent,
     }
 
 
@@ -462,4 +625,6 @@ def run_copilot_agent(agent_input: CopilotAgentInput) -> CopilotAgentOutput:
         completion_tokens=resp.completion_tokens,
         egress_used=resp.egress_used,
         mode=final_state.get("mode", "LOCAL_GROUNDED"),
+        evidence_state=final_state.get("evidence_state", "SUFFICIENT_EVIDENCE"),
+        query_intent=final_state.get("query_intent", "CODE_BEHAVIOR"),
     )

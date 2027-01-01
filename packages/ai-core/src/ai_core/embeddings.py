@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import math
 import re
@@ -81,7 +82,27 @@ _METADATA_QUERY_TERMS: frozenset[str] = frozenset(
         "manifest",
         "version",
         "readme",
+        "language",
+        "languages",
+        "entrypoint",
+        "entrypoints",
+        "modules",
+        "module",
+        "files",
+        "list",
     }
+)
+_REPO_LISTING_PHRASE_RE = re.compile(
+    r"(?i)\b("
+    r"list\s+(?:the\s+|all\s+)?(?:source\s+)?(?:files|modules|directories|folders|languages|entry\s*points)"
+    r"|(?:repository|repo|project|directory|folder)\s+(?:structure|layout|files|contents|overview|modules|languages)"
+    r"|what\s+(?:files|languages|modules|entry\s*points|directories|folders)\s+(?:are|exist|does)"
+    r"|which\s+(?:languages|files|modules|entry\s*points)\s+(?:are|exist|does)"
+    r"|where\s+are\s+(?:the\s+)?(?:source\s+)?(?:files|modules|entry\s*points)\s+located"
+    r"|supported\s+languages"
+    r"|entry\s*points?"
+    r"|file\s+locations?"
+    r")\b"
 )
 _MANIFEST_BASENAMES: frozenset[str] = frozenset(
     {
@@ -149,15 +170,29 @@ def extract_query_content_tokens(text: str) -> list[str]:
 
 def extract_query_profile(query: str, project_name: str = "") -> dict[str, Any]:
     """Analyze a query into content, repo-metadata, substantive, and identifier token groups."""
-    all_raw = _TOKEN_RE.findall(query)
     all_tokens = _tokenize(query)
     # Identify explicit code-style identifiers (camelCase, snake_case, mixed digits)
+    # and mid-sentence proper nouns / acronyms (e.g., Keycloak, JWT, Redis, PDF).
     identifier_tokens: list[str] = []
-    for raw in all_raw:
-        if "_" in raw or any(ch.isdigit() for ch in raw) or _CAMEL_SPLIT_RE.search(raw):
-            low = raw.lower()
-            if low not in identifier_tokens:
-                identifier_tokens.append(low)
+    technical_premise_tokens: list[str] = []
+    for idx, m in enumerate(_TOKEN_RE.finditer(query)):
+        raw = m.group(0)
+        low = raw.lower()
+        is_code_id = "_" in raw or any(ch.isdigit() for ch in raw) or bool(
+            _CAMEL_SPLIT_RE.search(raw)
+        )
+        is_acronym = len(raw) >= 2 and raw.isupper() and raw.isalpha()
+        is_mid_cap = (
+            idx > 0
+            and raw[0].isupper()
+            and any(ch.islower() for ch in raw[1:])
+            and raw.isalpha()
+            and low not in _ENGLISH_STOP_WORDS
+        )
+        if is_code_id and low not in identifier_tokens:
+            identifier_tokens.append(low)
+        if (is_code_id or is_acronym or is_mid_cap) and low not in technical_premise_tokens:
+            technical_premise_tokens.append(low)
 
     # Repo-name tokens extracted from project_name (e.g., public_clsx_mit -> clsx)
     repo_name_tokens = {
@@ -203,9 +238,52 @@ def extract_query_profile(query: str, project_name: str = "") -> dict[str, Any]:
             content_tokens.append(tok)
 
     is_metadata_query = any(tok in _METADATA_QUERY_TERMS for tok in content_tokens)
+    has_repo_listing_intent = bool(_REPO_LISTING_PHRASE_RE.search(query))
+    has_specific_code_premise = any(
+        t not in repo_meta_tokens and t not in _METADATA_QUERY_TERMS
+        for t in technical_premise_tokens
+    )
+    query_intent = (
+        "REPO_METADATA"
+        if has_repo_listing_intent and not has_specific_code_premise
+        else "CODE_BEHAVIOR"
+    )
+
     substantive_tokens = [tok for tok in content_tokens if tok not in repo_meta_tokens]
     if not substantive_tokens and content_tokens and is_metadata_query:
         substantive_tokens = list(content_tokens)
+
+    # Build concept groups (1 concept per raw non-stop, non-repo-meta word) so
+    # camelCase/snake_case splitting does not artificially inflate concept coverage.
+    concept_groups: list[dict[str, Any]] = []
+    seen_concepts: set[str] = set()
+    for idx, m in enumerate(_TOKEN_RE.finditer(query)):
+        raw = m.group(0)
+        low = raw.lower()
+        if len(low) < 2 or low in _ENGLISH_STOP_WORDS or low in repo_meta_tokens:
+            continue
+        if low in {"list", "entry", "point", "points"} and has_repo_listing_intent:
+            continue
+        if low in seen_concepts:
+            continue
+        seen_concepts.add(low)
+        split_camel = _CAMEL_SPLIT_RE.sub(r"\1_\2", raw).lower()
+        subparts = [p for p in split_camel.split("_") if len(p) >= 2 and p != low]
+        variants = sorted(_expand_token_set([low, *subparts]))
+        is_code_id = "_" in raw or any(ch.isdigit() for ch in raw) or bool(
+            _CAMEL_SPLIT_RE.search(raw)
+        )
+        is_acronym = len(raw) >= 2 and raw.isupper() and raw.isalpha()
+        is_mid_cap = idx > 0 and raw[0].isupper() and any(ch.islower() for ch in raw[1:])
+        concept_groups.append(
+            {
+                "concept": low,
+                "raw": raw,
+                "variants": variants,
+                "is_technical": bool(is_code_id or is_acronym or is_mid_cap),
+                "is_exact_id": bool(is_code_id),
+            }
+        )
 
     return {
         "all_tokens": all_tokens,
@@ -216,7 +294,12 @@ def extract_query_profile(query: str, project_name: str = "") -> dict[str, Any]:
         "identifier_tokens": [
             t for t in identifier_tokens if t not in repo_meta_tokens
         ],
+        "technical_premise_tokens": [
+            t for t in technical_premise_tokens if t not in repo_meta_tokens
+        ],
+        "concept_groups": concept_groups,
         "is_metadata_query": is_metadata_query,
+        "query_intent": query_intent,
     }
 def embed_text_deterministic(text: str, dim: int = EMBEDDING_DIM) -> list[float]:
     """Generate a normalized deterministic embedding vector using signed feature hashing."""
@@ -264,6 +347,69 @@ def _sanitize_chunk_text(
     return _DEFAULT_SECRET_LINE_RE.sub(lambda m: f'{m.group(1)}="[REDACTED]"', text)
 
 
+def _expand_python_decorator_spans(
+    content: str,
+    file_symbols: Sequence[tuple[str, int, int]],
+    total_lines: int,
+) -> list[tuple[int, int, str | None]]:
+    """Expand Python symbol spans to include contiguous decorators & uncover top-level code."""
+    try:
+        tree = ast.parse(content)
+    except SyntaxError:
+        return [(max(1, s), min(total_lines, max(s, e)), n) for n, s, e in file_symbols]
+
+    # Map (def_lineno, symbol_name) -> earliest decorator start line
+    dec_start_by_key: dict[tuple[int, str], int] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if node.decorator_list:
+                earliest = min(int(getattr(d, "lineno", node.lineno)) for d in node.decorator_list)
+                dec_start_by_key[(int(node.lineno), node.name)] = max(1, earliest)
+
+    expanded: list[tuple[int, int, str | None]] = []
+    covered_lines: set[int] = set()
+    for sym_name, s_line, e_line in file_symbols:
+        short_name = sym_name.rsplit(".", 1)[-1]
+        dec_start = dec_start_by_key.get((int(s_line), short_name))
+        start = max(1, dec_start if dec_start is not None else int(s_line))
+        end = min(total_lines, max(start, int(e_line)))
+        expanded.append((start, end, sym_name))
+        covered_lines.update(range(start, end + 1))
+
+    # Preserve uncovered top-level executable statements (e.g., Blueprint/router/app definitions)
+    # without pulling unrelated lines into neighboring decorated function chunks.
+    lines = content.splitlines()
+    top_level_runs: list[tuple[int, int]] = []
+    cur_start: int | None = None
+    cur_end: int | None = None
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+            if isinstance(stmt.value.value, str):
+                continue  # skip module docstring noise
+        s_ln = max(1, int(stmt.lineno))
+        e_ln = min(total_lines, int(getattr(stmt, "end_lineno", s_ln) or s_ln))
+        if any(ln in covered_lines for ln in range(s_ln, e_ln + 1)):
+            continue
+        if not any(lines[ln - 1].strip() for ln in range(s_ln, e_ln + 1)):
+            continue
+        if cur_start is None:
+            cur_start, cur_end = s_ln, e_ln
+        elif s_ln <= (cur_end or s_ln) + 2:
+            cur_end = max(cur_end or e_ln, e_ln)
+        else:
+            top_level_runs.append((cur_start, cur_end or cur_start))
+            cur_start, cur_end = s_ln, e_ln
+    if cur_start is not None:
+        top_level_runs.append((cur_start, cur_end or cur_start))
+
+    preamble_spans = [(s, e, None) for s, e in top_level_runs]
+    combined = preamble_spans + expanded
+    combined.sort(key=lambda item: (item[0], item[1]))
+    return combined
+
+
 def chunk_repository_files(
     *,
     repo_root: Path,
@@ -305,9 +451,17 @@ def chunk_repository_files(
         spans: list[tuple[int, int, str | None]] = []
 
         if file_symbols:
-            for sym_name, s_line, e_line in file_symbols:
-                start = max(1, s_line)
-                end = min(len(lines), max(start, e_line))
+            resolved_symbols: Sequence[tuple[int, int, str | None]]
+            if rel_path.lower().endswith((".py", ".pyi")):
+                resolved_symbols = _expand_python_decorator_spans(
+                    content, file_symbols, len(lines)
+                )
+            else:
+                resolved_symbols = [
+                    (max(1, s_line), min(len(lines), max(s_line, e_line)), sym_name)
+                    for sym_name, s_line, e_line in file_symbols
+                ]
+            for start, end, sym_name in resolved_symbols:
                 if end - start + 1 > window_lines:
                     step = max(1, window_lines - overlap_lines)
                     cur = start
@@ -410,6 +564,8 @@ def rank_chunks_hybrid(
         df = max(df_counts.get(tok, 0), df_counts.get(stem, 0))
         return math.log((total_docs + 1.0) / (df + 1.0)) + 1.0
 
+    enriched_matched_concepts: list[str] = []
+    concept_groups: list[dict[str, Any]] = profile.get("concept_groups", [])
     total_sub_idf = sum(_idf(t) for t in substantive_tokens) or 1.0
     scored: list[tuple[float, dict[str, Any]]] = []
 
@@ -473,6 +629,12 @@ def rank_chunks_hybrid(
         if enable_eligibility_gate and not is_eligible:
             combined = min(combined, 0.10) if matched_content else 0.0
 
+        matched_concepts = [
+            str(cg["concept"])
+            for cg in concept_groups
+            if any(v in body_set for v in cg["variants"])
+        ]
+        enriched_matched_concepts = matched_concepts
         enriched = dict(row)
         enriched["retrieval_score"] = round(combined, 4)
         enriched["raw_cosine_score"] = round(raw_cos, 4)
@@ -482,6 +644,8 @@ def rank_chunks_hybrid(
         enriched["matched_token_count"] = len(matched_content)
         enriched["substantive_matched_count"] = len(matched_substantive)
         enriched["matched_substantive_tokens"] = matched_substantive
+        enriched["matched_concepts"] = enriched_matched_concepts
+        enriched["matched_concept_count"] = len(enriched_matched_concepts)
         enriched["path_boost_applied"] = round(path_boost, 4)
         enriched["is_evidence_eligible"] = is_eligible
         scored.append((combined, enriched))
