@@ -1,0 +1,26 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Warehouse {
+  id        Int        @id @default(autoincrement())
+  code      String     @unique
+  city      String
+  shipments Shipment[]
+}
+
+model Shipment {
+  id          Int            @id @default(autoincrement())
+  trackingId  String         @unique
+  warehouseId Int
+  warehouse   Warehouse      @relation(fields: [warehouseId], references: [id])
+  items       ManifestItem[]
+}
+
+model ManifestItem {
+  id         Int      @id @default(autoincrement())
+  sku        String
+  shipmentId Int
+  shipment   Shipment @relation(fields: [shipmentId], references: [id])
+}
