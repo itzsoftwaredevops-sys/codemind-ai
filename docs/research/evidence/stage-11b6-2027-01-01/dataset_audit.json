@@ -1,0 +1,93 @@
+{
+  "audit_timestamp_utc": "2027-01-01T01:33:52.763004+00:00",
+  "v1_registry_sha256": "6443e48df0916d525d7ded25d159877e44496ad9145f3330c41c1ffa60283fc9",
+  "v2_registry_sha256": "2588259e35106e8f087e2521ab240ca41a3c21955e8ecd6e1e0c4fcfde951fb9",
+  "v1_synthetic_leakage_finding": {
+    "leakage_detected": true,
+    "small_file_count": 10,
+    "medium_file_count": 47,
+    "large_file_count": 202,
+    "small_vs_medium_identical_files": 9,
+    "small_vs_large_identical_files": 9,
+    "medium_vs_large_identical_files": 47,
+    "shared_paths_small_vs_medium": [
+      "src/core.py",
+      "src/services/svc_0.py",
+      "src/services/svc_1.py",
+      "src/services/svc_2.py",
+      "src/services/svc_3.py",
+      "src/services/svc_4.py",
+      "src/services/svc_5.py",
+      "src/services/svc_6.py",
+      "src/services/svc_7.py"
+    ],
+    "remediation": "v1.0.0 preserved untouched; v2.0.0 reclassifies generated fixtures as Synthetic control (RQ6 scaling only) and adds 3 independent Held-out test repos."
+  },
+  "v2_held_out_zero_overlap_check": {
+    "dev_val_vs_held_out_overlaps": [],
+    "within_held_out_overlaps": [],
+    "zero_overlap_verified": true
+  },
+  "dataset_file_counts": {
+    "dev-public-sample-ts": 5,
+    "val-py-fastapi-service": 6,
+    "val-ts-express-prisma": 5,
+    "val-js-mixed-controls": 2,
+    "heldout-py-clinical-ledger": 9,
+    "heldout-ts-logistics-hub": 6,
+    "heldout-js-clean-control": 4
+  },
+  "dataset_file_hashes": {
+    "dev-public-sample-ts": {
+      "package.json": "edb6c6f75d04d22bb51e0af0c3f66bcae586125c5def14e2167580cfb84544b5",
+      "src/lib/pricing.ts": "c85669c34e7b44903b27e31078f06f1e3bd8054273631ee1c1cd5c0864d1065a",
+      "src/routes/checkout.ts": "37dce4b9aa41e19ec4e6fae8c030aa4be0fa9a3f2e5ba5a093a72f949c198dfa",
+      "src/routes/invoices.ts": "14db0715e8958a7a121b6e3771b7d75037023631a2e459e2362c86a50843a8a7",
+      "src/services/audit.ts": "949e8de401bcfe37cde70f1933880b59a85ab1f25dc30530a4c9dd490b330ebe"
+    },
+    "val-py-fastapi-service": {
+      "requirements.txt": "2ea62934f32a76b03b9cdbe5d9debd5012b4ec5efff0f60de2f4253653d84a50",
+      "src/auth.py": "aec39c6df1f3592db28519c004e2cab0a8fa82826089f6d919765002ed0925d7",
+      "src/legacy_runner.py": "a8b2f9fbee5c70328f4ac3318e545781ef96af6a00817553a42317c533cefa6d",
+      "src/models.py": "4debf8348e795ac40033dcb107d1a4d29e02d2748a504215368d4b89971232f0",
+      "src/routes.py": "f01d3610be6c9ffe80c578ce1440fae23cc8dc7d64d41673bd8d2932d156d909",
+      "src/service.py": "0282bc57c14534b41f3a6b3987cff846406618ed1e3c6716b8c3fe79ddf5b79f"
+    },
+    "val-ts-express-prisma": {
+      "package.json": "12b63bbe0cd177ce19e47b0476f2b4de360c12307ef299a9700f6963a3a3b924",
+      "prisma/schema.prisma": "467d0edf5fdf1791ed93f52649c9ef72f800a37b66d8a65f82a29e87ac7aa54c",
+      "src/db/client.ts": "a95d70650a59a2905f2d6852d300bd9b6f6545514cef1fc6685c197c7398f2aa",
+      "src/routes/orders.ts": "f33941a4455dc8edc35dec890ca825685fbbd46266aa812f022bdbf0a5ab41b4",
+      "src/services/orderService.ts": "c798999cfc24995da40185220eaeb99f7162e18307cb923414dc85fdd6ea9231"
+    },
+    "val-js-mixed-controls": {
+      "src/legacy_eval.js": "5dcfd1c87c89b04345f66a4152ef94f0c53729330e08475e2bf538b80e1791bc",
+      "src/utils.js": "af79312d6456cabbf13f2c534ce98e1f1ae54ec027f8a55c6a7fcf14bdad7486"
+    },
+    "heldout-py-clinical-ledger": {
+      "requirements.txt": "af8f26b443b39a85a388988292cebe2655f1749ec69886c8d41a7e37b7a4098b",
+      "src/app.py": "fea0855bc49e007d993ab2f8cdce5e1a6b87e1ad7b6358b3e9ef7ee56823d044",
+      "src/legacy/lab_import.py": "a521a72cb9e98187a2718caa29dce98eb9fe8949a874a55d4d0d32c80d375d1d",
+      "src/models.py": "6751505cbfa866b163153ad20a3356ee56d4047f198a7f0b36afaadc9829db65",
+      "src/services/scheduler.py": "117a1b156292bfa4c7c3e635533ca9ec028d2c74982bcced4078b6c6f5e2287e",
+      "src/services/triage.py": "aaad9bad7c822378b6da11159366dd9752b40f4f6588de4d7de84ff2a0f0448c",
+      "src/utils/dosing.py": "65abe49afad21da77440fc7ee83787a0425a92b70d3930f7d4660c9f49f5da25",
+      "src/utils/safe_runner.py": "a2299ddf4b0b14bb7004fe82c63e5dc88e7a4c0d350cb4801bcb7520766107e4",
+      "tools/export.go": "a5065eaf9f7dee13fa6f30309bbd2c5011bfa3bb7e445906c1e7c20d8fc43add"
+    },
+    "heldout-ts-logistics-hub": {
+      "package.json": "10dffc30d5271c6f2fec64de7fdacbedf88da76add06bdb7e2c8a0583dfcb42b",
+      "prisma/schema.prisma": "2830523442e3574f2e9d1a9189f25b53e4ac1bf33d7ed3013bf8f2d7e9b59597",
+      "src/repositories/shipmentRepo.ts": "448b5ee43c626fe364deb389e2779527a94eb01136c069e962f0242a8b09461f",
+      "src/routes/shipments.ts": "736beda78f7afd995198c36f3c61b16718b333cf379c7e9ed20eeaf6414a48b0",
+      "src/services/dispatchService.ts": "3a4d4797c4cde9c41481a34d144d66ba980b296bfe45f2ec61a2ebdb7fd5c2cf",
+      "src/utils/tariffCalc.ts": "871d9e5a6200d25b17b48a5d4ac1e77e01b9a162d7fdc037604e69a4f5b2004d"
+    },
+    "heldout-js-clean-control": {
+      "package.json": "4579558e0d96f66e7d63803b44612c3e2c1ce3e075ee11c9d219005980c10e27",
+      "src/formatters/currency.js": "fef2e6772e818638df1806a3f7fb706a44cf1b24c767840bf789b628873a14ed",
+      "src/formatters/dates.js": "8ea136009d42b54a22b88ca357a63a3fcfa62164ea93b25c25e1ba8e01eb2e4b",
+      "src/index.js": "afe3c5533c4e55e2544fa6cd210a796ca503dccaf32d77823f2fc856ee0dae3a"
+    }
+  }
+}

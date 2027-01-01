@@ -1,0 +1,394 @@
+{
+  "split": "SYNTHETIC_CONTROL (performance/scaling only \u2014 never accuracy P/R/F1)",
+  "memory_metric_note": "Measured with Python tracemalloc.get_traced_memory() (Python heap allocations only; excludes native C-extension/OS RSS outside Python allocator).",
+  "external_io_note": "Excludes Semgrep/OSV CLI subprocesses (TOOL_UNAVAILABLE on Windows) and networked PostgreSQL/Redis round-trips (measured separately in Linux container CI).",
+  "host": {
+    "platform": "Windows-11-10.0.22000-SP0",
+    "python_version": "3.14.5",
+    "cpu_count": 8,
+    "free_disk_bytes": 1421684736,
+    "timestamp_utc": "2027-01-01T01:52:45.822725+00:00"
+  },
+  "summaries": {
+    "small": {
+      "source_file_count": 100,
+      "trials_total": 3,
+      "cold_wall_ms": 3047.12,
+      "warm_wall_ms_median": 5661.36,
+      "warm_wall_ms_min": 2485.01,
+      "warm_wall_ms_max": 8837.71,
+      "all_wall_ms_median": 3047.12,
+      "all_wall_ms_min": 2485.01,
+      "all_wall_ms_max": 8837.71,
+      "peak_traced_heap_mb_median": 5.87,
+      "peak_traced_heap_mb_min": 5.86,
+      "peak_traced_heap_mb_max": 6.3
+    },
+    "medium": {
+      "source_file_count": 1000,
+      "trials_total": 3,
+      "cold_wall_ms": 35203.51,
+      "warm_wall_ms_median": 46916.43,
+      "warm_wall_ms_min": 29768.63,
+      "warm_wall_ms_max": 64064.24,
+      "all_wall_ms_median": 35203.51,
+      "all_wall_ms_min": 29768.63,
+      "all_wall_ms_max": 64064.24,
+      "peak_traced_heap_mb_median": 53.72,
+      "peak_traced_heap_mb_min": 53.72,
+      "peak_traced_heap_mb_max": 53.98
+    },
+    "large": {
+      "source_file_count": 5000,
+      "trials_total": 2,
+      "cold_wall_ms": 192733.03,
+      "warm_wall_ms_median": 197072.49,
+      "warm_wall_ms_min": 197072.49,
+      "warm_wall_ms_max": 197072.49,
+      "all_wall_ms_median": 194902.76,
+      "all_wall_ms_min": 192733.03,
+      "all_wall_ms_max": 197072.49,
+      "peak_traced_heap_mb_median": 81.04,
+      "peak_traced_heap_mb_min": 79.11,
+      "peak_traced_heap_mb_max": 82.97
+    }
+  },
+  "trials": [
+    {
+      "tier": "small",
+      "revision": "stage11b6:scale_mixed:100",
+      "trial_index": 1,
+      "warmth": "cold",
+      "started_utc": "2027-01-01T01:36:26.810487+00:00",
+      "ended_utc": "2027-01-01T01:36:32.992972+00:00",
+      "files_indexed": 102,
+      "source_loc": 663,
+      "excluded_files": 0,
+      "languages": {
+        "Python": 50,
+        "TypeScript": 50,
+        "JSON": 1
+      },
+      "stage_ms": {
+        "extract": 529.41,
+        "index": 273.57,
+        "static_analysis": 302.94,
+        "security_and_debt": 148.71,
+        "api_and_db_intel": 142.25,
+        "chunk_and_embed": 937.81,
+        "ai_local_rag": 284.44,
+        "recommendations_and_report": 427.74
+      },
+      "total_wall_ms": 3047.12,
+      "total_cpu_ms": 2562.5,
+      "peak_traced_heap_mb": 6.3,
+      "artifacts": {
+        "architecture_nodes": 100,
+        "architecture_edges": 98,
+        "api_endpoints": 3,
+        "chunks_embedded": 105,
+        "refactoring_recs": 0,
+        "test_recs": 3,
+        "markdown_bytes": 5187,
+        "pdf_bytes": 6121
+      },
+      "failures": 0,
+      "retries": 0,
+      "temp_cleaned": true
+    },
+    {
+      "tier": "small",
+      "revision": "stage11b6:scale_mixed:100",
+      "trial_index": 2,
+      "warmth": "warm",
+      "started_utc": "2027-01-01T01:36:33.212339+00:00",
+      "ended_utc": "2027-01-01T01:36:36.648410+00:00",
+      "files_indexed": 102,
+      "source_loc": 663,
+      "excluded_files": 0,
+      "languages": {
+        "Python": 50,
+        "TypeScript": 50,
+        "JSON": 1
+      },
+      "stage_ms": {
+        "extract": 321.61,
+        "index": 338.42,
+        "static_analysis": 323.55,
+        "security_and_debt": 263.66,
+        "api_and_db_intel": 140.57,
+        "chunk_and_embed": 671.95,
+        "ai_local_rag": 164.14,
+        "recommendations_and_report": 260.9
+      },
+      "total_wall_ms": 2485.01,
+      "total_cpu_ms": 2140.62,
+      "peak_traced_heap_mb": 5.87,
+      "artifacts": {
+        "architecture_nodes": 100,
+        "architecture_edges": 98,
+        "api_endpoints": 3,
+        "chunks_embedded": 105,
+        "refactoring_recs": 0,
+        "test_recs": 3,
+        "markdown_bytes": 5187,
+        "pdf_bytes": 6121
+      },
+      "failures": 0,
+      "retries": 0,
+      "temp_cleaned": true
+    },
+    {
+      "tier": "small",
+      "revision": "stage11b6:scale_mixed:100",
+      "trial_index": 3,
+      "warmth": "warm",
+      "started_utc": "2027-01-01T01:36:36.820722+00:00",
+      "ended_utc": "2027-01-01T01:36:47.915285+00:00",
+      "files_indexed": 102,
+      "source_loc": 663,
+      "excluded_files": 0,
+      "languages": {
+        "Python": 50,
+        "TypeScript": 50,
+        "JSON": 1
+      },
+      "stage_ms": {
+        "extract": 1331.92,
+        "index": 1999.2,
+        "static_analysis": 721.4,
+        "security_and_debt": 563.65,
+        "api_and_db_intel": 651.97,
+        "chunk_and_embed": 2879.35,
+        "ai_local_rag": 392.19,
+        "recommendations_and_report": 297.76
+      },
+      "total_wall_ms": 8837.71,
+      "total_cpu_ms": 3125.0,
+      "peak_traced_heap_mb": 5.86,
+      "artifacts": {
+        "architecture_nodes": 100,
+        "architecture_edges": 98,
+        "api_endpoints": 3,
+        "chunks_embedded": 105,
+        "refactoring_recs": 0,
+        "test_recs": 3,
+        "markdown_bytes": 5187,
+        "pdf_bytes": 6121
+      },
+      "failures": 0,
+      "retries": 0,
+      "temp_cleaned": true
+    },
+    {
+      "tier": "medium",
+      "revision": "stage11b6:scale_mixed:1000",
+      "trial_index": 1,
+      "warmth": "cold",
+      "started_utc": "2027-01-01T01:36:48.397887+00:00",
+      "ended_utc": "2027-01-01T01:38:22.495052+00:00",
+      "files_indexed": 1002,
+      "source_loc": 6601,
+      "excluded_files": 0,
+      "languages": {
+        "Python": 500,
+        "TypeScript": 500,
+        "JSON": 1
+      },
+      "stage_ms": {
+        "extract": 9435.69,
+        "index": 5836.61,
+        "static_analysis": 4051.68,
+        "security_and_debt": 1042.59,
+        "api_and_db_intel": 1535.26,
+        "chunk_and_embed": 10008.7,
+        "ai_local_rag": 2402.22,
+        "recommendations_and_report": 889.56
+      },
+      "total_wall_ms": 35203.51,
+      "total_cpu_ms": 22265.62,
+      "peak_traced_heap_mb": 53.98,
+      "artifacts": {
+        "architecture_nodes": 1000,
+        "architecture_edges": 998,
+        "api_endpoints": 25,
+        "chunks_embedded": 1027,
+        "refactoring_recs": 0,
+        "test_recs": 25,
+        "markdown_bytes": 5458,
+        "pdf_bytes": 6190
+      },
+      "failures": 0,
+      "retries": 0,
+      "temp_cleaned": true
+    },
+    {
+      "tier": "medium",
+      "revision": "stage11b6:scale_mixed:1000",
+      "trial_index": 2,
+      "warmth": "warm",
+      "started_utc": "2027-01-01T01:38:27.147811+00:00",
+      "ended_utc": "2027-01-01T01:39:03.029520+00:00",
+      "files_indexed": 1002,
+      "source_loc": 6601,
+      "excluded_files": 0,
+      "languages": {
+        "Python": 500,
+        "TypeScript": 500,
+        "JSON": 1
+      },
+      "stage_ms": {
+        "extract": 5347.77,
+        "index": 5373.53,
+        "static_analysis": 1607.61,
+        "security_and_debt": 1079.04,
+        "api_and_db_intel": 2205.71,
+        "chunk_and_embed": 10258.59,
+        "ai_local_rag": 2996.25,
+        "recommendations_and_report": 899.94
+      },
+      "total_wall_ms": 29768.63,
+      "total_cpu_ms": 21781.25,
+      "peak_traced_heap_mb": 53.72,
+      "artifacts": {
+        "architecture_nodes": 1000,
+        "architecture_edges": 998,
+        "api_endpoints": 25,
+        "chunks_embedded": 1027,
+        "refactoring_recs": 0,
+        "test_recs": 25,
+        "markdown_bytes": 5458,
+        "pdf_bytes": 6190
+      },
+      "failures": 0,
+      "retries": 0,
+      "temp_cleaned": true
+    },
+    {
+      "tier": "medium",
+      "revision": "stage11b6:scale_mixed:1000",
+      "trial_index": 3,
+      "warmth": "warm",
+      "started_utc": "2027-01-01T01:39:06.430029+00:00",
+      "ended_utc": "2027-01-01T01:40:26.563160+00:00",
+      "files_indexed": 1002,
+      "source_loc": 6601,
+      "excluded_files": 0,
+      "languages": {
+        "Python": 500,
+        "TypeScript": 500,
+        "JSON": 1
+      },
+      "stage_ms": {
+        "extract": 7126.65,
+        "index": 16000.56,
+        "static_analysis": 11770.52,
+        "security_and_debt": 3981.68,
+        "api_and_db_intel": 4610.41,
+        "chunk_and_embed": 14574.37,
+        "ai_local_rag": 4683.13,
+        "recommendations_and_report": 1314.97
+      },
+      "total_wall_ms": 64064.24,
+      "total_cpu_ms": 31656.25,
+      "peak_traced_heap_mb": 53.72,
+      "artifacts": {
+        "architecture_nodes": 1000,
+        "architecture_edges": 998,
+        "api_endpoints": 25,
+        "chunks_embedded": 1027,
+        "refactoring_recs": 0,
+        "test_recs": 25,
+        "markdown_bytes": 5458,
+        "pdf_bytes": 6190
+      },
+      "failures": 0,
+      "retries": 0,
+      "temp_cleaned": true
+    },
+    {
+      "tier": "large",
+      "revision": "stage11b6:scale_mixed:5000",
+      "trial_index": 1,
+      "warmth": "cold",
+      "started_utc": "2027-01-01T01:40:29.957350+00:00",
+      "ended_utc": "2027-01-01T01:46:38.391642+00:00",
+      "files_indexed": 5002,
+      "source_loc": 33001,
+      "excluded_files": 0,
+      "languages": {
+        "Python": 2500,
+        "TypeScript": 2500,
+        "JSON": 1
+      },
+      "stage_ms": {
+        "extract": 38959.68,
+        "index": 92638.3,
+        "static_analysis": 31139.06,
+        "security_and_debt": 5989.16,
+        "api_and_db_intel": 8207.92,
+        "chunk_and_embed": 9997.04,
+        "ai_local_rag": 3322.91,
+        "recommendations_and_report": 2427.79
+      },
+      "total_wall_ms": 192733.03,
+      "total_cpu_ms": 63562.5,
+      "peak_traced_heap_mb": 82.97,
+      "artifacts": {
+        "architecture_nodes": 5000,
+        "architecture_edges": 4998,
+        "api_endpoints": 125,
+        "chunks_embedded": 1200,
+        "refactoring_recs": 0,
+        "test_recs": 40,
+        "markdown_bytes": 5478,
+        "pdf_bytes": 6192
+      },
+      "failures": 0,
+      "retries": 0,
+      "temp_cleaned": true
+    },
+    {
+      "tier": "large",
+      "revision": "stage11b6:scale_mixed:5000",
+      "trial_index": 2,
+      "warmth": "warm",
+      "started_utc": "2027-01-01T01:47:33.648294+00:00",
+      "ended_utc": "2027-01-01T01:52:33.169746+00:00",
+      "files_indexed": 5002,
+      "source_loc": 33001,
+      "excluded_files": 0,
+      "languages": {
+        "Python": 2500,
+        "TypeScript": 2500,
+        "JSON": 1
+      },
+      "stage_ms": {
+        "extract": 21456.18,
+        "index": 65445.38,
+        "static_analysis": 87854.56,
+        "security_and_debt": 3402.0,
+        "api_and_db_intel": 5896.86,
+        "chunk_and_embed": 10382.41,
+        "ai_local_rag": 1580.86,
+        "recommendations_and_report": 1054.08
+      },
+      "total_wall_ms": 197072.49,
+      "total_cpu_ms": 52421.88,
+      "peak_traced_heap_mb": 79.11,
+      "artifacts": {
+        "architecture_nodes": 5000,
+        "architecture_edges": 4998,
+        "api_endpoints": 125,
+        "chunks_embedded": 1200,
+        "refactoring_recs": 0,
+        "test_recs": 40,
+        "markdown_bytes": 5478,
+        "pdf_bytes": 6192
+      },
+      "failures": 0,
+      "retries": 0,
+      "temp_cleaned": true
+    }
+  ]
+}
