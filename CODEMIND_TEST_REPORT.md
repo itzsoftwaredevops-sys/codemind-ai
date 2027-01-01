@@ -265,4 +265,44 @@ This document records **only actually executed tests, linters, type checks, and 
 | `node scripts/verify_portable_web.mjs` | `0` | `PORTABLE_VERIFY_OK`, `symlinkCount: 0`, `12/12` isolated temp-dir HTTP `200` checks |
 | Workflow YAML validation & `git diff --check` | `0` / `0` | `WORKFLOW_VALIDATION_OK`, zero whitespace defects |
 
-> **Note:** Initial `verify_prod_smoke.mjs` inside the combined 24-minute batch timed out waiting for `http://localhost:8000/api/v1/health`; standalone re-run immediately passed (`PROD_SMOKE_OK`, exit `0`). Fresh hosted Linux CI results on the Stage 11B.5.1 PR will be recorded upon PR execution.
+> **Note:** Initial `verify_prod_smoke.mjs` inside the combined 24-minute batch timed out waiting for `http://localhost:8000/api/v1/health`; standalone re-run immediately passed (`PROD_SMOKE_OK`, exit `0`). Fresh hosted Linux CI results on PR #2 (`bd3331e`, synthetic merge `528fcde`): Runs `53039428569` & `53039428619` passed `5/5` jobs (`0` annotations; `93 passed, 1 skipped in 20.68s`, Playwright `4 passed (13.3s)`, `PROD_SMOKE_OK`, Postgres/pgvector/Redis/Celery `1 passed in 2.43s`, `Semgrep 1.190.0` `1`/`0`, `OSV-Scanner 2.7.1` `40`/`0`).
+
+---
+
+## Latest Run: Stage 11B.6 (Scientific Evaluation — Local Uncommitted)
+
+- **Date:** `2027-01-01`
+- **Branch / Base HEAD:** `feat/stage-11b6-scientific-evaluation` (`bd3331e899ffc256d7f2a0ff97795757bd11763e`, tree `b635cba285c6e48729f2a4dc3f479ce189199a91`, **`0` commits / `0` staged**)
+- **Environment:** `Windows-11-10.0.22000-SP0`, Python `3.14.5` (`.venv`), `8` CPUs
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`Verified 20 directories and 29 files.`) |
+| `ruff check .` | `0` | `All checks passed!` *(after adding `per-file-ignores` for immutable seeded held-out fixtures `["I001", "S602", "S603", "S607"]` in `pyproject.toml`)* |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 109 source files` |
+| `pytest tests -v` | `0` | **`95 passed, 1 skipped, 17 warnings in 190.89s (0:03:10)`** (incl. `5/5` in `test_research_evaluation_metrics.py` covering all 12 edge cases + v2.0.0 held-out SHA-256 zero-overlap; `1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings) |
+| `scripts/evaluate_stage_11b6.py --phase audit/validation/held-out/ai-review/perf` | `0` | All `5` phases completed cleanly (`8/8` bundle artifacts + `SHA256SUMS.txt` under `docs/research/evidence/stage-11b6-2027-01-01/`; `8/8` scale trials `failures=0`, `temp_cleaned=true`) |
+| `git diff --check` | `0` | Zero whitespace/conflict marker errors |
+
+> **Not Re-Run in Stage 11B.6:** Frontend TypeScript, ESLint, Next.js build, Playwright E2E, and production smoke checks were not re-run because Stage 11B.6 modified zero frontend, API, or worker runtime files. External LLMs (`EXT-4`), external SMTP (`EXT-2`), authenticated GitHub (`EXT-3b`), and cloud provisioning (`EXT-1`) remain `BLOCKED` / paused (**₦0** spent).
+
+---
+
+## Latest Run: Stage 11B.7 (Defect Remediation & Untouched Re-Evaluation — Local Uncommitted)
+
+- **Date:** `2027-01-01`
+- **Branch / Base HEAD:** `feat/stage-11b7-remediation-reevaluation` (`bd3331e899ffc256d7f2a0ff97795757bd11763e`, tree `b635cba285c6e48729f2a4dc3f479ce189199a91`, **`0` commits / `0` staged**)
+- **Environment:** `Windows-11-10.0.22000-SP0`, Python `3.14.5` (`.venv`), `8` CPUs
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`Verified 20 directories and 29 files.`) |
+| `ruff check .` | `0` | `All checks passed!` *(re-verified after wrapping 2 `E501` lines in `scripts/evaluate_stage_11b7.py`)* |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 110 source files` |
+| `pytest tests -v` | `0` | **`100 passed, 1 skipped, 17 warnings in 150.33s (0:02:30)`** (incl. `5/5` in `test_stage11b7_remediations.py` covering `KI-014`, `KI-015`, `KI-016`, and canonical ecosystem taxonomy; `1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings) |
+| `pnpm audit --prod --json` / `pnpm audit --json` | `0` / `0` | `{'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0}` (both) |
+| PyPI + OSV `KI-013` live recheck | `0` | `orjson==3.13.0` (`pypi_latest=3.13.0`, `8` OSV entries = `4` CVEs); `pillow==13.0.0` (`pypi_latest=13.0.0`, `1` OSV entry `GHSA-rr9w-vmjp-9cg9`) — no published fix yet, remains monitored |
+| `scripts/evaluate_stage_11b7.py` | `0` | `STAGE_11B7_EVAL_OK` (`8` bundle artifacts + `SHA256SUMS.txt` under `docs/research/evidence/stage-11b7-2027-01-01/`; `zero_overlap_verified: true`) |
+| `git diff --check` | `0` | Zero whitespace/conflict errors |
+
+> **Not Re-Run in Stage 11B.7:** Frontend TypeScript, ESLint, Next.js build, and Playwright E2E were not re-run because zero frontend files (`apps/web`, `packages/ui`, `packages/shared`) were modified. Note: wrapping 2 lines in `scripts/evaluate_stage_11b7.py` after the evaluation run means its file SHA-256 differs slightly from the recorded pre-wrap script digest in `bundle_manifest.json` without changing any evaluation logic or outputs.

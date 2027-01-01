@@ -40,6 +40,16 @@
    - Public unauthenticated GitHub REST metadata, commit pinning, `codeload.github.com` zipball import, and full 6-stage analysis + restart + reanalysis are **live verified** (`EXT-3a` `PASS`, `Backend-1` @ `36dbce05`, `258.09s`, `15/15` checks). Stage 11B.5.1 also resolved repeated-import repository duplication (`REPOSITORY_GITHUB_REANALYZED` reuse policy) and added `.part`-staged atomic zipball streaming with cancellation cleanup.
    - **Remaining Gap:** Authenticated private-repository REST (`GITHUB_TOKEN`) and GitHub App / OAuth authorization remain **`BLOCKED`** (`EXT-3b` — no token configured, OAuth/App unimplemented).
 
+10. **Custom Express Router Variable Names Missed (`KI-014` — RESOLVED in Stage 11B.7):**
+    - Replaced single-file regex in `api_extractor.py` with a two-pass repo-aware Express extractor supporting ESM/TS & CommonJS router aliases (`shipmentRouter = express.Router()`, `Router()`), nested `use()` mount prefixes, and auth middleware hints while rejecting unrelated clients (`axios`/`cache`). Diagnostic `api_endpoints` `3/0/2` -> `5/0/0` (`F1=1.0000`); untouched `microgrid` `3/0/0` (`F1=1.0000`, `0` FP).
+
+11. **`LOCAL_EXTRACTIVE` Abstention & Repo-Name `path_boost` (`KI-015` — PARTIALLY RESOLVED in Stage 11B.7):**
+    - Stop-word filtering, zero-overlap hash-collision guard, manifest down-weight, and `MIN_CHUNK_CITATION_SCORE=0.12` / `MIN_EVIDENCE_SCORE=0.18` fixed diagnostic abstention recall (`0/3 -> 3/3`, `48 -> 26` citations, `1` FP on `P-CL-04`).
+    - **Remaining Generalization Gap:** On untouched MIT public repos (`clsx`, `ms`), single generic repo-name tokens matched file paths with `path_boost = +0.15`, pushing score above `0.18` on `U-CLSX-02` & `U-MS-02` (`1/3` untouched abstention recall). **Status:** **OPEN (`PARTIALLY_RESOLVED`)** — requires minimum multi-token/IDF overlap rule in Stage 11B.8.
+
+12. **Overlapping Sliding-Window Duplicate Refactoring Cards (`KI-016` — RESOLVED in Stage 11B.7):**
+    - Added `merge_duplication_blocks` in `metrics_analyzer.py` (invoked by `refactoring_engine.py` and `debt_analyzer.py`) merging overlapping, adjacent, and nested spans within the same file pair. Diagnostic `tariffCalc.ts` dropped **`11 -> 1` card**; untouched `microgrid` **`1` card**; disjoint blocks stay separate.
+
 ---
 
 ## Resolved in Stage 11B.5.1 (Verified 2026-12-31)

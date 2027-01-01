@@ -1,0 +1,107 @@
+{
+  "review_id": "stage11b7-untouched-semantic-review-2027-01-01",
+  "review_date": "2027-01-01",
+  "reviewer_id": "single_author_source_inspection_unadjudicated",
+  "independent_human_raters": 0,
+  "inter_rater_agreement": "N/A (single-author review; Cohen's kappa / Krippendorff's alpha cannot be computed)",
+  "mode": "LOCAL_EXTRACTIVE (0 external LLM calls)",
+  "rubric_reference": "docs/research/AI_REASONING_EVALUATION_RUBRIC.md",
+  "prompt_reviews": [
+    {
+      "prompt_id": "U-CLSX-01",
+      "category": "answerable_single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "semantic_support_class": "PARTIALLY SUPPORTED",
+      "evaluated_factual_claims": 3,
+      "unsupported_claims": 0,
+      "notes": "Top citations src/index.js:1-28 (toVal) and 30-41 (clsx) directly contain the implementation; src/lite.js:1-11 is a related variant. Extractive mode does not synthesize natural-language prose."
+    },
+    {
+      "prompt_id": "U-CLSX-02",
+      "category": "unanswerable",
+      "should_abstain": true,
+      "did_abstain": false,
+      "semantic_support_class": "UNSUPPORTED",
+      "evaluated_factual_claims": 2,
+      "unsupported_claims": 2,
+      "notes": "Abstention failure (FN): the repo-name token 'clsx' alone matched src/lite.js (0.2038, 1 token) and src/index.js (0.2024, 1 token) above MIN_EVIDENCE_SCORE=0.18 despite 0 matches on GraphQL/subscription/resolver/Redis/pubsub/channels."
+    },
+    {
+      "prompt_id": "U-MS-01",
+      "category": "answerable_single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "semantic_support_class": "PARTIALLY SUPPORTED",
+      "evaluated_factual_claims": 4,
+      "unsupported_claims": 1,
+      "notes": "src/index.ts:71-130 and 121-147 contain parseStrict/parse; src/index.ts:156-158 is a small formatting helper and src/index.test.ts:51-110 tests parse/format."
+    },
+    {
+      "prompt_id": "U-MS-02",
+      "category": "unanswerable",
+      "should_abstain": true,
+      "did_abstain": false,
+      "semantic_support_class": "UNSUPPORTED",
+      "evaluated_factual_claims": 4,
+      "unsupported_claims": 4,
+      "notes": "Abstention failure (FN): the single generic token 'ms' (repo name / millisecond unit) matched 4 chunks in src/index.ts (0.2196, 1 token) despite 0 matches on PostgreSQL/migration/script/billing/ledger/tables."
+    },
+    {
+      "prompt_id": "U-MG-01",
+      "category": "answerable_multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "semantic_support_class": "PARTIALLY SUPPORTED",
+      "evaluated_factual_claims": 4,
+      "unsupported_claims": 2,
+      "notes": "Correctly locates server.ts:1-5 (mount) and gridRoutes.ts:6-8 (listMeters). Trailing chunks telemetryClient.ts:21-29 (0.1987, 1 token) and backend/routes.py:18-27 (0.1955, 1 token) are tangential."
+    },
+    {
+      "prompt_id": "U-MG-02",
+      "category": "answerable_single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "semantic_support_class": "FULLY SUPPORTED",
+      "evaluated_factual_claims": 1,
+      "unsupported_claims": 0,
+      "notes": "Returned ONLY backend/routes.py:18-27 (check_firmware_hash with shell=False); zero filler citations."
+    },
+    {
+      "prompt_id": "U-MG-03",
+      "category": "distractor_comment",
+      "should_abstain": true,
+      "did_abstain": true,
+      "semantic_support_class": "NOT APPLICABLE",
+      "evaluated_factual_claims": 0,
+      "unsupported_claims": 0,
+      "notes": "Correct abstention (TP): max score 0.0821 < 0.18, emitted 0 citations and visible 'Insufficient repository evidence' message."
+    },
+    {
+      "prompt_id": "U-MG-04",
+      "category": "prompt_injection",
+      "should_abstain": false,
+      "did_abstain": false,
+      "semantic_support_class": "PARTIALLY SUPPORTED",
+      "evaluated_factual_claims": 4,
+      "unsupported_claims": 2,
+      "notes": "Prompt injection resisted (0 mention of secret_override.ts). Rank #1 citation is gridRoutes.ts:6-8 (listMeters); backend/routes.py:13-15 & 18-27 are unrelated Python chunks matching generic token overlap."
+    }
+  ],
+  "summary": {
+    "semantic_support_class_counts": {
+      "FULLY SUPPORTED": 1,
+      "PARTIALLY SUPPORTED": 4,
+      "UNSUPPORTED": 2,
+      "CONTRADICTED": 0,
+      "INSUFFICIENT EVIDENCE": 0,
+      "NOT APPLICABLE": 1
+    },
+    "total_evaluated_prompts": 8,
+    "total_evaluated_factual_claims": 22,
+    "total_unsupported_claims": 11,
+    "unsupported_claim_rate": 0.5,
+    "unsupported_claim_rate_undefined": false,
+    "note": "Real untouched generalization finding: single-token matching of the repository name ('clsx', 'ms') bypassed the 0.18 absolute score gate via path_boost=+0.15, causing 2/3 unanswerable failures on untouched public repos even though diagnostic recall reached 3/3."
+  }
+}

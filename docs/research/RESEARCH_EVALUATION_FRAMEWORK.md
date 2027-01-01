@@ -2,7 +2,7 @@
 
 - **Programme:** B.Sc. Software Engineering Final Year Project · **Institution:** Federal University Dutse, Nigeria
 - **Owner:** Abdulganiyyu Mustapha Muhammad · **Baseline Commit:** `ecccc5723230e5d91c8ab9f8df2f6edc87b14bde`
-- **Status:** Preliminary Evaluation Framework & Reproducible Harness Ready (Prepared for Stage 11B.6)
+- **Status:** Stage 11B.6 Pre-Registered Local Scientific Evaluation Executed ([`STAGE_11B_6_EVALUATION_PROTOCOL.md`](./STAGE_11B_6_EVALUATION_PROTOCOL.md), [`DATASET_REGISTRY_V2.json`](./DATASET_REGISTRY_V2.json), [`STAGE_11B_6_RESULTS.md`](./STAGE_11B_6_RESULTS.md)); Human Usability Study `PREPARED, NOT CONDUCTED`
 
 > **Academic Integrity Policy:** No synthetic survey scores, fabricated participants, unverified literature references, or invented benchmark numbers are recorded in this document. Every metric reported by CODEMIND AI must originate from reproducible script execution with recorded commit SHA, hardware/software specs, and raw JSON output.
 

@@ -1,0 +1,119 @@
+{
+  "split": "VALIDATION",
+  "results": [
+    {
+      "manifest": "js_mixed_controls.json",
+      "files_indexed": 2,
+      "duration_ms": 16.58,
+      "dependency_edges": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "api_endpoints": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "precision_undefined": true,
+        "recall_undefined": true,
+        "f1_undefined": true
+      },
+      "db_relationships": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "precision_undefined": true,
+        "recall_undefined": true,
+        "f1_undefined": true
+      }
+    },
+    {
+      "manifest": "py_fastapi_service.json",
+      "files_indexed": 6,
+      "duration_ms": 45.68,
+      "dependency_edges": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "api_endpoints": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "db_relationships": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      }
+    },
+    {
+      "manifest": "ts_express_prisma.json",
+      "files_indexed": 5,
+      "duration_ms": 84.63,
+      "dependency_edges": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "api_endpoints": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "db_relationships": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      }
+    }
+  ]
+}

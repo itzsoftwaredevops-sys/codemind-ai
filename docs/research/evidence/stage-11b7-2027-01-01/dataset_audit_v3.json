@@ -1,0 +1,34 @@
+{
+  "timestamp_utc": "2027-01-01T02:29:42.031613+00:00",
+  "preserved_artifacts_sha256": {
+    "DATASET_REGISTRY_v1": "6443e48df0916d525d7ded25d159877e44496ad9145f3330c41c1ffa60283fc9",
+    "DATASET_REGISTRY_v2": "2588259e35106e8f087e2521ab240ca41a3c21955e8ecd6e1e0c4fcfde951fb9",
+    "DATASET_REGISTRY_v3": "0998dfdfc4f77e536744989be0c2c49b2d06778950f7d01b05a2829d378d77df",
+    "stage_11b6_SHA256SUMS": "8c9c8a9ce5b674752c6ea8d18094b1d066317abcb1456d0d7f0dcb0c211d7acc"
+  },
+  "untouched_vs_prior_overlaps": [],
+  "zero_overlap_verified": true,
+  "untouched_file_hashes": {
+    "untouched-public-clsx-mit": {
+      "license": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97",
+      "package.json": "a5e616b9883177fb47c1fca22b6a4ab42be1c3ed6ffae8595a5c7d88630eeec2",
+      "src/index.js": "a577c500f65ed167cea489dd39c149c36880f959fc6ca24e4e1cc545cb7a53e1",
+      "src/lite.js": "7f8f001d94d75869817f7a7f390066eb5c958ca4ce4b7de196641e1484562014"
+    },
+    "untouched-public-ms-mit": {
+      "LICENSE": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+      "package.json": "356dba107f1b15fdffb890a6c14723cbc6b0bb0eb088d9c57712e48465522dc1",
+      "src/index.test.ts": "37546e8c2d287e51d59d921e0a47731fad20904d819a0d854a98f69b32793c85",
+      "src/index.ts": "e1a602896c1433dcebc88cb0e075733c51ea036533296d4df513e417cf9d387e"
+    },
+    "untouched-ts-py-microgrid": {
+      "backend/models.py": "7c8364ecbe0dddd096f0c453fd03c291b5a9c6f9f3e85d3fb0d7f3b93d34908e",
+      "backend/routes.py": "91689719dfd1d03c852ea1b91251e50a27dae1a04b7f757ccc235cbaaed261c3",
+      "package.json": "dfe8fe2cfea9c6f40df709d92dda6a5b3f07ef40f56947b06be1ef3ac7517bb6",
+      "requirements.txt": "402dd3b49207cf62a01e79e2f8f058869cdc0fb7b4de29183f0f696fc9c91809",
+      "src/gateway/gridRoutes.ts": "37d1c3b6fa10cbd65307955821745b2f5aa53212c56836b81b132793ad548a0b",
+      "src/gateway/server.ts": "e3be3b5835bf0615000f99058fd6c83823c581b16c967ba885ee55cd2f616a1c",
+      "src/gateway/telemetryClient.ts": "461db9c09c9316a942e201b7ce073d28e2882b1e3b6024d182b681ce8667b1c5"
+    }
+  }
+}

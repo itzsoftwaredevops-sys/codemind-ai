@@ -1,0 +1,19 @@
+{
+  "split": "DEVELOPMENT",
+  "dataset_id": "dev-public-sample-ts",
+  "files_indexed": 5,
+  "nodes": 4,
+  "edges": 3,
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/checkout",
+      "handler": "<inline>"
+    },
+    {
+      "method": "GET",
+      "path": "/invoices/:id/preview",
+      "handler": "<inline>"
+    }
+  ]
+}
