@@ -1,0 +1,1823 @@
+{
+  "timestamp_utc": "2027-01-01T09:03:18.130659+00:00",
+  "review_type": "AGENT_ASSISTED_SOURCE_INSPECTION",
+  "independent_human_raters": 0,
+  "inter_rater_agreement": "N/A (agent-assisted deterministic/source rubric; 0 independent human raters)",
+  "system_reviewed": "B4_stage11b9_full (LOCAL_EXTRACTIVE only, 0 external LLM calls)",
+  "total_prompts": 80,
+  "prompt_rubric_counts": {
+    "PARTIALLY SUPPORTED": 20,
+    "FULLY SUPPORTED": 25,
+    "NOT APPLICABLE": 28,
+    "INSUFFICIENT EVIDENCE": 4,
+    "UNSUPPORTED": 3
+  },
+  "citation_level_metrics": {
+    "total_emitted_citations": 90,
+    "core_supporting_citations": 75,
+    "core_supporting_rate": 0.8333,
+    "tangential_caller_context_citations": 11,
+    "tangential_rate": 0.1222,
+    "false_premise_unsupported_citations": 4,
+    "false_premise_unsupported_rate": 0.0444,
+    "combined_non_core_rate": 0.1667
+  },
+  "atomic_claim_level_metrics": {
+    "location_claims": 69,
+    "structural_fact_claims": 83,
+    "total_atomic_claims": 152,
+    "note": "Metadata responses emit bulleted file/dir/lang/entry facts outside location/static sections; total_atomic_claims counts code-behavior location + static fact bullets strictly.",
+    "false_premise_over_atomic_rate": 0.0263,
+    "non_core_over_atomic_rate": 0.0987
+  },
+  "prompt_level_reviews": [
+    {
+      "prompt_id": "S9-CE-01",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 2,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "routes.js",
+          "start_line": 1,
+          "end_line": 10,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        },
+        {
+          "file_path": "lib/discounts.js",
+          "start_line": 1,
+          "end_line": 4,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CE-02",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "routes.js",
+          "start_line": 1,
+          "end_line": 10,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CE-03",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 2,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "lib/discounts.js",
+          "start_line": 1,
+          "end_line": 4,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "routes.js",
+          "start_line": 1,
+          "end_line": 10,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CE-04",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "metadata",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": [
+        {
+          "file_path": "routes.js",
+          "start_line": 1,
+          "end_line": 10,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "lib/discounts.js",
+          "start_line": 1,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "package.json",
+          "start_line": 1,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CE-05",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "package.json",
+          "start_line": 1,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CE-06",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-CE-07",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-CE-08",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-CE-09",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "routes.js",
+          "start_line": 1,
+          "end_line": 10,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CE-10",
+      "dataset_id": "s9-js-coupon-engine",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-DR-01",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 1,
+        "total": 2
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/intervals.js",
+          "start_line": 1,
+          "end_line": 3,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-DR-02",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 1,
+        "total": 2
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/intervals.js",
+          "start_line": 5,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-DR-03",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 3,
+        "struct": 1,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/summary.js",
+          "start_line": 3,
+          "end_line": 8,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/intervals.js",
+          "start_line": 5,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/intervals.js",
+          "start_line": 1,
+          "end_line": 3,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-DR-04",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "metadata",
+      "should_abstain": false,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "INSUFFICIENT EVIDENCE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-DR-05",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 1,
+        "total": 2
+      },
+      "citation_reviews": [
+        {
+          "file_path": "package.json",
+          "start_line": 1,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-DR-06",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-DR-07",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "UNSUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 1,
+        "total": 2
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/intervals.js",
+          "start_line": 1,
+          "end_line": 3,
+          "label": "FALSE_PREMISE_UNSUPPORTED"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-DR-08",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "UNSUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 1,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/intervals.js",
+          "start_line": 5,
+          "end_line": 7,
+          "label": "FALSE_PREMISE_UNSUPPORTED"
+        },
+        {
+          "file_path": "src/summary.js",
+          "start_line": 3,
+          "end_line": 8,
+          "label": "FALSE_PREMISE_UNSUPPORTED"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-DR-09",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 1,
+        "total": 2
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/summary.js",
+          "start_line": 3,
+          "end_line": 8,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-DR-10",
+      "dataset_id": "s9-js-date-ranges",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-FI-01",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 3,
+        "struct": 3,
+        "total": 6
+      },
+      "citation_reviews": [
+        {
+          "file_path": "irrigation/schedule.py",
+          "start_line": 3,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "irrigation/main.py",
+          "start_line": 18,
+          "end_line": 20,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        },
+        {
+          "file_path": "irrigation/main.py",
+          "start_line": 3,
+          "end_line": 7,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-FI-02",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 3,
+        "struct": 3,
+        "total": 6
+      },
+      "citation_reviews": [
+        {
+          "file_path": "irrigation/main.py",
+          "start_line": 18,
+          "end_line": 20,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "irrigation/main.py",
+          "start_line": 3,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "irrigation/schedule.py",
+          "start_line": 3,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-FI-03",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "decorator",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 3,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "irrigation/main.py",
+          "start_line": 10,
+          "end_line": 15,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-FI-04",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 3,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "irrigation/models.py",
+          "start_line": 16,
+          "end_line": 20,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-FI-05",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "metadata",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": [
+        {
+          "file_path": "irrigation/main.py",
+          "start_line": 1,
+          "end_line": 20,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "irrigation/models.py",
+          "start_line": 1,
+          "end_line": 20,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "irrigation/schedule.py",
+          "start_line": 1,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "requirements.txt",
+          "start_line": 1,
+          "end_line": 3,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-FI-06",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-FI-07",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-FI-08",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-FI-09",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 3,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "irrigation/main.py",
+          "start_line": 18,
+          "end_line": 20,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-FI-10",
+      "dataset_id": "s9-py-farm-irrigation",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 3,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "irrigation/models.py",
+          "start_line": 16,
+          "end_line": 20,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-WH-01",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "stock.py",
+          "start_line": 11,
+          "end_line": 13,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-WH-02",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 4,
+        "struct": 2,
+        "total": 6
+      },
+      "citation_reviews": [
+        {
+          "file_path": "stock.py",
+          "start_line": 7,
+          "end_line": 8,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "dispatch.py",
+          "start_line": 3,
+          "end_line": 3,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "dispatch.py",
+          "start_line": 6,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "stock.py",
+          "start_line": 3,
+          "end_line": 4,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-WH-03",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "schema.sql",
+          "start_line": 1,
+          "end_line": 10,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-WH-04",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "metadata",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": [
+        {
+          "file_path": "dispatch.py",
+          "start_line": 1,
+          "end_line": 11,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "requirements.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "schema.sql",
+          "start_line": 1,
+          "end_line": 10,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "stock.py",
+          "start_line": 1,
+          "end_line": 13,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-WH-05",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "requirements.txt",
+          "start_line": 1,
+          "end_line": 1,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-WH-06",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-WH-07",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-WH-08",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-WH-09",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 4,
+        "struct": 2,
+        "total": 6
+      },
+      "citation_reviews": [
+        {
+          "file_path": "stock.py",
+          "start_line": 7,
+          "end_line": 8,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "dispatch.py",
+          "start_line": 3,
+          "end_line": 3,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "dispatch.py",
+          "start_line": 10,
+          "end_line": 11,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "dispatch.py",
+          "start_line": 6,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-WH-10",
+      "dataset_id": "s9-py-sql-warehouse",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-TA-01",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "decorator",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 3,
+        "struct": 2,
+        "total": 5
+      },
+      "citation_reviews": [
+        {
+          "file_path": "routes.py",
+          "start_line": 3,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "routes.py",
+          "start_line": 15,
+          "end_line": 17,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "routes.py",
+          "start_line": 10,
+          "end_line": 12,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-TA-02",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 2,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "notifier.py",
+          "start_line": 3,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "routes.py",
+          "start_line": 10,
+          "end_line": 12,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-TA-03",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "decorator",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 2,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "routes.py",
+          "start_line": 10,
+          "end_line": 12,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        },
+        {
+          "file_path": "notifier.py",
+          "start_line": 3,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-TA-04",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 2,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "routes.py",
+          "start_line": 10,
+          "end_line": 12,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "notifier.py",
+          "start_line": 3,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-TA-05",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "metadata",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": [
+        {
+          "file_path": "notifier.py",
+          "start_line": 1,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "pyproject.toml",
+          "start_line": 1,
+          "end_line": 7,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "routes.py",
+          "start_line": 1,
+          "end_line": 17,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-TA-06",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-TA-07",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-TA-08",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-TA-09",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "INSUFFICIENT EVIDENCE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-TA-10",
+      "dataset_id": "s9-py-transit-alerts",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-CP-01",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/courses.controller.ts",
+          "start_line": 5,
+          "end_line": 15,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CP-02",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/courses.controller.ts",
+          "start_line": 5,
+          "end_line": 15,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CP-03",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 2,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/courses.controller.ts",
+          "start_line": 12,
+          "end_line": 14,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        },
+        {
+          "file_path": "src/rules.ts",
+          "start_line": 1,
+          "end_line": 3,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CP-04",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 2,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "package.json",
+          "start_line": 1,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CP-05",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "metadata",
+      "should_abstain": false,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "INSUFFICIENT EVIDENCE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-CP-06",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-CP-07",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-CP-08",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-CP-09",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 2,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/courses.controller.ts",
+          "start_line": 12,
+          "end_line": 14,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/rules.ts",
+          "start_line": 1,
+          "end_line": 3,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-CP-10",
+      "dataset_id": "s9-ts-course-planner",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-MA-01",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 1,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/stats.ts",
+          "start_line": 1,
+          "end_line": 4,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/report.ts",
+          "start_line": 3,
+          "end_line": 6,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-MA-02",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 1,
+        "total": 3
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/stats.ts",
+          "start_line": 6,
+          "end_line": 8,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/report.ts",
+          "start_line": 3,
+          "end_line": 6,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-MA-03",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 1,
+        "total": 2
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/report.ts",
+          "start_line": 3,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-MA-04",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "metadata",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": [
+        {
+          "file_path": "package.json",
+          "start_line": 1,
+          "end_line": 5,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/report.ts",
+          "start_line": 1,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/stats.ts",
+          "start_line": 1,
+          "end_line": 8,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-MA-05",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 1,
+        "total": 2
+      },
+      "citation_reviews": [
+        {
+          "file_path": "package.json",
+          "start_line": 1,
+          "end_line": 5,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-MA-06",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-MA-07",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-MA-08",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-MA-09",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 1,
+        "total": 2
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/report.ts",
+          "start_line": 3,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-MA-10",
+      "dataset_id": "s9-ts-metrics-aggregator",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-PL-01",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 2,
+        "struct": 3,
+        "total": 5
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/fees.ts",
+          "start_line": 1,
+          "end_line": 5,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/routes/lockers.ts",
+          "start_line": 1,
+          "end_line": 9,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-PL-02",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "multi_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "PARTIALLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 3,
+        "struct": 3,
+        "total": 6
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/server.ts",
+          "start_line": 1,
+          "end_line": 5,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/routes/lockers.ts",
+          "start_line": 1,
+          "end_line": 9,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "prisma/schema.prisma",
+          "start_line": 1,
+          "end_line": 12,
+          "label": "TANGENTIAL_CALLER_CONTEXT"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-PL-03",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 3,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "prisma/schema.prisma",
+          "start_line": 1,
+          "end_line": 12,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-PL-04",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "single_file",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 3,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "package.json",
+          "start_line": 1,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-PL-05",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "metadata",
+      "should_abstain": false,
+      "did_abstain": false,
+      "evidence_state": "SUFFICIENT_EVIDENCE",
+      "rubric_classification": "FULLY SUPPORTED",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/server.ts",
+          "start_line": 1,
+          "end_line": 5,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "package.json",
+          "start_line": 1,
+          "end_line": 6,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "prisma/schema.prisma",
+          "start_line": 1,
+          "end_line": 12,
+          "label": "CORE_SUPPORTING"
+        },
+        {
+          "file_path": "src/fees.ts",
+          "start_line": 1,
+          "end_line": 5,
+          "label": "CORE_SUPPORTING"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-PL-06",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-PL-07",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": false,
+      "evidence_state": "PARTIAL_EVIDENCE",
+      "rubric_classification": "UNSUPPORTED",
+      "atomic_claims": {
+        "loc": 1,
+        "struct": 3,
+        "total": 4
+      },
+      "citation_reviews": [
+        {
+          "file_path": "src/routes/lockers.ts",
+          "start_line": 1,
+          "end_line": 9,
+          "label": "FALSE_PREMISE_UNSUPPORTED"
+        }
+      ]
+    },
+    {
+      "prompt_id": "S9-PL-08",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "false_premise",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-PL-09",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "partial",
+      "should_abstain": false,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "INSUFFICIENT EVIDENCE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    },
+    {
+      "prompt_id": "S9-PL-10",
+      "dataset_id": "s9-ts-parcel-locker",
+      "slice": "pure_unanswerable",
+      "should_abstain": true,
+      "did_abstain": true,
+      "evidence_state": "INSUFFICIENT_EVIDENCE",
+      "rubric_classification": "NOT APPLICABLE",
+      "atomic_claims": {
+        "loc": 0,
+        "struct": 0,
+        "total": 0
+      },
+      "citation_reviews": []
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "timestamp_utc": "2027-01-01T08:57:23.547783+00:00",
+  "frozen_b4_verified": true,
+  "s9_repo_count": 8,
+  "s9_total_files": 28,
+  "s9_total_prompts": 80,
+  "sha_overlaps": [],
+  "zero_file_sha256_overlap_verified": true,
+  "prompt_overlaps_ge_070": [
+    {
+      "s9_prompt_id": "S9-CE-04",
+      "prior": "S8-TS-05",
+      "jaccard": 1.0
+    },
+    {
+      "s9_prompt_id": "S9-CE-05",
+      "prior": "S8-FT-05",
+      "jaccard": 0.75
+    },
+    {
+      "s9_prompt_id": "S9-FI-05",
+      "prior": "S8-TS-05",
+      "jaccard": 1.0
+    },
+    {
+      "s9_prompt_id": "S9-WH-01",
+      "prior": "P-CL-02",
+      "jaccard": 0.7143
+    },
+    {
+      "s9_prompt_id": "S9-WH-01",
+      "prior": "U-MG-02",
+      "jaccard": 0.7143
+    },
+    {
+      "s9_prompt_id": "S9-WH-04",
+      "prior": "S8-TS-05",
+      "jaccard": 1.0
+    },
+    {
+      "s9_prompt_id": "S9-WH-10",
+      "prior": "S8-EB-07",
+      "jaccard": 0.7143
+    },
+    {
+      "s9_prompt_id": "S9-MA-05",
+      "prior": "S8-FT-05",
+      "jaccard": 0.75
+    },
+    {
+      "s9_prompt_id": "S9-PL-04",
+      "prior": "S8-FT-05",
+      "jaccard": 1.0
+    }
+  ],
+  "zero_prompt_overlap_verified": false,
+  "s9_file_hashes": {
+    "s9-js-coupon-engine": {
+      "lib/discounts.js": "a224e78a7b7409f4d7e9054fbdf5fbae8764d0434811bba994620139f1fd05e5",
+      "package.json": "591bc5215997e7a71113449e4e793d8476fab89aae9924e5c79f7cf841c21031",
+      "routes.js": "bd3390ec66afc18bdf20d08a2986979ae2380b1f680cbfc2f6dea26fe2c6befd"
+    },
+    "s9-js-date-ranges": {
+      "package.json": "52a816be4afeb0ce7c9487d97c33c77563d667c0d401cf4cb57f5b5dc203443e",
+      "src/intervals.js": "5ba43f7cfae5d096a59e42f0ba78041f8009823f6b1355c314f77905bb2f4b52",
+      "src/summary.js": "e6e5ee14a3454ca9ce766298c99395fcebd5955e78d55aafb92e483e32d1ee04"
+    },
+    "s9-py-farm-irrigation": {
+      "irrigation/main.py": "6b36055d6871afecad8e76d46e3b48c829c1595744893300ce9ffe236160aa4b",
+      "irrigation/models.py": "f188a88db290c0f1f7346c3e0b9673ba58f47ddf5ee304f0d2f1e9a3bd4a1f06",
+      "irrigation/schedule.py": "331230948b45781b1790fafbd69df3f1eedb9931789b1bae59ec7e89c847f8a4",
+      "requirements.txt": "c3880b5d1533d0491b683185827fff71d0caa1dd7a05080807836e7083d11ed2"
+    },
+    "s9-py-sql-warehouse": {
+      "dispatch.py": "9c88968cfe54841dd3713a1679379011bf62f04442268a3ba73a166f390ca127",
+      "requirements.txt": "5c18eeecbfc856f4da1cfe743042a87d59f93701e7a2238931e12ad008e485e3",
+      "schema.sql": "9cf4080c502e6d5deebb2a4887ef71307dec29bf2770804d928e8ab61c7884a9",
+      "stock.py": "b6ba73c1fb244e3945a74d8c0f158e57583b8030631522b08719db36dfb23d9e"
+    },
+    "s9-py-transit-alerts": {
+      "notifier.py": "dc97a72d40b208f87f76aa4b0f670c843cec05ceabf33a81231ecaba8a101b8d",
+      "pyproject.toml": "c9dbc28610550e0719324b8b0ef08deef3f31ed8870e7a64ee2e9f802d34f01e",
+      "routes.py": "2ed2f14b3570b2d3c0b59a527d780c7c0c67ba9e7a750ec975dd4968d42c6799"
+    },
+    "s9-ts-course-planner": {
+      "package.json": "56ac2ad04dee694790feadb2f6dcd81c8989748ac9ed383caf32a8db7a98a6b2",
+      "src/courses.controller.ts": "cf02793dfff5700046c216855007386ad76efe46a7a82272f3216bac140875db",
+      "src/rules.ts": "ace9c692fe32dedb38d088424440a159b3682b88d163a57082cbbca6cabd16b1"
+    },
+    "s9-ts-metrics-aggregator": {
+      "package.json": "ec24b82fe5339891ee4261dba1533fb6b28f8da8ae3a17175575f0abe8b24163",
+      "src/report.ts": "287409570ee1eafb8aa2dc197d53d1451e8754151bd75264e545a3571c46df26",
+      "src/stats.ts": "0d6bdeb0f04fbcf316ee278fa56b0efdcfddd89c2ed9c57f573bcf5a75e4ee27"
+    },
+    "s9-ts-parcel-locker": {
+      "package.json": "48e24685fbc682dc15eb01a4e6b12af798cab52e55188f9e61f3901b8fc377e8",
+      "prisma/schema.prisma": "0b384dd29e79b5304e1857b28e6a8d8d1edda98d5adfcf54c0b74b613c3a6157",
+      "src/fees.ts": "50cdbac23bce8afe685b892f5d766ef2cf84e6b38df3a5430fd9fad64ff06481",
+      "src/routes/lockers.ts": "03e2e02fd86a520309ca95411cea5a5baadfda600c41dd336f159a3376165239",
+      "src/server.ts": "33d263cdfd424f814c229921b35f938300e87f220a61145add86f39c8d0c71c4"
+    }
+  },
+  "preserved_artifacts_sha256": {
+    "DATASET_REGISTRY_v1": "6443e48df0916d525d7ded25d159877e44496ad9145f3330c41c1ffa60283fc9",
+    "DATASET_REGISTRY_v2": "2588259e35106e8f087e2521ab240ca41a3c21955e8ecd6e1e0c4fcfde951fb9",
+    "DATASET_REGISTRY_v3": "0998dfdfc4f77e536744989be0c2c49b2d06778950f7d01b05a2829d378d77df",
+    "DATASET_REGISTRY_v4": "89af8db9d8b2ebdd79b8d914d26548eb07175ebe0748fb02c7b918a283715f1c",
+    "DATASET_REGISTRY_v5": "4f871008956cf45c767a6f6e156bb5a33e694006d9f65cf66168e6ad8ce89431",
+    "stage_11b6_SHA256SUMS": "8c9c8a9ce5b674752c6ea8d18094b1d066317abcb1456d0d7f0dcb0c211d7acc",
+    "stage_11b7_SHA256SUMS": "cb453c79fa2a104eec9e4d1ca101b0dc3354a4e1ec0ec918d9099f819d05e3a0",
+    "stage_11b8_SHA256SUMS": "515e9515708a1d2978c89dcb92fece914db269e049f4e07a3d475561e86e2527",
+    "B4_CONFIGURATION_MANIFEST": "1fb5aa83953a0b982fe6f9ff2da5b4255c4af527e7381cfd20689bec3550db99"
+  }
+}

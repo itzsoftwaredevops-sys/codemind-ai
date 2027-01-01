@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="460" viewBox="0 0 1080 460" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1080" height="460" fill="#FFFFFF"/>
+<rect x="0.0" y="0.0" width="1080.0" height="6.0" fill="#B8860B"/>
+<text x="42.0" y="40.0" font-size="21" font-weight="700" fill="#171717" text-anchor="start">Abstention F1 Comparison — B0 to B4 (Untouched S9, n = 80)</text>
+<text x="42.0" y="64.0" font-size="13" font-weight="400" fill="#5A5852" text-anchor="start">Hardened benchmark incl. 16 entity-anchored false-premise &amp; 15 pure unanswerable prompts</text>
+<line x1="42.0" y1="428.0" x2="1038.0" y2="428.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="42.0" y="448.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="start">B4 lifts Abstention F1 by +0.307 over B2 (0.582→0.889) and +0.673 over B0 (0.216→0.889).</text>
+<rect x="42.0" y="84.0" width="14.0" height="14.0" fill="#B8860B" stroke="#E2DFD7" stroke-width="1"/>
+<text x="62.0" y="96.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">Abstention F1</text>
+<rect x="84.0" y="118.0" width="954.0" height="266.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<line x1="84.0" y1="384.0" x2="1038.0" y2="384.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="388.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.000</text>
+<line x1="84.0" y1="330.8" x2="1038.0" y2="330.8" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="334.8" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.200</text>
+<line x1="84.0" y1="277.6" x2="1038.0" y2="277.6" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="281.6" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.400</text>
+<line x1="84.0" y1="224.4" x2="1038.0" y2="224.4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="228.4" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.600</text>
+<line x1="84.0" y1="171.2" x2="1038.0" y2="171.2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="175.2" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.800</text>
+<line x1="84.0" y1="118.0" x2="1038.0" y2="118.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="122.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">1.000</text>
+<rect x="150.4" y="326.5" width="58.0" height="57.5" fill="#B8860B"/>
+<text x="179.4" y="320.5" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.216</text>
+<text x="179.4" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B0 (11B.6)</text>
+<rect x="341.2" y="233.4" width="58.0" height="150.6" fill="#B8860B"/>
+<text x="370.2" y="227.4" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.566</text>
+<text x="370.2" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B1 (11B.7)</text>
+<rect x="532.0" y="229.2" width="58.0" height="154.8" fill="#B8860B"/>
+<text x="561.0" y="223.2" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.582</text>
+<text x="561.0" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B2 (11B.8)</text>
+<rect x="722.8" y="233.4" width="58.0" height="150.6" fill="#B8860B"/>
+<text x="751.8" y="227.4" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.566</text>
+<text x="751.8" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B3 (Lex 0.25)</text>
+<rect x="913.6" y="147.6" width="58.0" height="236.4" fill="#B8860B"/>
+<text x="942.6" y="141.6" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.889</text>
+<text x="942.6" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B4 (11B.9)</text>
+</svg>

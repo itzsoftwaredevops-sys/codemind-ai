@@ -328,3 +328,25 @@ This document records **only actually executed tests, linters, type checks, and 
 | Secret regex scan & `git diff --check` | `0` / `0` | `SECRET_HITS= []`, zero whitespace/conflict marker errors |
 
 > **Not Re-Run in Stage 11B.8:** Frontend TypeScript, ESLint, Next.js build, and Playwright E2E were not re-run because zero frontend files (`apps/web`, `packages/ui`, `packages/shared`) were modified. External LLMs (`EXT-4`), external SMTP (`EXT-2`), authenticated GitHub (`EXT-3b`), and cloud provisioning (`EXT-1`) remain `BLOCKED` / paused (**₦0** spent).
+
+---
+
+## Latest Run: Stage 11B.9 (Final Copilot Reliability `B4`, Reconciliation & Untouched `S9`)
+
+- **Date:** `2027-01-01` · **Branch:** `feat/stage-11b9-reliability-consolidation` (over `e2001553a150b0a34629256f325fed40321faa10`)
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`20` dirs, `29` files) |
+| `ruff check .` | `0` | `All checks passed!` |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 110 source files` |
+| `pytest tests -v` | `0` | **`108 passed, 1 skipped, 17 warnings in 251.27s (0:04:11)`** (`4/4` `test_stage11b9_copilot_b4.py`, `4/4` `test_stage11b8_copilot_reliability.py`, `5/5` `test_stage11b7_remediations.py`, `3/3` `test_dependency_safety_controls.py`, `2/2` `test_brand_assets_integrity.py`, `1/1` `test_process_restart_persistence.py`; `1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings) |
+| `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | `4/4 passed` (`2877 ms`) |
+| `pnpm install --frozen-lockfile` (`pnpm 12.31.0`) | `0` | Lockfile up to date, passed supply-chain policies |
+| `pnpm audit --prod --json` / `pnpm audit --json` | `0` / `0` | `{"info":0,"low":0,"moderate":0,"high":0,"critical":0}` (both) |
+| `KI-013` live PyPI/OSV recheck (`2027-01-01`) | `0` | `orjson==3.13.0` (`pypi_latest=3.13.0`, `8` OSV entries); `pillow==13.0.0` (`pypi_latest=13.0.0`, `1` OSV entry `GHSA-rr9w-vmjp-9cg9`) — unpatched; Option 1 expires `2027-01-30` |
+| `scripts/evaluate_stage_11b9.py` (`B0`–`B4`, `80` `S9` prompts) | `0` | `B4` Abst. F1 **`0.8889`**, Cov **`0.9184`**, FP **`13/16`**, Dec **`3/3`**, Meta **`6/8`**, Redund **`0`**; static regression `1.0000` (`8/8` EM) |
+| `scripts/generate_stage_11b9_charts.py` | `0` | `20` files (`10` SVG + `10` PNG); `SHA256SUMS.txt` (`26` files, `361b94e80e8434c10c83e28d38e8d9d9471b6c88635d284eb7abc7a12abcdedd`) |
+| Secret regex scan & `git diff --check` | `0` / `0` | `SECRET_HITS= []`, zero whitespace errors |
+
+> **Deferred to Hosted Linux CI:** Heavy local Next.js production build & Playwright Chromium E2E were deferred to fresh hosted GitHub Actions CI due to `~82 MB` free physical RAM on the Windows host (zero frontend files modified).

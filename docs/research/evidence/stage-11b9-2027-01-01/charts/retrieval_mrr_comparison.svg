@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="460" viewBox="0 0 1080 460" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1080" height="460" fill="#FFFFFF"/>
+<rect x="0.0" y="0.0" width="1080.0" height="6.0" fill="#B8860B"/>
+<text x="42.0" y="40.0" font-size="21" font-weight="700" fill="#171717" text-anchor="start">Retrieval MRR &amp; Recall@1 — B0 to B4 (Untouched S9)</text>
+<text x="42.0" y="64.0" font-size="13" font-weight="400" fill="#5A5852" text-anchor="start">49 prompts with non-empty expected_files across 8 untouched repositories</text>
+<line x1="42.0" y1="428.0" x2="1038.0" y2="428.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="42.0" y="448.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="start">B4 keeps B2 ranking (MRR 0.969, R@1 0.684) and beats B3 (MRR 0.939).</text>
+<rect x="42.0" y="84.0" width="14.0" height="14.0" fill="#1F2937" stroke="#E2DFD7" stroke-width="1"/>
+<text x="62.0" y="96.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">MRR</text>
+<rect x="98.8" y="84.0" width="14.0" height="14.0" fill="#0F766E" stroke="#E2DFD7" stroke-width="1"/>
+<text x="118.8" y="96.0" font-size="12" font-weight="400" fill="#171717" text-anchor="start">Recall@1</text>
+<rect x="84.0" y="118.0" width="954.0" height="266.0" fill="#F8F7F4" stroke="#E2DFD7" stroke-width="1"/>
+<line x1="84.0" y1="384.0" x2="1038.0" y2="384.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="388.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.000</text>
+<line x1="84.0" y1="330.8" x2="1038.0" y2="330.8" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="334.8" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.200</text>
+<line x1="84.0" y1="277.6" x2="1038.0" y2="277.6" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="281.6" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.400</text>
+<line x1="84.0" y1="224.4" x2="1038.0" y2="224.4" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="228.4" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.600</text>
+<line x1="84.0" y1="171.2" x2="1038.0" y2="171.2" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="175.2" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">0.800</text>
+<line x1="84.0" y1="118.0" x2="1038.0" y2="118.0" stroke="#E2DFD7" stroke-width="1"/>
+<text x="74.0" y="122.0" font-size="11" font-weight="400" fill="#5A5852" text-anchor="end">1.000</text>
+<rect x="118.9" y="123.4" width="58.0" height="260.6" fill="#1F2937"/>
+<text x="147.9" y="117.4" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.980</text>
+<rect x="181.9" y="196.5" width="58.0" height="187.5" fill="#0F766E"/>
+<text x="210.9" y="190.5" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.705</text>
+<text x="179.4" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B0 (11B.6)</text>
+<rect x="309.7" y="120.7" width="58.0" height="263.3" fill="#1F2937"/>
+<text x="338.7" y="114.7" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.990</text>
+<rect x="372.7" y="191.1" width="58.0" height="192.9" fill="#0F766E"/>
+<text x="401.7" y="185.1" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.725</text>
+<text x="370.2" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B1 (11B.7)</text>
+<rect x="500.5" y="126.1" width="58.0" height="257.9" fill="#1F2937"/>
+<text x="529.5" y="120.1" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.969</text>
+<rect x="563.5" y="201.9" width="58.0" height="182.1" fill="#0F766E"/>
+<text x="592.5" y="195.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.684</text>
+<text x="561.0" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B2 (11B.8)</text>
+<rect x="691.3" y="134.3" width="58.0" height="249.7" fill="#1F2937"/>
+<text x="720.3" y="128.3" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.939</text>
+<rect x="754.3" y="218.3" width="58.0" height="165.7" fill="#0F766E"/>
+<text x="783.3" y="212.3" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.623</text>
+<text x="751.8" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B3 (Lex 0.25)</text>
+<rect x="882.1" y="126.1" width="58.0" height="257.9" fill="#1F2937"/>
+<text x="911.1" y="120.1" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.969</text>
+<rect x="945.1" y="201.9" width="58.0" height="182.1" fill="#0F766E"/>
+<text x="974.1" y="195.9" font-size="10" font-weight="400" fill="#171717" text-anchor="middle">0.684</text>
+<text x="942.6" y="406.0" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">B4 (11B.9)</text>
+</svg>

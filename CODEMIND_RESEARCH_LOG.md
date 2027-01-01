@@ -87,3 +87,16 @@
   - `B3` (Lexical `0.25`): `MRR=0.9625`, `R@1=0.7292`, `Abst(P=0.9444 R=0.8500 F1=0.8947, 17/1/3/39)`, `Cov=0.9750`, `Cites=87`, `Redund=7`, `LatMed=0.70ms`.
 - **Static Regression (`S8` Micro):** `1.0000` P/R/F1 (`6/6` EM) across all `9` populated capabilities; `security_custom_rule` `0/0/0` (`6/6` EM clean control).
 - **Single-Author Semantic Review (`0` Independent Human Raters, `inter_rater_agreement: N/A`):** `29` `FULLY SUPPORTED`, `19` `NOT APPLICABLE`, `9` `PARTIALLY SUPPORTED`, `2` `INSUFFICIENT EVIDENCE` (`S8-TS-05` meta listing; `S8-SP-05` chunker decorator gap), `1` `UNSUPPORTED` (`S8-EB-08` entity-anchored false premise), `0` `CONTRADICTED`; `48/57` core supporting citations (`8` tangential caller context, `1` false-premise unsupported). Evidence: [`evidence/stage-11b8-2027-01-01/`](./docs/research/evidence/stage-11b8-2027-01-01/).
+
+## Stage 11B.9 — Scientific Reconciliation, `B4` Evaluation (`S9`) & Consolidation (`2027-01-01`)
+
+- **Integrity Audit (`scripts/reconcile_stage11b6_11b8_metrics.py`):** **`0` arithmetic discrepancies** vs committed Stage 11B.8 JSON. Caught prose-vs-JSON latency difference (committed `B2` median `46.11 ms` vs first-run prose `35.03 ms`) and target reconciliation gap (coverage `85%` vs original `90%`; unsupported claim rate denominator-sensitive). Separated citations (`57`) from atomic claims (`149`). See [`STAGE_11B_9_METRIC_RECONCILIATION.md`](./docs/research/STAGE_11B_9_METRIC_RECONCILIATION.md).
+- **Frozen `B4` vs `B0`–`B3` on `UNTOUCHED_HELD_OUT_S9` (`8` Fresh Repos, `80` Prompts, `zero_sha_overlap=True`, `₦0`):**
+  - `B0` (`bd3331e`): `MRR=0.9796`, `Abst F1=0.2162` (`4/2/27/47`), `Cov=0.9592`, `Cites=286` (`23` red.), `FP=0/16`, `Dec=3/3`, `Meta=6/8`.
+  - `B1` (`2200a3f`): `MRR=0.9898`, `Abst F1=0.5661` (`15/7/16/42`), `Cov=0.8571`, `Cites=128` (`14` red.), `FP=0/16`, `Dec=3/3`, `Meta=1/8`.
+  - `B2` (`6dc3e65`): `MRR=0.9694`, `Abst F1=0.5818` (`16/8/15/41`), `Cov=0.8367`, `Cites=84` (`0` red.), `FP=1/16`, `Dec=2/3`, `Meta=1/8`.
+  - `B3` (Lex `0.25`): `MRR=0.9388`, `Abst F1=0.5661` (`15/7/16/42`), `Cov=0.8571`, `Cites=112` (`13` red.), `FP=0/16`, `Dec=3/3`, `Meta=1/8`.
+  - **`B4` (Frozen 11B.9):** `MRR=0.9694`, **`Abst F1=0.8889` (`28/4/3/45`, `P=0.8750`, `R=0.9032`)**, **`Cov=0.9184`**, **`Cites=90` (`0` red.)**, **`FP=13/16`**, **`Dec=3/3`**, **`Meta=6/8`**, `ProvAcc=1.0000`, `Lat=46.59/131.46 ms`.
+- **Static Regression (`S9`):** `1.0000` F1 (`8/8` EM) on all `8` populated capabilities + clean security control `0/0/0` (`8/8` EM).
+- **Agent-Assisted Semantic Review (`0` Independent Human Raters, `inter_rater_agreement: N/A`):** `25` `FULLY SUPPORTED`, `28` `NOT APPLICABLE`, `20` `PARTIALLY SUPPORTED`, `4` `INSUFFICIENT EVIDENCE`, `3` `UNSUPPORTED`, `0` `CONTRADICTED`; `75/90` core cites (`0.8333`), `11` tangential, `4` FP; `152` atomic code/static claims (`4/152 = 0.0263` FP, `15/152 = 0.0987` non-core).
+- **Charts & Bundle:** `10` SVG + `10` PNG charts (`26` hashed files, `SHA256SUMS.txt`: `361b94e80e8434c10c83e28d38e8d9d9471b6c88635d284eb7abc7a12abcdedd`). Evidence: [`evidence/stage-11b9-2027-01-01/`](./docs/research/evidence/stage-11b9-2027-01-01/).
