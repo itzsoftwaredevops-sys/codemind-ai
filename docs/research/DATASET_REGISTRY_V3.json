@@ -1,0 +1,20 @@
+{
+  "schema_version": "3.0.0",
+  "updated_date": "2027-01-01",
+  "supersedes": "docs/research/DATASET_REGISTRY_V2.json (v1.0.0 and v2.0.0 preserved untouched)",
+  "migration_note": "Stage 11B.7 reclassifies the 3 Stage 11B.6 held-out repos as PREVIOUSLY_SEEN_DIAGNOSTIC (because they were inspected during KI-014/KI-015/KI-016 remediation) and adds 3 brand-new UNTOUCHED_HELD_OUT datasets evaluated strictly after remediation code freeze: two verified-MIT pinned public repositories (lukeed/clsx, vercel/ms) and one multi-language synthetic repo (untouched_ts_py_microgrid). real-public-backend-1 remains unannotated because GitHub API returned license=null.",
+  "leakage_policy": "UNTOUCHED_HELD_OUT datasets must share zero file SHA-256 digests, revisions, or source templates with DEVELOPMENT, VALIDATION, or PREVIOUSLY_SEEN_DIAGNOSTIC splits.",
+  "datasets": [
+    {"dataset_id": "dev-public-sample-ts", "dataset_split": "DEVELOPMENT", "license": "First-Party Fixture", "revision": "ecccc5723230e5d91c8ab9f8df2f6edc87b14bde", "file_count": 5, "notes": "Development reference"},
+    {"dataset_id": "val-py-fastapi-service", "dataset_split": "VALIDATION", "license": "First-Party Fixture", "revision": "manifest:py_fastapi_service.json", "file_count": 6, "notes": "Phase 9 validation"},
+    {"dataset_id": "val-ts-express-prisma", "dataset_split": "VALIDATION", "license": "First-Party Fixture", "revision": "manifest:ts_express_prisma.json", "file_count": 5, "notes": "Phase 9 validation"},
+    {"dataset_id": "val-js-mixed-controls", "dataset_split": "VALIDATION", "license": "First-Party Fixture", "revision": "manifest:js_mixed_controls.json", "file_count": 2, "notes": "Phase 9 validation"},
+    {"dataset_id": "heldout-py-clinical-ledger", "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC", "license": "First-Party Fixture", "revision": "stage11b6:heldout_py_clinical_ledger:v1", "file_count": 9, "notes": "Consumed in Stage 11B.7 KI-015 before/after check"},
+    {"dataset_id": "heldout-ts-logistics-hub", "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC", "license": "First-Party Fixture", "revision": "stage11b6:heldout_ts_logistics_hub:v1", "file_count": 6, "notes": "Consumed in Stage 11B.7 KI-014/KI-016 before/after check"},
+    {"dataset_id": "heldout-js-clean-control", "dataset_split": "PREVIOUSLY_SEEN_DIAGNOSTIC", "license": "First-Party Fixture", "revision": "stage11b6:heldout_js_clean_control:v1", "file_count": 4, "notes": "Consumed in Stage 11B.7 KI-015 before/after check"},
+    {"dataset_id": "untouched-public-clsx-mit", "dataset_split": "UNTOUCHED_HELD_OUT", "license": "MIT (verified from GitHub license file)", "revision": "925494cf31bcd97d3337aacd34e659e80cae7fe2", "source_url": "https://github.com/lukeed/clsx", "file_count": 4, "notes": "Pinned MIT subset (license, package.json, src/index.js, src/lite.js)"},
+    {"dataset_id": "untouched-public-ms-mit", "dataset_split": "UNTOUCHED_HELD_OUT", "license": "MIT (verified from GitHub LICENSE file)", "revision": "4ff48cec099f0514c3e9bbca18706c9c21122bfb", "source_url": "https://github.com/vercel/ms", "file_count": 4, "notes": "Pinned MIT subset (LICENSE, package.json, src/index.ts, src/index.test.ts)"},
+    {"dataset_id": "untouched-ts-py-microgrid", "dataset_split": "UNTOUCHED_HELD_OUT", "license": "First-Party Held-Out Fixture", "revision": "stage11b7:untouched_ts_py_microgrid:v1", "file_count": 7, "notes": "Fresh multi-language TS+Python untouched fixture"},
+    {"dataset_id": "real-public-backend-1", "dataset_split": "UNANNOTATED_CASE_STUDY", "license": null, "revision": "36dbce05c15f86e7ffd097d065f89277d4e7767c", "source_url": "https://github.com/itzsoftwaredevops-sys/Backend-1", "file_count": 171, "notes": "GitHub API returned license=null; retained as live-import case study only, NOT annotated for verified-license benchmark scoring"}
+  ]
+}

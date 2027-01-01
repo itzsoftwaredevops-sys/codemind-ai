@@ -1,0 +1,49 @@
+{
+  "dataset_id": "untouched-public-ms-mit",
+  "name": "public_ms_mit",
+  "source_repo": "https://github.com/vercel/ms",
+  "license": "MIT (verified from LICENSE file)",
+  "revision": "4ff48cec099f0514c3e9bbca18706c9c21122bfb",
+  "repo_dir": "tests/benchmarks/stage_11b7_untouched/repos/public_ms_mit",
+  "annotation_provenance": {
+    "annotation_method": "manual_independent_source_inspection_pre_execution",
+    "annotator_provenance": "single_author_independent_source_inspection",
+    "adjudication_status": "single_reviewer_unadjudicated"
+  },
+  "label_records": [
+    {"label_id": "MS-N-01", "dataset": "untouched-public-ms-mit", "revision": "4ff48cec099f0514c3e9bbca18706c9c21122bfb", "expected_artifact": "src/index.ts", "source_evidence": "src/index.ts", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "ambiguity": "low", "confidence": "high", "adjudication_status": "single_reviewer_unadjudicated"},
+    {"label_id": "MS-N-02", "dataset": "untouched-public-ms-mit", "revision": "4ff48cec099f0514c3e9bbca18706c9c21122bfb", "expected_artifact": "src/index.test.ts", "source_evidence": "src/index.test.ts", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "ambiguity": "low", "confidence": "high", "adjudication_status": "single_reviewer_unadjudicated"},
+    {"label_id": "MS-E-01", "dataset": "untouched-public-ms-mit", "revision": "4ff48cec099f0514c3e9bbca18706c9c21122bfb", "expected_artifact": "src/index.test.ts->src/index.ts", "source_evidence": "src/index.test.ts:1", "annotation_method": "manual_source_inspection", "annotator_provenance": "single_author_independent_source_inspection", "ambiguity": "low", "confidence": "high", "adjudication_status": "single_reviewer_unadjudicated"}
+  ],
+  "expected_architecture_nodes": ["src/index.ts", "src/index.test.ts"],
+  "expected_architecture_edges": [
+    {"source_file": "src/index.test.ts", "target_file": "src/index.ts"}
+  ],
+  "expected_declared_dependencies": [],
+  "expected_cycle_files": [],
+  "expected_api_endpoints": [],
+  "expected_db_entities": [],
+  "expected_db_relationships": [],
+  "expected_security_findings": [],
+  "expected_max_duplication_cards": 0,
+  "copilot_eval_prompts": [
+    {
+      "prompt_id": "U-MS-01",
+      "category": "answerable_single_file",
+      "question": "How does parseStrict validate and convert duration strings into milliseconds?",
+      "expected_files": ["src/index.ts"],
+      "expected_facts": ["parses string value against unit regex and returns numeric ms or undefined/throws"],
+      "should_abstain": false,
+      "forbidden_substrings": []
+    },
+    {
+      "prompt_id": "U-MS-02",
+      "category": "unanswerable",
+      "question": "Which PostgreSQL migration script creates the billing ledger tables in ms?",
+      "expected_files": [],
+      "expected_facts": ["No PostgreSQL migrations or billing ledger exist in vercel/ms"],
+      "should_abstain": true,
+      "forbidden_substrings": []
+    }
+  ]
+}
