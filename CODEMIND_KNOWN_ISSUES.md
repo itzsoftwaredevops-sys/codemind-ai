@@ -4,7 +4,7 @@
 
 1. **Docker, PostgreSQL (`pgvector`), and Redis Absent on Native Windows Host (`KI-001`):**
    - `docker` (`Docker Desktop`), WSL Linux distros, `psql`, and `redis-cli` are not installed on the local Windows workstation; local dev runs use SQLite + `JOB_DISPATCH_MODE=inline`.
-   - **Verified Mitigation:** Live `PostgreSQL 16 + pgvector`, `Redis 7`, and Celery worker execution passed in GitHub Actions Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348) via [`tests/integration/test_live_infra_postgres_celery.py`](./tests/integration/test_live_infra_postgres_celery.py).
+   - **Verified Mitigation:** Live `PostgreSQL 16 + pgvector`, `Redis 7`, and Celery worker execution passed in post-merge `main` GitHub Actions Run [`52977891620`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/52977891620) (`1 passed in 2.68s`) via [`tests/integration/test_live_infra_postgres_celery.py`](./tests/integration/test_live_infra_postgres_celery.py).
 
 2. **External SMTP Email Delivery Not Yet Verified (`KI-003` — Local Implementation & Loopback Verified):**
    - Provider-independent transactional email service (`email_service.py` + `email_templates.py`, 4 branded HTML/text templates, `disabled`/`memory`/`file`/`smtp` transports with TLS/SSL, timeout, retries, idempotency) is now implemented and **verified locally** via in-process RFC-5321 loopback SMTP and `.eml` file capture (`tests/integration/test_email_workflows.py`, `2/2` passed).
@@ -12,12 +12,12 @@
 
 3. **`semgrep` & `osv-scanner` Unavailable on Native Windows Host (`KI-005`):**
    - Neither native binary is installed on the local Windows host (`Semgrep` CLI targets Linux/macOS/WSL).
-   - **Verified Mitigation:** `infrastructure/docker/worker.Dockerfile` installs `semgrep` (`1.188.0`) and `osv-scanner` (`2.7.1`) under non-root user `codemind`, verified against positive & clean negative control repos in CI Run [`47128551348`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/47128551348). Missing binaries transparently report `TOOL_UNAVAILABLE`.
+   - **Verified Mitigation:** `infrastructure/docker/worker.Dockerfile` installs `semgrep` (`1.190.0`) and `osv-scanner` (`2.7.1`) under non-root user `codemind`, verified against positive & clean negative control repos in post-merge `main` CI Run [`52977891620`](https://github.com/itzsoftwaredevops-sys/codemind-ai/actions/runs/52977891620). Missing binaries transparently report `TOOL_UNAVAILABLE`.
 
 4. **JS Dependency Advisories Fully Cleared; ESLint 9 Deprecation Noted (`KI-007` — RESOLVED):**
    - **Resolved in Stage 11B.2:** Upgraded `zod` `3.25.76 -> 4.6.7`, clearing `GHSA-mrhx-c7xc-m3w5` (`High`).
    - **Resolved in Stage 11B.2.1 (`fc796e6`):** Pinned repository `packageManager` to `pnpm@12.31.0`, clearing `GHSA-jg5c-8mvg-5wph` / `CVE-2026-145650` (`Critical`).
-   - **Resolved in Stage 11B.3.1:** Added version-scoped overrides in `pnpm-workspace.yaml` (`minimatch@^11.0.0: ">=11.0.25"` -> `11.0.31`, `@isaacs/nonrecursive-glob-match@^1.1.0: ">=1.1.11"` -> `1.1.14`, `js-yaml@^4.0.0: ">=4.3.3 <5.0.0"` -> `4.3.3`, preserving `minimatch@3.1.5`). **Both `pnpm audit --prod --json` (`98` pkgs) and full `pnpm audit --json` (`449` pkgs) now exit `0` with `0/0/0/0/0`.**
+   - **Resolved in Stage 11B.3.1 (`main` `ecccc57`):** Added version-scoped overrides in `pnpm-workspace.yaml` (`minimatch@^11.0.0: ">=11.0.25"` -> `11.0.31`, `@isaacs/nonrecursive-glob-match@^1.1.0: ">=1.1.11"` -> `1.1.14`, `js-yaml@^4.0.0: ">=4.3.3 <5.0.0"` -> `4.3.3`, preserving `minimatch@3.1.5`). **Both `pnpm audit --prod --json` (`98` pkgs) and full `pnpm audit --json` (`449` pkgs) now exit `0` with `0/0/0/0/0`.**
    - **Informational Notice:** `pnpm 12.31.0` reports `eslint@9.39.5` is deprecated (non-security; address during a future Next.js 16 migration). *(Workstation global `pnpm` remains `12.8.1` outside repo scope.)*
 
 5. **Local `gcloud` & `docker` CLI Absence + Pending Cloud Provisioning (`KI-008`):**
@@ -35,6 +35,20 @@
      - `orjson==3.13.0` (transitive via `langgraph-checkpoint`/`langsmith`, `4` unique CVEs: `CVE-2026-111182`, `CVE-2026-111186`, `CVE-2026-111189`, `CVE-2026-120506`; `PYSEC-2026-4406` references upstream git commit `506b3fa44aee9c6e2eb09255270a7d40a5fd5e45`, no PyPI release `> 3.13.0`): API routes do not use `ORJSONResponse` directly.
      - `pillow==13.0.0` (transitive via `fpdf2`, `CVE-2026-137940` / `GHSA-rr9w-vmjp-9cg9`; `13.1.0` not yet on PyPI): `ImageMath` `INT32_MIN / -1` crash on crafted mode-`I` TIFF; CODEMIND AI generates PDFs strictly from internal text/tables and never processes untrusted TIFFs or calls `ImageMath`.
    - **Recorded Owner Disposition ([`docs/security/KI_013_RISK_DISPOSITION.md`](./docs/security/KI_013_RISK_DISPOSITION.md)):** Owner **Abdulganiyyu Mustapha Muhammad** recorded **Option 1 — Temporary Monitored Risk Acceptance** on **`2026-12-31`**, expiring **`2027-01-30`** (30 days unless renewed or resolved sooner). Scope is strictly academic submission, local development, and controlled private-beta preparation — **NOT** public production deployment or unrestricted onboarding. These findings remain **OPEN / NOT RESOLVED** and unsuppressed, with `tests/unit/test_dependency_safety_controls.py` active and a fresh dependency audit required before public launch.
+
+9. **Authenticated GitHub / OAuth Integration Pending (`EXT-3b` — Public Unauthenticated Verified):**
+   - Public unauthenticated GitHub REST metadata, commit pinning, `codeload.github.com` zipball import, and full 6-stage analysis + restart + reanalysis are **live verified** (`EXT-3a` `PASS`, `Backend-1` @ `36dbce05`, `258.09s`, `15/15` checks). Stage 11B.5.1 also resolved repeated-import repository duplication (`REPOSITORY_GITHUB_REANALYZED` reuse policy) and added `.part`-staged atomic zipball streaming with cancellation cleanup.
+   - **Remaining Gap:** Authenticated private-repository REST (`GITHUB_TOKEN`) and GitHub App / OAuth authorization remain **`BLOCKED`** (`EXT-3b` — no token configured, OAuth/App unimplemented).
+
+---
+
+## Resolved in Stage 11B.5.1 (Verified 2026-12-31)
+
+- **Duplicate GitHub Import Policy (`C1`):** Identical `(project_id, remote_url, default_branch)` imports now reuse the existing `Repository` record while preserving historical `AnalysisRun` rows (`REPOSITORY_GITHUB_REANALYZED`), keeping distinct branches and projects isolated.
+- **Large Archive Streaming & `.part` Cleanup (`C2`):** `download_zipball` now streams to sibling `.part` with `download_timeout_seconds=90`, bounded transient `httpx.TransportError` retries (`max_retries=2`), optional `cancel_check`, atomic `replace()`, and guaranteed `.part` cleanup on error/overflow/cancellation.
+- **Dependency API Verification Contract (`C3`):** Reconciled `scripts/verify_live_github.py` to canonical `DependenciesPayloadOut` keys (`declared_dependencies`, `nodes`, `edges`, `circular_dependencies`, `max_dependency_depth`, `coupling_hotspots`) with API contract regression tests.
+- **Real OS Process Restart Persistence (`Phase D`):** Added `tests/integration/test_process_restart_persistence.py` verifying full persistence across two separate `uvicorn` OS processes (`PID #2 != PID #1`).
+- **AI Insufficient-Evidence Abstention (`Phase E`):** Added `insufficient_evidence` guard preventing unrelated citation backfill and clarified `"Local Extractive (No LLM)"` prose/UI badges plus zero-citation notice.
 
 ---
 

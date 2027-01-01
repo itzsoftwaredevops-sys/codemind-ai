@@ -411,6 +411,7 @@ def build_provider_adapter(
     api_key: str | None,
     model_name: str | None = None,
     client: httpx.Client | None = None,
+    max_retries: int = 2,
 ) -> LLMProviderAdapter | None:
     """Instantiate a configured external provider adapter when key and provider are valid."""
     normalized = provider.strip().upper()
@@ -418,9 +419,24 @@ def build_provider_adapter(
     if not cleaned_key:
         return None
     if normalized == AIProviderName.GEMINI.value:
-        return GeminiProvider(api_key=cleaned_key, model_name=model_name, client=client)
+        return GeminiProvider(
+            api_key=cleaned_key,
+            model_name=model_name,
+            client=client,
+            max_retries=max_retries,
+        )
     if normalized == AIProviderName.CLAUDE.value:
-        return ClaudeProvider(api_key=cleaned_key, model_name=model_name, client=client)
+        return ClaudeProvider(
+            api_key=cleaned_key,
+            model_name=model_name,
+            client=client,
+            max_retries=max_retries,
+        )
     if normalized == AIProviderName.OPENAI.value:
-        return OpenAIProvider(api_key=cleaned_key, model_name=model_name, client=client)
+        return OpenAIProvider(
+            api_key=cleaned_key,
+            model_name=model_name,
+            client=client,
+            max_retries=max_retries,
+        )
     return None

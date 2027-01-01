@@ -2,9 +2,25 @@
 
 All notable changes across development phases are documented in this file.
 
-## [Unreleased — Stage 11B.3.1 Security, CI Modernization & Matrix Reconciliation] (`feat/codemind-ui-functional-parity`, 5 commits over `0580b2d`)
+## [Unreleased — Stage 11B.5.1 Integration Reliability, Process Restart & Research Readiness] (`feat/stage-11b5-integration-verification`, PR pending merge)
 
-### Added, Remediated & Updated (PR #1 Updated — No Merge / No Deploy, ₦0 Authorized)
+### Added, Hardened & Verified (Zero Merge / Zero Deploy, ₦0 Authorized)
+- **Preserved 6 Stage 11B.5 Commits:** `5e2b3a0`, `a36b9c8`, `eb9d9b3`, `c4798f9`, `3ff1272`, `de7364e`.
+- **GitHub Import Reliability (`C1`–`C3`):** Reuse existing `Repository` record on identical `(project_id, remote_url, branch)` import while preserving historical `AnalysisRun`s (`REPOSITORY_GITHUB_REANALYZED`); keep different branches/projects isolated; added `.part`-staged atomic zipball streaming with `download_timeout_seconds=90`, bounded transport retries, `cancel_check` cleanup; reconciled `verify_live_github.py` to canonical `DependenciesPayloadOut` keys with contract regression tests.
+- **Real OS Process Restart Persistence (`Phase D`):** Added `tests/integration/test_process_restart_persistence.py` spawning two distinct OS `uvicorn` processes (`PID #2 != PID #1`) verifying full persistence of repo, analysis, graphs, findings, reports, and multi-run history across clean shutdown/restart.
+- **AI Abstention & Transparency (`Phase E`):** Added `insufficient_evidence` detection preventing unrelated citation backfill in `copilot_agent.py`; clarified `"Local Extractive (No LLM)"` prose & UI badge plus zero-citation notice in `copilot/page.tsx`.
+- **Research Dataset & Rubric (`Phases F–G`):** Added `DATASET_REGISTRY.json` (`4` splits, `13` fields, zero leakage), `AI_REASONING_EVALUATION_RUBRIC.md` (`10` dimensions, `6` classes), blank `CITATION_REVIEW_WORKSHEET.csv`, and `GROUND_TRUTH_ANNOTATION_GUIDE.md` with automated schema tests.
+
+## [Stage 11B.5 — External Integration Verification & Research Eval Prep] (`5e2b3a0`..`de7364e`)
+
+### Added, Verified & Fixed (Local Uncommitted — Zero Push/Merge/Deploy, ₦0 Authorized)
+- **Live Public GitHub Verification (`EXT-3a`):** Added `scripts/verify_live_github.py` & `tests/integration/test_github_connector_verification.py`; added bounded transient transport retry (`max_retries=2` on `httpx.TransportError`, `45s` timeout) to `GitHubConnector`; verified real public REST + `codeload.github.com` zipball + 6-stage pipeline + restart + reanalysis on `https://github.com/itzsoftwaredevops-sys/Backend-1` @ `36dbce05` (`258.09s`, `15/15` checks, `overall_status: "PASS"`). See `docs/audit/GITHUB_LIVE_INTEGRATION_REPORT.md`.
+- **Opt-In Email & AI Harnesses (`EXT-2`, `EXT-4`):** Added `scripts/verify_external_smtp.py`, `scripts/verify_live_ai_provider.py`, `max_retries` propagation in `providers.py`/`copilot_agent.py`, honest `externalReady` & per-message `Local Grounded`/`External LLM` badges in `apps/web/src/app/analysis/[runId]/copilot/page.tsx`, `tests/unit/test_ai_provider_contracts.py`, `docs/audit/EXTERNAL_EMAIL_VERIFICATION_REPORT.md`, and `docs/audit/AI_PROVIDER_VERIFICATION_REPORT.md`.
+- **Integration Audit & Research Eval Prep:** Added `docs/audit/STAGE_11B_5_INTEGRATION_AUDIT.md` (19 integrations + 20 capabilities), `docs/research/RESEARCH_EVALUATION_FRAMEWORK.md`, `RESEARCH_DATASET_PLAN.md`, `RESEARCH_METRICS_SPECIFICATION.md`, `scripts/run_research_evaluation.py` (with explicit undefined-denominator handling), and `tests/unit/test_research_evaluation_metrics.py`. Reconciled `docs/ux/FUNCTIONAL_MATRIX.md` (`46` original `42/4` -> `47` expanded `43 PASS / 4 BLOCKED`).
+
+## [Merged — Stage 11B.3.1 & 11B.4] (`main` `ecccc5723230e5d91c8ab9f8df2f6edc87b14bde`, PR #1 Merged `2026-12-31`)
+
+### Merged & Verified (Post-Merge `main` CI Runs `52977891623` & `52977891620` — `5/5` Green, `0` Annotations, ₦0)
 - **PR #1 Linux CI Evidence Reconciled (`docs/audit/STAGE_11B_3_CI_EVIDENCE.md`):** Recorded verbatim Stage 11B.3 Runs `52916232372` & `52916232371` (`0580b2d` / synthetic merge `8e1595f`): closed `F10-b` (`Semgrep 1.190.0` + `OSV-Scanner 2.7.1`) and `F14-c` (`PostgreSQL 16 + pgvector`, `Redis 7`, Celery, `1 passed, 0 skipped`) in `docs/ux/FUNCTIONAL_MATRIX.md` (**`46` rows: `42 PASS`, `4 BLOCKED`**).
 - **JS Dev-Only Advisories Cleared (`KI-007`):** Added version-scoped overrides in `pnpm-workspace.yaml` (`minimatch@^11.0.0: ">=11.0.25"` -> `11.0.31`, `@isaacs/nonrecursive-glob-match@^1.1.0: ">=1.1.11"` -> `1.1.14`, `js-yaml@^4.0.0: ">=4.3.3 <5.0.0"` -> `4.3.3`, preserving `minimatch@3.1.5`). Both `pnpm audit --prod --json` and full `pnpm audit --json` now exit `0` with **`0/0/0/0/0`**.
 - **Python `108/108` Audit & `KI-013` Option 1 Disposition:** Demonstrated `packaging==26.4` omission inside `pip-audit 2.10.1` (`audit_venv_packaging==26.4`), verified `packaging==26.4` directly via `api.osv.dev` (`0` advisories), confirmed `orjson==3.13.0` & `pillow==13.0.0` remain latest on PyPI with no published fix yet, added `tests/unit/test_dependency_safety_controls.py`, and recorded Owner Abdulganiyyu Mustapha Muhammad's **Option 1 — Temporary Monitored Risk Acceptance** (`2026-12-31`, expires `2027-01-30`, academic/local/controlled private-beta scope only; `KI-013` remains open & monitored) in `docs/security/KI_013_RISK_DISPOSITION.md`.

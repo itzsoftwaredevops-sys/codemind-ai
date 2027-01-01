@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 from urllib.parse import quote, urljoin, urlparse
 
 import httpx
@@ -122,11 +124,15 @@ class GitHubConnector:
         *,
         token: str | None = None,
         transport: httpx.BaseTransport | None = None,
-        timeout_seconds: float = 30.0,
+        timeout_seconds: float = 45.0,
+        download_timeout_seconds: float = 90.0,
+        max_retries: int = 2,
     ) -> None:
         self._token = token.strip() if token and token.strip() else None
         self._transport = transport
         self._timeout = timeout_seconds
+        self._download_timeout = download_timeout_seconds
+        self._max_retries = max(0, max_retries)
 
     def _headers(self) -> dict[str, str]:
         headers = {
@@ -156,11 +162,11 @@ class GitHubConnector:
                 f"Blocked redirect outside allowlisted GitHub domains: {host or 'unknown'}.",
             )
 
-    def _client(self) -> httpx.Client:
+    def _client(self, *, timeout_override: float | None = None) -> httpx.Client:
         return httpx.Client(
             base_url=self.BASE_URL,
             headers=self._headers(),
-            timeout=self._timeout,
+            timeout=timeout_override if timeout_override is not None else self._timeout,
             follow_redirects=True,
             event_hooks={"response": [self._validate_redirect_response]},
             transport=self._transport,
@@ -183,19 +189,41 @@ class GitHubConnector:
                 f"GitHub API returned status {resp.status_code}.",
             )
 
+    def _get_json(
+        self,
+        path: str,
+        *,
+        owner: str,
+        repo: str,
+        error_message: str,
+        params: dict[str, Any] | None = None,
+    ) -> Any:
+        """Execute a GET JSON request with bounded retry on transient transport failures."""
+        total_attempts = self._max_retries + 1
+        last_exc: httpx.HTTPError | None = None
+        for attempt in range(total_attempts):
+            try:
+                with self._client() as client:
+                    resp = client.get(path, params=params)
+                    self._handle_error_response(resp, owner, repo)
+                    return resp.json()
+            except httpx.TransportError as exc:
+                last_exc = exc
+                if attempt + 1 < total_attempts:
+                    continue
+            except httpx.HTTPError as exc:
+                raise GitHubConnectorError("GITHUB_NETWORK_ERROR", error_message) from exc
+        raise GitHubConnectorError("GITHUB_NETWORK_ERROR", error_message) from last_exc
+
     def fetch_repository(self, repo_url_or_slug: str) -> GitHubRepoMetadata:
         """Fetch repository metadata and default branch."""
         owner, repo = parse_github_target(repo_url_or_slug)
-        try:
-            with self._client() as client:
-                resp = client.get(f"/repos/{owner}/{repo}")
-                self._handle_error_response(resp, owner, repo)
-                data = resp.json()
-        except httpx.HTTPError as exc:
-            raise GitHubConnectorError(
-                "GITHUB_NETWORK_ERROR",
-                "Unable to connect to GitHub API.",
-            ) from exc
+        data = self._get_json(
+            f"/repos/{owner}/{repo}",
+            owner=owner,
+            repo=repo,
+            error_message="Unable to connect to GitHub API.",
+        )
 
         return GitHubRepoMetadata(
             owner=owner,
@@ -212,16 +240,13 @@ class GitHubConnector:
     def list_branches(self, repo_url_or_slug: str) -> list[GitHubBranchInfo]:
         """List branches for a GitHub repository."""
         owner, repo = parse_github_target(repo_url_or_slug)
-        try:
-            with self._client() as client:
-                resp = client.get(f"/repos/{owner}/{repo}/branches", params={"per_page": 50})
-                self._handle_error_response(resp, owner, repo)
-                items = resp.json()
-        except httpx.HTTPError as exc:
-            raise GitHubConnectorError(
-                "GITHUB_NETWORK_ERROR",
-                "Unable to fetch branches from GitHub API.",
-            ) from exc
+        items = self._get_json(
+            f"/repos/{owner}/{repo}/branches",
+            owner=owner,
+            repo=repo,
+            params={"per_page": 50},
+            error_message="Unable to fetch branches from GitHub API.",
+        )
 
         branches: list[GitHubBranchInfo] = []
         if isinstance(items, list):
@@ -237,16 +262,12 @@ class GitHubConnector:
         owner, repo = parse_github_target(repo_url_or_slug)
         clean_ref = validate_github_ref(ref)
         quoted_ref = quote(clean_ref, safe="/")
-        try:
-            with self._client() as client:
-                resp = client.get(f"/repos/{owner}/{repo}/commits/{quoted_ref}")
-                self._handle_error_response(resp, owner, repo)
-                data = resp.json()
-        except httpx.HTTPError as exc:
-            raise GitHubConnectorError(
-                "GITHUB_NETWORK_ERROR",
-                "Unable to fetch commit metadata from GitHub API.",
-            ) from exc
+        data = self._get_json(
+            f"/repos/{owner}/{repo}/commits/{quoted_ref}",
+            owner=owner,
+            repo=repo,
+            error_message="Unable to fetch commit metadata from GitHub API.",
+        )
 
         commit_block = data.get("commit", {}) if isinstance(data, dict) else {}
         author_block = commit_block.get("author", {}) if isinstance(commit_block, dict) else {}
@@ -266,29 +287,63 @@ class GitHubConnector:
         dest_zip: Path,
         *,
         max_bytes: int = 100 * 1024 * 1024,
+        cancel_check: Callable[[], bool] | None = None,
     ) -> Path:
-        """Stream repository zipball safely to dest_zip while enforcing max_bytes."""
+        """Stream repository zipball safely via .part staging with bounded retries and cleanup."""
         owner, repo = parse_github_target(repo_url_or_slug)
         clean_ref = validate_github_ref(ref)
         quoted_ref = quote(clean_ref, safe="/")
         dest_zip.parent.mkdir(parents=True, exist_ok=True)
-        written = 0
-        try:
-            with self._client() as client:
-                with client.stream("GET", f"/repos/{owner}/{repo}/zipball/{quoted_ref}") as resp:
-                    self._handle_error_response(resp, owner, repo)
-                    with dest_zip.open("wb") as fh:
-                        for chunk in resp.iter_bytes(chunk_size=65_536):
-                            written += len(chunk)
-                            if written > max_bytes:
-                                raise GitHubConnectorError(
-                                    "ARCHIVE_TOO_LARGE",
-                                    "GitHub archive exceeds maximum allowed upload size.",
-                                )
-                            fh.write(chunk)
-        except httpx.HTTPError as exc:
-            raise GitHubConnectorError(
-                "GITHUB_NETWORK_ERROR",
-                "Unable to download repository archive from GitHub.",
-            ) from exc
-        return dest_zip
+        part_path = dest_zip.with_name(f"{dest_zip.name}.part")
+        total_attempts = self._max_retries + 1
+        last_exc: httpx.HTTPError | None = None
+
+        for attempt in range(total_attempts):
+            written = 0
+            part_path.unlink(missing_ok=True)
+            try:
+                if cancel_check is not None and cancel_check():
+                    raise GitHubConnectorError(
+                        "GITHUB_DOWNLOAD_CANCELLED",
+                        "GitHub archive download was cancelled.",
+                    )
+                with self._client(timeout_override=self._download_timeout) as client:
+                    zip_url = f"/repos/{owner}/{repo}/zipball/{quoted_ref}"
+                    with client.stream("GET", zip_url) as resp:
+                        self._handle_error_response(resp, owner, repo)
+                        with part_path.open("wb") as fh:
+                            for chunk in resp.iter_bytes(chunk_size=65_536):
+                                if cancel_check is not None and cancel_check():
+                                    raise GitHubConnectorError(
+                                        "GITHUB_DOWNLOAD_CANCELLED",
+                                        "GitHub archive download was cancelled.",
+                                    )
+                                written += len(chunk)
+                                if written > max_bytes:
+                                    raise GitHubConnectorError(
+                                        "ARCHIVE_TOO_LARGE",
+                                        "GitHub archive exceeds maximum allowed upload size.",
+                                    )
+                                fh.write(chunk)
+                part_path.replace(dest_zip)
+                return dest_zip
+            except GitHubConnectorError:
+                part_path.unlink(missing_ok=True)
+                raise
+            except httpx.TransportError as exc:
+                part_path.unlink(missing_ok=True)
+                last_exc = exc
+                if attempt + 1 < total_attempts:
+                    continue
+            except httpx.HTTPError as exc:
+                part_path.unlink(missing_ok=True)
+                raise GitHubConnectorError(
+                    "GITHUB_NETWORK_ERROR",
+                    "Unable to download repository archive from GitHub.",
+                ) from exc
+
+        part_path.unlink(missing_ok=True)
+        raise GitHubConnectorError(
+            "GITHUB_NETWORK_ERROR",
+            "Unable to download repository archive from GitHub.",
+        ) from last_exc

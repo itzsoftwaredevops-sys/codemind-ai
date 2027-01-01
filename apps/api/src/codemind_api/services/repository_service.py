@@ -408,16 +408,32 @@ def connect_github_repository(
         ) from exc
 
     selected_branch = (payload.branch or meta.default_branch).strip()
-    repo = Repository(
-        workspace_id=project.workspace_id,
-        project_id=project.id,
-        source_type=RepositorySourceType.GITHUB.value,
-        name=(payload.name or meta.full_name).strip()[:200],
-        remote_url=meta.html_url,
-        default_branch=selected_branch,
-        visibility="PRIVATE" if meta.is_private else "PUBLIC",
+    existing_repo = (
+        db.query(Repository)
+        .filter(
+            Repository.project_id == project.id,
+            Repository.source_type == RepositorySourceType.GITHUB.value,
+            Repository.remote_url == meta.html_url,
+            Repository.default_branch == selected_branch,
+        )
+        .order_by(Repository.created_at.asc())
+        .first()
     )
-    db.add(repo)
+    reused_existing = existing_repo is not None
+    if existing_repo is not None:
+        repo = existing_repo
+        repo.visibility = "PRIVATE" if meta.is_private else "PUBLIC"
+    else:
+        repo = Repository(
+            workspace_id=project.workspace_id,
+            project_id=project.id,
+            source_type=RepositorySourceType.GITHUB.value,
+            name=(payload.name or meta.full_name).strip()[:200],
+            remote_url=meta.html_url,
+            default_branch=selected_branch,
+            visibility="PRIVATE" if meta.is_private else "PUBLIC",
+        )
+        db.add(repo)
     db.flush()
 
     run = AnalysisRun(
@@ -441,13 +457,21 @@ def connect_github_repository(
 
     record_audit_event(
         db,
-        action="REPOSITORY_GITHUB_CONNECTED",
+        action=(
+            "REPOSITORY_GITHUB_REANALYZED"
+            if reused_existing
+            else "REPOSITORY_GITHUB_CONNECTED"
+        ),
         resource_type="repository",
         resource_id=str(repo.id),
         workspace_id=project.workspace_id,
         actor_user_id=user.id,
         ip_address=ip_address,
-        details={"remote_url": meta.html_url, "branch": selected_branch},
+        details={
+            "remote_url": meta.html_url,
+            "branch": selected_branch,
+            "reused_existing_repository": reused_existing,
+        },
     )
     db.commit()
 
