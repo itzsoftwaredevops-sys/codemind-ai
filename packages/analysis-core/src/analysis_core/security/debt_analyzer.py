@@ -126,8 +126,10 @@ def build_technical_debt_register(
                 )
             )
 
-    # 5. Duplication blocks
-    for dup in static_result.quality_analysis.duplications[:20]:
+    # 5. Duplication blocks (contiguous merged spans)
+    from analysis_core.static_analysis.metrics_analyzer import merge_duplication_blocks
+
+    for dup in merge_duplication_blocks(static_result.quality_analysis.duplications)[:20]:
         items.append(
             TechnicalDebtRecord(
                 category="DUPLICATION",

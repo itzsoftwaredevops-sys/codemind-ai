@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from analysis_core.recommendations.models import RefactoringRecommendationRecord
 from analysis_core.security.models import FindingSeverity, NormalizedSecurityFinding
+from analysis_core.static_analysis.metrics_analyzer import merge_duplication_blocks
 from analysis_core.static_analysis.pipeline import StaticAnalysisResult
 
 _SEC_PRIORITY: dict[FindingSeverity, int] = {
@@ -157,8 +158,9 @@ def generate_refactoring_recommendations(
                 )
             )
 
-    # 4. Exact code duplication elimination
-    for block in static_result.quality_analysis.duplications[:15]:
+    # 4. Exact code duplication elimination (merged contiguous spans)
+    merged_dups = merge_duplication_blocks(static_result.quality_analysis.duplications)
+    for block in merged_dups[:15]:
         key = ("DUPLICATION", block.file_a, block.line_a)
         if key in seen_keys:
             continue
