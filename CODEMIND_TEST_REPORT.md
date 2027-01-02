@@ -392,3 +392,5 @@ This document records **only actually executed tests, linters, type checks, and 
 | `B5` freeze & secret/protected-path scan | `0` | `B5_FREEZE_MATCH: 6/6`, `S11_EVIDENCE_MATCH: 24/24`, `PROTECTED_TOUCHED: []`, `SECRET_HITS: []`, `DIFF_CHECK=0` |
 
 > **Deferred to Hosted Linux CI:** Heavy local `next build`, Playwright Chromium E2E, production smoke, responsive verification, and Windows portable build were not run locally because Windows free RAM measured **`85.2 MB`** (`FREE_RAM_MB=85.2`). Zero frontend files were modified. Full Linux CI verification runs automatically on the new Stage 11B.11 Pull Request.
+>
+> **Post-Evaluation `B5.1` CI Fix:** PR #5 Run `53259599698` caught a Playwright E2E regression on `"Which endpoints and database models exist in this repository?"` (`Job 164935757288`). Fixed narrowly in `B5.1` (`embeddings.py`, `copilot_agent.py`, `test_stage11b11_b5_copilot.py`) while keeping `B5_CONFIGURATION_MANIFEST.json` and `evidence/stage-11b11-2027-01-02/` completely untouched.

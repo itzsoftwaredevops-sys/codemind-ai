@@ -301,3 +301,46 @@ def test_metadata_query_prioritizes_entrypoints_over_dotfiles_and_examples() -> 
         )
     )
     assert any(c.file_path.startswith(".") for c in dot_out.citations)
+
+
+def test_structural_endpoint_and_model_listing_routes_to_metadata() -> None:
+    bounds = {"src/app.py": 40, "src/models.py": 30}
+    chunks = [
+        _chunk(
+            "src/app.py", 1, 20, "@app.get('/items')\ndef list_items(): return []", "list_items"
+        ),
+        _chunk("src/models.py", 1, 20, "class Item:\n    id = 1", "Item"),
+    ]
+    out = run_copilot_agent(
+        CopilotAgentInput(
+            question="Which endpoints and database models exist in this repository?",
+            project_name="demo",
+            chunks=chunks,
+            file_line_bounds=bounds,
+            structural_context={
+                "languages": ["Python"],
+                "api_endpoints": [{"http_method": "GET", "route_path": "/items"}],
+                "database_entities": [{"table_name": "items"}],
+            },
+            allow_code_egress=False,
+        )
+    )
+    assert out.query_intent == "REPO_METADATA"
+    assert out.response_state == "ANSWERED"
+    assert len(out.citations) >= 1
+    assert "GET /items" in out.content
+    assert "items" in out.content
+
+    # False-premise query naming absent external tech must STILL abstain
+    fp_out = run_copilot_agent(
+        CopilotAgentInput(
+            question="Which PostgreSQL Prisma schema stores active browser sessions?",
+            project_name="demo",
+            chunks=chunks,
+            file_line_bounds=bounds,
+            structural_context={"languages": ["Python"]},
+            allow_code_egress=False,
+        )
+    )
+    assert fp_out.evidence_state == "INSUFFICIENT_EVIDENCE"
+    assert fp_out.citations == []

@@ -425,6 +425,14 @@ def _build_metadata_response(
         lines.append("- Detected languages: " + ", ".join(langs))
     if entry_points:
         lines.append("- Candidate entry points: " + ", ".join(f"`{ep}`" for ep in entry_points[:8]))
+    endpoints = inp.structural_context.get("api_endpoints") or []
+    if endpoints:
+        ep_labels = [f"{e.get('http_method')} {e.get('route_path')}" for e in endpoints[:5]]
+        lines.append(f"- API routes ({len(endpoints)} total): " + ", ".join(ep_labels))
+    entities = inp.structural_context.get("database_entities") or []
+    if entities:
+        tbl_labels = [str(e.get("table_name")) for e in entities[:6]]
+        lines.append(f"- Database tables ({len(entities)} total): " + ", ".join(tbl_labels))
 
     cites = [
         {

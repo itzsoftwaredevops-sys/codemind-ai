@@ -53,6 +53,8 @@ _ENGLISH_STOP_WORDS: frozenset[str] = frozenset(
         "the",
         "and",
         "for",
+        "exist",
+        "exists",
         "how",
         "does",
         "what",
@@ -577,8 +579,10 @@ _REPO_LISTING_PHRASE_RE = re.compile(
     r"(?i)\b("
     r"list\s+(?:the\s+|all\s+)?(?:source\s+|example\s+|dot)?(?:files?|dotfiles?|modules|directories|folders|languages|entry\s*points)"
     r"|(?:repository|repo|project|directory|folder|dotfile)\s+(?:structure|layout|files|contents|overview|modules|languages)"
-    r"|what\s+(?:files|languages|modules|entry\s*points|directories|folders)\s+(?:are|exist|does)"
-    r"|which\s+(?:languages|files|modules|entry\s*points)\s+(?:are|exist|does)"
+    r"|what\s+(?:files|languages|modules|entry\s*points|directories|folders|(?:api\s+)?endpoints|routes|(?:database\s+)?models|tables)\s+(?:are|exist|does)"
+    r"|which\s+(?:languages|files|modules|entry\s*points|(?:api\s+)?endpoints|routes|(?:database\s+)?models|tables)"
+    r"(?:\s+and\s+(?:(?:api\s+)?endpoints|routes|(?:database\s+)?models|tables))?\s+(?:are|exist|does)"
+    r"|list\s+(?:the\s+|all\s+)?(?:api\s+)?(?:endpoints|routes|(?:database\s+)?models|tables)"
     r"|where\s+are\s+(?:the\s+)?(?:source\s+)?(?:files|modules|entry\s*points)\s+located"
     r"|supported\s+languages"
     r"|entry\s*points?"

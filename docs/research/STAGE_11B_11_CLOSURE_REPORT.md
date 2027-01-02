@@ -24,3 +24,9 @@
 
 - **PR Policy:** Open one PR targeting `main` from `feat/stage-11b11-real-world-grounding`. Do **NOT** merge automatically.
 - **Next Actions:** Review fresh PR CI results, review PR diff & limitations, submit FUD study package to academic supervisor before any participant contact, and reassess `KI-013` before **`2027-01-30`**.
+
+## Post-CI `B5.1` Structural Listing Fix (Frozen `B5` Evidence Preserved Untouched)
+
+- PR #5 CI Run `53259599698` (`8c9e4d5`) passed `Backend`, `Frontend`, and both `Infra & Scanner` jobs (`53259599656`, `4/5` total) and caught a genuine product regression in `Production Smoke & Playwright E2E` (`164935757288`): `"Which endpoints and database models exist in this repository?"` was classified as `CODE_BEHAVIOR` and abstained (`non_generic_concepts=['database', 'exist']`).
+- **Narrowly Scoped Fix (`B5.1`):** Added `"exist"`/`"exists"` to `_ENGLISH_STOP_WORDS`, extended `_REPO_LISTING_PHRASE_RE` for general structural endpoint/route/model/table listings (only when `not has_specific_code_premise`), and surfaced persisted `api_endpoints`/`database_entities` summary bullets inside `_build_metadata_response`.
+- **Scientific Integrity:** Frozen `B5_CONFIGURATION_MANIFEST.json` (`555e4ef55482bd7d82a92e5d52554bac792a9bfcbbe3ec32f6427c1ecab45cec`) and the `stage-11b11-2027-01-02/` evidence bundle (`5c1e8f69...`) remain **100% untouched**; the Stage 11B.11 8-repo evaluation reflects frozen `B5` (`41f8b5c`).
