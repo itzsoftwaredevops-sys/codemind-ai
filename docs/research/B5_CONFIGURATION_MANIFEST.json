@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "system_id": "B5_stage11b11_frozen",
+  "frozen_date": "2027-01-02",
+  "branch": "feat/stage-11b11-real-world-grounding",
+  "base_commit_before_stage11b11": "191adc6dba4bae9100e7b5760c4c935d144324eb",
+  "prior_baselines": {
+    "B0_commit": "bd3331e899ffc256d7f2a0ff97795757bd11763e",
+    "B1_commit": "2200a3f",
+    "B2_commit": "6dc3e658825c369aee042d397733e6258d2b9ccf",
+    "B3_baseline": "simple_lexical_0.25",
+    "B4_commit": "28a4fbb73c57deec3553fb0d751d58ea400a51ff"
+  },
+  "frozen_b5_constants": {
+    "MIN_CHUNK_CITATION_SCORE": 0.16,
+    "MIN_EVIDENCE_SCORE": 0.2,
+    "SECONDARY_SCORE_RATIO": 0.55,
+    "PARTIAL_COVERAGE_THRESHOLD": 0.4,
+    "BM25_K1": 1.2,
+    "BM25_B": 0.75,
+    "blend_weights": {
+      "cosine": 0.35,
+      "bm25": 0.25,
+      "substantive_overlap": 0.2,
+      "idf_recall": 0.2
+    },
+    "path_boost": {
+      "default": 0.12,
+      "exact_path_ref": 0.14
+    }
+  },
+  "source_type_weights": {
+    "RUNTIME_BEHAVIOR": {
+      "IMPLEMENTATION": 1.0,
+      "CONFIG": 0.88,
+      "TEST": 0.72,
+      "MANIFEST": 0.65,
+      "DOCS": 0.62,
+      "EXAMPLE": 0.58,
+      "HISTORICAL": 0.5,
+      "GENERATED": 0.45
+    },
+    "CONFIGURATION": {
+      "CONFIG": 1.08,
+      "MANIFEST": 0.95,
+      "IMPLEMENTATION": 0.9,
+      "DOCS": 0.75,
+      "TEST": 0.6,
+      "EXAMPLE": 0.55,
+      "HISTORICAL": 0.48,
+      "GENERATED": 0.45
+    },
+    "DOCUMENTATION": {
+      "DOCS": 1.08,
+      "IMPLEMENTATION": 0.88,
+      "EXAMPLE": 0.82,
+      "MANIFEST": 0.75,
+      "CONFIG": 0.7,
+      "TEST": 0.6,
+      "HISTORICAL": 0.65,
+      "GENERATED": 0.45
+    },
+    "DEPENDENCY_MANIFEST": {
+      "MANIFEST": 1.12,
+      "CONFIG": 0.85,
+      "IMPLEMENTATION": 0.8,
+      "DOCS": 0.7,
+      "TEST": 0.55,
+      "EXAMPLE": 0.5,
+      "HISTORICAL": 0.45,
+      "GENERATED": 0.45
+    },
+    "TESTING": {
+      "TEST": 1.08,
+      "IMPLEMENTATION": 0.9,
+      "CONFIG": 0.72,
+      "DOCS": 0.62,
+      "EXAMPLE": 0.62,
+      "MANIFEST": 0.55,
+      "HISTORICAL": 0.45,
+      "GENERATED": 0.4
+    }
+  },
+  "evidence_eligibility_policy": {
+    "exact_only_tech_nouns": true,
+    "generic_terms_blacklisted": false,
+    "runtime_scope_excludes": [
+      "DOCS",
+      "HISTORICAL",
+      "EXAMPLE",
+      "TEST",
+      "CI_CONFIG"
+    ],
+    "false_premise_triggers": [
+      "len(unmatched_tech) >= 2",
+      "len(unmatched_tech) >= 1 and len(unmatched_non_generic) >= 2 and len(matched_non_generic) <= 1",
+      "len(non_generic_concepts) >= 2 and len(matched_non_generic) == 0",
+      "unmatched_tech_docs_only and query_aspect == RUNTIME_BEHAVIOR",
+      "unmatched_known_tech and query_aspect == RUNTIME_BEHAVIOR"
+    ],
+    "compound_partial_exception": "has_compound_conjunction and len(unmatched_tech)==1 and not unmatched_tech_docs_only and len(matched_non_generic)>=1 and len(selected_chunks)>=1"
+  },
+  "acceptance_targets": {
+    "abstention_recall_gte": 0.85,
+    "abstention_precision_gte": 0.85,
+    "answer_coverage_gte": 0.9,
+    "structural_citation_validity_eq": 1.0,
+    "false_premise_rejection_gte": 0.85,
+    "unsupported_factual_claim_rate_lte": 0.1,
+    "redundant_filler_citations_eq": 0,
+    "provider_attribution_accuracy_eq": 1.0
+  },
+  "consumed_diagnostic_stage11b10_result": {
+    "dataset_label": "CONSUMED_DIAGNOSTIC",
+    "repos": 5,
+    "prompts": 22,
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "tn": 12,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "flask_realworld_deps": {
+      "before": 0,
+      "after": 45,
+      "direct": 16,
+      "dev": 4,
+      "transitive": 25
+    },
+    "note": "CONSUMED DIAGNOSTIC ONLY \u2014 NOT untouched evaluation evidence."
+  },
+  "frozen_source_sha256s": {
+    "packages/ai-core/src/ai_core/embeddings.py": "04315a42b89348818c1daa8d4b7e23c779201ed8198153665736b8fb373cfc18",
+    "packages/ai-core/src/ai_core/copilot_agent.py": "60a3a64753d54da6dc147c7e4f318f7d5bfe428c6d44cbe703c0cb9e41b07e2a",
+    "packages/analysis-core/src/analysis_core/ingestion/indexer.py": "637a3a18d78f582038850b34c503984f8b37db174941c0a3adb9ab3fd76e9ac5",
+    "packages/analysis-core/src/analysis_core/static_analysis/dependency_analyzer.py": "fdebb3afe7534c3cbb6b45c79fd63a5730962fac97ac971c991aec5870a0b39b",
+    "packages/analysis-core/src/analysis_core/static_analysis/entrypoint_analyzer.py": "d6a0e4a22dacbf252b6aab9f68844dee1583b801d875851c95038e71191ba6ff",
+    "packages/analysis-core/src/analysis_core/static_analysis/pipeline.py": "ad4cedd354f30d2bbf6b26b64516a70cf60da1aad870fe2e7fd100da96ac9a9f"
+  }
+}

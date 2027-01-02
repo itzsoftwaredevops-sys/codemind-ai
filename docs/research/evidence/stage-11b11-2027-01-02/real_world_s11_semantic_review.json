@@ -1,0 +1,33 @@
+{
+  "timestamp_utc": "2027-01-02T06:14:23.577817+00:00",
+  "review_method": "AGENT_ASSISTED_DETERMINISTIC_CHECK",
+  "human_raters": 0,
+  "inter_rater_agreement": "N/A",
+  "note": "No independent human reviewer scores were fabricated. Automated structural citation checks and premise-rejection phrase checks are reported separately from future human study review.",
+  "b4_atomic_claims": {
+    "supported": 240,
+    "total": 265,
+    "unsupported": 25,
+    "unsupported_rate": 0.0943,
+    "review_method": "AGENT_ASSISTED_DETERMINISTIC_CHECK",
+    "human_raters": 0,
+    "inter_rater_agreement": "N/A"
+  },
+  "b5_atomic_claims": {
+    "supported": 166,
+    "total": 166,
+    "unsupported": 0,
+    "unsupported_rate": 0.0,
+    "review_method": "AGENT_ASSISTED_DETERMINISTIC_CHECK",
+    "human_raters": 0,
+    "inter_rater_agreement": "N/A"
+  },
+  "b5_citation_relevance": {
+    "valid": 166,
+    "total": 166,
+    "structural_validity_rate": 1.0,
+    "overlapping_redundant_count": 0,
+    "agent_assisted_relevant_citations": 95,
+    "agent_assisted_relevance_rate": 0.5723
+  }
+}

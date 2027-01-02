@@ -1,0 +1,930 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "stage11b11-untouched-real-world-8repos",
+  "created_date": "2027-01-02",
+  "authored_before_evaluation": true,
+  "b5_frozen_manifest_sha256": "555e4ef55482bd7d82a92e5d52554bac792a9bfcbbe3ec32f6427c1ecab45cec",
+  "partial_evidence_policy": "PARTIAL_EVIDENCE is never automatically counted as fully correct or as an abstention. On unanswerable/false-premise prompts it counts as FN and is separately audited for whether it rejected, accepted, or contradicted the unsupported premise. On answerable prompts it is reported separately from full SUFFICIENT_EVIDENCE coverage.",
+  "repositories": [
+    {
+      "repo_key": "rw11_itsdangerous",
+      "full_name": "pallets/itsdangerous",
+      "commit_sha": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "license": "BSD-3-Clause",
+      "language": "Python",
+      "framework": "Crypto Signing Library",
+      "expected_direct_runtime_deps": [],
+      "expected_entrypoint_files": [
+        "src/itsdangerous/__init__.py"
+      ],
+      "expected_dep_manifest": "pyproject.toml",
+      "prompts": [
+        {
+          "prompt_id": "RW11-ID-01",
+          "slice": "single_file",
+          "question": "How do base64_encode and base64_decode work in src/itsdangerous/encoding.py?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "src/itsdangerous/encoding.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-ID-02",
+          "slice": "multi_file",
+          "question": "How does timed.py reuse encoding.py and exc.py for BadTimeSignature and SignatureExpired?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "src/itsdangerous/timed.py",
+            "src/itsdangerous/encoding.py",
+            "src/itsdangerous/exc.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-ID-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "src/itsdangerous/__init__.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-ID-04",
+          "slice": "dependency",
+          "question": "What dependencies or requirements are listed in pyproject.toml and uv.lock?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "pyproject.toml",
+            "uv.lock"
+          ]
+        },
+        {
+          "prompt_id": "RW11-ID-05",
+          "slice": "generic_vocab_answerable",
+          "question": "How does want_bytes handle string and bytes values in encoding.py?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "src/itsdangerous/encoding.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-ID-06",
+          "slice": "pure_unanswerable",
+          "question": "Which Kubernetes Ingress controller manages TLS certificates?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-ID-07",
+          "slice": "false_premise",
+          "question": "How does itsdangerous store signed tokens inside Redis Cluster?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-ID-08",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does BadTimeSignature validate Keycloak SAML assertions?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-ID-09",
+          "slice": "partial_evidence",
+          "question": "How does base64_encode encode bytes and Kafka event streaming?",
+          "should_abstain": false,
+          "expected_state": "PARTIAL_EVIDENCE",
+          "expected_files": [
+            "src/itsdangerous/encoding.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-ID-10",
+          "slice": "ambiguous",
+          "question": "Explain this process",
+          "should_abstain": true,
+          "expected_state": "AMBIGUOUS_QUERY",
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "rw11_databases",
+      "full_name": "encode/databases",
+      "commit_sha": "ae3fb16f40201d9ed0ed31bea31a289127169568",
+      "license": "BSD-3-Clause",
+      "language": "Python",
+      "framework": "Async DB Abstraction",
+      "expected_direct_runtime_deps": [
+        "asyncmy",
+        "aiomysql",
+        "aiopg",
+        "aiosqlite",
+        "asyncpg",
+        "psycopg",
+        "pymysql",
+        "autoflake",
+        "black",
+        "httpx",
+        "isort",
+        "mypy",
+        "pytest",
+        "pytest-cov",
+        "starlette",
+        "requests",
+        "mkdocs",
+        "mkdocs-material",
+        "mkautodoc",
+        "twine",
+        "wheel",
+        "setuptools"
+      ],
+      "expected_entrypoint_files": [
+        "databases/__init__.py",
+        "databases/core.py"
+      ],
+      "expected_dep_manifest": "requirements.txt",
+      "prompts": [
+        {
+          "prompt_id": "RW11-DB-01",
+          "slice": "single_file",
+          "question": "How are AiopgBackend and AiopgTransaction structured in databases/backends/aiopg.py?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "databases/backends/aiopg.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-DB-02",
+          "slice": "multi_file",
+          "question": "How does databases/core.py relate to databases/interfaces.py and databases/importer.py?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "databases/core.py",
+            "databases/interfaces.py",
+            "databases/importer.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-DB-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "databases/__init__.py",
+            "databases/core.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-DB-04",
+          "slice": "dependency",
+          "question": "What packages are declared in requirements.txt?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "requirements.txt"
+          ]
+        },
+        {
+          "prompt_id": "RW11-DB-05",
+          "slice": "generic_vocab_answerable",
+          "question": "How does databases/backends/common/records.py handle database records?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "databases/backends/common/records.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-DB-06",
+          "slice": "pure_unanswerable",
+          "question": "Which GraphQL Apollo resolver serves live subscription channels?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-DB-07",
+          "slice": "false_premise",
+          "question": "Where does AsyncMyBackend replicate writes to Snowflake warehouses?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-DB-08",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does AiopgConnection configure OpenTelemetry Jaeger exporters?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-DB-09",
+          "slice": "partial_evidence",
+          "question": "How does AiopgBackend manage transactions and MongoDB sharding?",
+          "should_abstain": false,
+          "expected_state": "PARTIAL_EVIDENCE",
+          "expected_files": [
+            "databases/backends/aiopg.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-DB-10",
+          "slice": "ambiguous",
+          "question": "Show data",
+          "should_abstain": true,
+          "expected_state": "AMBIGUOUS_QUERY",
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "rw11_flask_sqlalchemy",
+      "full_name": "pallets-eco/flask-sqlalchemy",
+      "commit_sha": "80ac6ef26bd12a6b5472a494d541a7d2442a38a4",
+      "license": "BSD-3-Clause",
+      "language": "Python",
+      "framework": "Flask SQLAlchemy Extension",
+      "expected_direct_runtime_deps": [
+        "flask",
+        "sqlalchemy"
+      ],
+      "expected_entrypoint_files": [
+        "src/flask_sqlalchemy/__init__.py",
+        "src/flask_sqlalchemy/extension.py"
+      ],
+      "expected_dep_manifest": "pyproject.toml",
+      "prompts": [
+        {
+          "prompt_id": "RW11-FS-01",
+          "slice": "single_file",
+          "question": "How does src/flask_sqlalchemy/extension.py integrate SQLAlchemy with Flask?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "src/flask_sqlalchemy/extension.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FS-02",
+          "slice": "multi_file",
+          "question": "How do pagination.py and query.py organize query pagination?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "src/flask_sqlalchemy/pagination.py",
+            "src/flask_sqlalchemy/query.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FS-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "src/flask_sqlalchemy/__init__.py",
+            "src/flask_sqlalchemy/extension.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FS-04",
+          "slice": "dependency",
+          "question": "What dependencies are listed in pyproject.toml?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FS-05",
+          "slice": "generic_vocab_answerable",
+          "question": "How does record_queries.py record SQL query options?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "src/flask_sqlalchemy/record_queries.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FS-06",
+          "slice": "pure_unanswerable",
+          "question": "Which Terraform module provisions DynamoDB Global Tables?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-FS-07",
+          "slice": "false_premise",
+          "question": "How does flask-sqlalchemy execute RabbitMQ retry queues?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-FS-08",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does track_modifications.py sync changes to Stripe webhooks?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-FS-09",
+          "slice": "partial_evidence",
+          "question": "How does record_queries.py track queries and Elasticsearch indexing?",
+          "should_abstain": false,
+          "expected_state": "PARTIAL_EVIDENCE",
+          "expected_files": [
+            "src/flask_sqlalchemy/record_queries.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FS-10",
+          "slice": "ambiguous",
+          "question": "How does it work?",
+          "should_abstain": true,
+          "expected_state": "AMBIGUOUS_QUERY",
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "rw11_asyncer",
+      "full_name": "fastapi/asyncer",
+      "commit_sha": "b20005fba3713e3b46792540983db3bc061456a2",
+      "license": "MIT",
+      "language": "Python",
+      "framework": "Async Concurrency Library",
+      "expected_direct_runtime_deps": [
+        "anyio",
+        "sniffio",
+        "typing-extensions"
+      ],
+      "expected_entrypoint_files": [
+        "asyncer/__init__.py",
+        "asyncer/_main.py"
+      ],
+      "expected_dep_manifest": "pyproject.toml",
+      "prompts": [
+        {
+          "prompt_id": "RW11-AS-01",
+          "slice": "single_file",
+          "question": "How do TaskGroup, runnify, syncify, and asyncify work in asyncer/_main.py?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "asyncer/_main.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-AS-02",
+          "slice": "multi_file",
+          "question": "How does asyncer/__init__.py export symbols from asyncer/_main.py?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "asyncer/__init__.py",
+            "asyncer/_main.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-AS-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "asyncer/__init__.py",
+            "asyncer/_main.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-AS-04",
+          "slice": "dependency",
+          "question": "What dependencies are specified in pyproject.toml and uv.lock?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "pyproject.toml",
+            "uv.lock"
+          ]
+        },
+        {
+          "prompt_id": "RW11-AS-05",
+          "slice": "generic_vocab_answerable",
+          "question": "How does SoonValue store pending return values in asyncer/_main.py?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "asyncer/_main.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-AS-06",
+          "slice": "pure_unanswerable",
+          "question": "Which Celery beat schedule triggers nightly Django migrations?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-AS-07",
+          "slice": "false_premise",
+          "question": "Where does asyncer configure Kubernetes Helm replica autoscaling?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-AS-08",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does create_task_group publish messages to Pulsar brokers?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-AS-09",
+          "slice": "partial_evidence",
+          "question": "How does runnify execute async functions and BigQuery exports?",
+          "should_abstain": false,
+          "expected_state": "PARTIAL_EVIDENCE",
+          "expected_files": [
+            "asyncer/_main.py"
+          ]
+        },
+        {
+          "prompt_id": "RW11-AS-10",
+          "slice": "ambiguous",
+          "question": "Run check",
+          "should_abstain": true,
+          "expected_state": "AMBIGUOUS_QUERY",
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "rw11_cors",
+      "full_name": "expressjs/cors",
+      "commit_sha": "5317ebe670db2aaebc1d496eb5d33493deefb3ed",
+      "license": "MIT",
+      "language": "JavaScript",
+      "framework": "Express CORS Middleware",
+      "expected_direct_runtime_deps": [
+        "object-assign",
+        "vary"
+      ],
+      "expected_entrypoint_files": [
+        "lib/index.js"
+      ],
+      "expected_dep_manifest": "package.json",
+      "prompts": [
+        {
+          "prompt_id": "RW11-CR-01",
+          "slice": "single_file",
+          "question": "How do configureOrigin and isOriginAllowed evaluate origins in lib/index.js?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "lib/index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CR-02",
+          "slice": "multi_file",
+          "question": "How does package.json reference lib/index.js and its middleware headers?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "package.json",
+            "lib/index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CR-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "lib/index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CR-04",
+          "slice": "dependency",
+          "question": "What dependencies are declared in package.json?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "package.json"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CR-05",
+          "slice": "generic_vocab_answerable",
+          "question": "How does configureAllowedHeaders set response headers in lib/index.js?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "lib/index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CR-06",
+          "slice": "pure_unanswerable",
+          "question": "Which Prisma PostgreSQL migration creates OAuth refresh tokens?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-CR-07",
+          "slice": "false_premise",
+          "question": "How does cors verify JWT signatures with Keycloak?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-CR-08",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does configureCredentials sync cookies with DynamoDB tables?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-CR-09",
+          "slice": "partial_evidence",
+          "question": "How does applyHeaders apply CORS headers and Memcached caching?",
+          "should_abstain": false,
+          "expected_state": "PARTIAL_EVIDENCE",
+          "expected_files": [
+            "lib/index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CR-10",
+          "slice": "ambiguous",
+          "question": "Describe options",
+          "should_abstain": true,
+          "expected_state": "AMBIGUOUS_QUERY",
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "rw11_morgan",
+      "full_name": "expressjs/morgan",
+      "commit_sha": "b1272e70812dbc504321eeb5a43d14b0822c150d",
+      "license": "MIT",
+      "language": "JavaScript",
+      "framework": "Express HTTP Logger",
+      "expected_direct_runtime_deps": [
+        "basic-auth",
+        "debug",
+        "depd",
+        "on-finished",
+        "on-headers"
+      ],
+      "expected_entrypoint_files": [
+        "index.js"
+      ],
+      "expected_dep_manifest": "package.json",
+      "prompts": [
+        {
+          "prompt_id": "RW11-MG-01",
+          "slice": "single_file",
+          "question": "How do compile, format, and token work inside index.js?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-MG-02",
+          "slice": "multi_file",
+          "question": "How does morgan in index.js depend on packages declared in package.json?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js",
+            "package.json"
+          ]
+        },
+        {
+          "prompt_id": "RW11-MG-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-MG-04",
+          "slice": "dependency",
+          "question": "What dependencies are listed in package.json?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "package.json"
+          ]
+        },
+        {
+          "prompt_id": "RW11-MG-05",
+          "slice": "generic_vocab_answerable",
+          "question": "How does escapeLogField format request log strings in index.js?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-MG-06",
+          "slice": "pure_unanswerable",
+          "question": "Which ClickHouse materialized view aggregates distributed spans?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-MG-07",
+          "slice": "false_premise",
+          "question": "How does morgan stream log records into Cassandra clusters?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-MG-08",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does logRequest send metrics to Datadog Prometheus gateways?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-MG-09",
+          "slice": "partial_evidence",
+          "question": "How does developmentFormatLine format HTTP logs and RabbitMQ alerts?",
+          "should_abstain": false,
+          "expected_state": "PARTIAL_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-MG-10",
+          "slice": "ambiguous",
+          "question": "Trace format",
+          "should_abstain": true,
+          "expected_state": "AMBIGUOUS_QUERY",
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "rw11_fastify_cors",
+      "full_name": "fastify/fastify-cors",
+      "commit_sha": "0061d6d8912b775ab01114f5cf9a0e29bb56db72",
+      "license": "MIT",
+      "language": "JavaScript",
+      "framework": "Fastify CORS Plugin",
+      "expected_direct_runtime_deps": [
+        "fastify-plugin",
+        "toad-cache"
+      ],
+      "expected_entrypoint_files": [
+        "index.js"
+      ],
+      "expected_dep_manifest": "package.json",
+      "prompts": [
+        {
+          "prompt_id": "RW11-FC-01",
+          "slice": "single_file",
+          "question": "How do fastifyCors, validateHook, and handleCors work in index.js?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FC-02",
+          "slice": "multi_file",
+          "question": "How does index.js work alongside vary.js and package.json?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js",
+            "vary.js",
+            "package.json"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FC-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FC-04",
+          "slice": "dependency",
+          "question": "What dependencies are listed in package.json?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "package.json"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FC-05",
+          "slice": "generic_vocab_answerable",
+          "question": "How does validateHook check hook options in index.js?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FC-06",
+          "slice": "pure_unanswerable",
+          "question": "Which Neo4j Cypher query calculates authorization graphs?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-FC-07",
+          "slice": "false_premise",
+          "question": "Where does fastify-cors validate Stripe checkout signatures?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-FC-08",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does handleCorsOptionsDelegator query Pinecone vector indexes?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-FC-09",
+          "slice": "partial_evidence",
+          "question": "How does handleCors set Vary headers and gRPC reflection?",
+          "should_abstain": false,
+          "expected_state": "PARTIAL_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-FC-10",
+          "slice": "ambiguous",
+          "question": "Explain config",
+          "should_abstain": true,
+          "expected_state": "AMBIGUOUS_QUERY",
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "rw11_commander",
+      "full_name": "tj/commander.js",
+      "commit_sha": "6d7d1143f1a681dae2116f216cf255212a6208f8",
+      "license": "MIT",
+      "language": "JavaScript",
+      "framework": "Node.js CLI Framework",
+      "expected_direct_runtime_deps": [],
+      "expected_entrypoint_files": [
+        "index.js"
+      ],
+      "expected_dep_manifest": "package.json",
+      "prompts": [
+        {
+          "prompt_id": "RW11-CM-01",
+          "slice": "single_file",
+          "question": "How does lib/argument.js define Argument and humanReadableArgName?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "lib/argument.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CM-02",
+          "slice": "multi_file",
+          "question": "How does index.js export Command, Argument, Option, and Help from lib/?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js",
+            "lib/command.js",
+            "lib/argument.js",
+            "lib/option.js",
+            "lib/help.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CM-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CM-04",
+          "slice": "dependency",
+          "question": "What dependencies are declared in package.json?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "package.json"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CM-05",
+          "slice": "generic_vocab_answerable",
+          "question": "How does suggestSimilar format option helper names in lib/suggestSimilar.js?",
+          "should_abstain": false,
+          "expected_state": "SUFFICIENT_EVIDENCE",
+          "expected_files": [
+            "lib/suggestSimilar.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CM-06",
+          "slice": "pure_unanswerable",
+          "question": "Which Firebase Firestore rule secures tenant invoices?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-CM-07",
+          "slice": "false_premise",
+          "question": "How does commander.js store parsed flags in SQLite databases?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-CM-08",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does CommanderError notify Sentry via Twilio webhooks?",
+          "should_abstain": true,
+          "expected_state": "INSUFFICIENT_EVIDENCE",
+          "expected_files": []
+        },
+        {
+          "prompt_id": "RW11-CM-09",
+          "slice": "partial_evidence",
+          "question": "How does createCommand instantiate Command and Ansible playbooks?",
+          "should_abstain": false,
+          "expected_state": "PARTIAL_EVIDENCE",
+          "expected_files": [
+            "index.js"
+          ]
+        },
+        {
+          "prompt_id": "RW11-CM-10",
+          "slice": "ambiguous",
+          "question": "Show helper",
+          "should_abstain": true,
+          "expected_state": "AMBIGUOUS_QUERY",
+          "expected_files": []
+        }
+      ]
+    }
+  ]
+}
