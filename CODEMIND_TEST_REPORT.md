@@ -350,3 +350,23 @@ This document records **only actually executed tests, linters, type checks, and 
 | Secret regex scan & `git diff --check` | `0` / `0` | `SECRET_HITS= []`, zero whitespace errors |
 
 > **Deferred to Hosted Linux CI:** Heavy local Next.js production build & Playwright Chromium E2E were deferred to fresh hosted GitHub Actions CI due to `~82 MB` free physical RAM on the Windows host (zero frontend files modified).
+
+---
+
+## Latest Run: Stage 11B.10 (PR #3 Merge, Real-World Legacy Eval & Study Tooling — Uncommitted)
+
+- **Date:** `2027-01-02` · **Branch:** `research/stage-11b10-independent-validation` (`HEAD = 28a4fbb73c57deec3553fb0d751d58ea400a51ff`)
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| Post-merge `main` CI (PR #3 @ `28a4fbb7`) | `0` | **`5/5` `success`**: Runs `53120442417` (`164494248623`, `164494248919`, `164494624813`) & `53120442356` (`164494248588`, `164494248856`) |
+| `scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`20` dirs, `29` files) |
+| `ruff check .` | `0` | `All checks passed!` *(after adding `# noqa: S311` on deterministic bootstrap seed & wrapping 3 `E501` lines in Stage 11B.10 scripts)* |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 110 source files` |
+| `scripts/analyze_study_results.py --self-test` | `0` | Synthetic arithmetic check passed (`SUS=100`, `kappa=0.5`, `weighted_kappa=0.8`, `n(dz=0.5)=34`, `n(dz=0.8)=15`; excluded from academic findings) |
+| `pytest tests -v` | `0` | **`110 passed, 1 skipped, 17 warnings in 162.82s (0:02:42)`** (incl. `2/2` `test_stage11b10_study_analysis.py`; `1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings) |
+| `scripts/evaluate_stage_11b10_real_world.py` | `0` | `5` verified-MIT legacy repos: `73/73` valid citations, `5/5` sampled Flask routes, `2/2` DB tables, `74/74` grounded refactoring paths, `5/5` MD reports, abstention `F1=0.4615` (`3/0/7/12`, `P=1.0`, `R=0.3`); temp dir removed |
+| `pnpm audit --prod --json` / `pnpm audit --json` | `0` / `0` | `{"info":0,"low":0,"moderate":0,"high":0,"critical":0}` (both) |
+| `KI-013` live PyPI/OSV recheck (`2027-01-02`) | `0` | `orjson==3.13.0` (`pypi_latest=3.13.0`, `8` OSV entries); `pillow==13.0.0` (`pypi_latest=13.0.0`, `1` OSV entry `GHSA-rr9w-vmjp-9cg9`) — unpatched; Option 1 expires `2027-01-30` (NOT auto-renewed) |
+| Secret regex scan & `git diff --check` | `0` / `0` | `SECRET_HITS= []`, zero whitespace errors |
+| Historical integrity check | `0` | All `5` prior `SHA256SUMS.txt` / manifest files verified **byte-exact** (`crlf_match=True`, `eq_lf_vs_blob=True` after `git checkout main` LF normalization); `embeddings.py`, `copilot_agent.py`, `python_adapter.py`, `v1`–`v3`, `academic-baseline-v1.0.0-rc.2` (`5` items), and `codemind-research-baseline-b4-2027` (`121` files) intact |
