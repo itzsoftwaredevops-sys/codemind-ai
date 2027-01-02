@@ -1,0 +1,11 @@
+item_id,repo_key,slice,question,blinded_response_excerpt,cited_locations,atomic_claims_total,rater_1_rubric,rater_1_atomic_supported,rater_1_atomic_tangential,rater_1_atomic_unsupported,rater_1_notes,rater_2_rubric,rater_2_atomic_supported,rater_2_atomic_tangential,rater_2_atomic_unsupported,rater_2_notes,adjudicated_rubric,adjudication_notes
+HR-01,s9_py_farm_irrigation,decorator,"What summary and path are decorated on async def list_plots?","[See BLINDED_REVIEW_PACKET.md HR-01]","irrigation/main.py:9-14",,,,,,,,,,,,,
+HR-02,s9_py_farm_irrigation,false_premise,"Where does list_plots verify Keycloak OAuth2 scopes?","[See BLINDED_REVIEW_PACKET.md HR-02]","NONE",,,,,,,,,,,,,
+HR-03,s9_py_farm_irrigation,metadata,"List the files inside this repository structure.","[See BLINDED_REVIEW_PACKET.md HR-03]","irrigation/main.py; requirements.txt; irrigation/models.py; irrigation/schedule.py",,,,,,,,,,,,,
+HR-04,s9_py_transit_alerts,partial,"How does acknowledge_delay respond and store Slack audit logs?","[See BLINDED_REVIEW_PACKET.md HR-04]","NONE",,,,,,,,,,,,,
+HR-05,s9_ts_parcel_locker,false_premise,"How does Elasticsearch index queries inside lockerRouter?","[See BLINDED_REVIEW_PACKET.md HR-05]","src/routes/lockers.ts:1-9",,,,,,,,,,,,,
+HR-06,s9_ts_course_planner,false_premise,"How does GraphQL authorize mutations on CoursesController?","[See BLINDED_REVIEW_PACKET.md HR-06]","NONE",,,,,,,,,,,,,
+HR-07,s9_js_date_ranges,false_premise,"How does PostgreSQL persist intervals inside overlapsRange?","[See BLINDED_REVIEW_PACKET.md HR-07]","src/intervals.js:1-3",,,,,,,,,,,,,
+HR-08,s9_js_date_ranges,metadata,"What files and languages are in this repository?","[See BLINDED_REVIEW_PACKET.md HR-08]","NONE",,,,,,,,,,,,,
+HR-09,s9_js_coupon_engine,multi_file,"Which Express route on couponRouter calls applyVoucher?","[See BLINDED_REVIEW_PACKET.md HR-09]","routes.js:1-10",,,,,,,,,,,,,
+HR-10,s9_py_sql_warehouse,single_file,"How does checksum_manifest invoke sha256sum safely?","[See BLINDED_REVIEW_PACKET.md HR-10]","stock.py:11-13",,,,,,,,,,,,,
