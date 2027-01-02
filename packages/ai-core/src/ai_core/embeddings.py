@@ -6,7 +6,9 @@ import ast
 import hashlib
 import math
 import re
+from collections import OrderedDict
 from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -1308,6 +1310,195 @@ def chunk_repository_files(
     return chunks
 
 
+_MAX_PREPARED_INDEX_CACHE = 32
+_PREPARED_INDEX_CACHE: OrderedDict[tuple[str, str, bool], PreparedChunkIndex] = OrderedDict()
+_CACHE_HITS = 0
+_CACHE_MISSES = 0
+
+
+@dataclass(slots=True)
+class PreparedChunkEntry:
+    """Pre-tokenized chunk entry with precomputed vector norm for fast sparse cosine."""
+
+    row: Mapping[str, Any]
+    path_str: str
+    src_type: str
+    is_ci_config: bool
+    body_set: frozenset[str]
+    path_sym_set: frozenset[str]
+    sym_set: frozenset[str]
+    tf: dict[str, int]
+    doc_len: int
+    vec: Sequence[float]
+    vec_norm: float
+
+
+@dataclass(slots=True)
+class PreparedChunkIndex:
+    """Immutable per-revision retrieval index with precomputed IDF & source-scoped vocabs."""
+
+    entries: list[PreparedChunkEntry]
+    df_counts: dict[str, int]
+    total_docs: int
+    avgdl: float
+    all_vocab: frozenset[str]
+    non_ci_impl_vocab: frozenset[str]
+    vocab_by_source_type: dict[str, frozenset[str]]
+
+
+def clear_retrieval_index_cache() -> None:
+    """Clear the bounded tenant-isolated retrieval index cache and reset counters."""
+    global _CACHE_HITS, _CACHE_MISSES
+    _PREPARED_INDEX_CACHE.clear()
+    _CACHE_HITS = 0
+    _CACHE_MISSES = 0
+
+
+def get_retrieval_index_cache_stats() -> dict[str, int]:
+    """Return bounded cache occupancy and hit/miss counters for benchmarking."""
+    return {
+        "entries": len(_PREPARED_INDEX_CACHE),
+        "maxsize": _MAX_PREPARED_INDEX_CACHE,
+        "hits": _CACHE_HITS,
+        "misses": _CACHE_MISSES,
+    }
+
+
+def _is_ci_cfg(fp: str) -> bool:
+    low = fp.replace("\\", "/").lower()
+    return "/.github/" in f"/{low}" or "/.circleci/" in f"/{low}" or low.endswith(".gitlab-ci.yml")
+
+
+def _fingerprint_candidates(candidates: Sequence[Mapping[str, Any]]) -> str:
+    """Compute SHA-256 fingerprint across chunk identities & text to auto-invalidate on edits."""
+    h = hashlib.sha256()
+    h.update(f"{len(candidates)}|".encode())
+    for row in candidates:
+        snip = str(row.get("snippet", ""))
+        h.update(
+            f"{row.get('file_path', '')}:{row.get('start_line', 0)}:{row.get('end_line', 0)}:"
+            f"{row.get('symbol_name') or ''}:{row.get('source_type') or ''}:{len(snip)}:".encode()
+        )
+        h.update(snip.encode("utf-8", errors="ignore"))
+        h.update(b"\x00")
+    return h.hexdigest()
+
+
+def _sparse_cosine(
+    q_nz: Sequence[tuple[int, float]],
+    q_norm: float,
+    vec: Sequence[float],
+    vec_norm: float,
+) -> float:
+    """Sparse query-side dot product mathematically identical to dense cosine_similarity."""
+    if not q_nz or q_norm == 0.0 or vec_norm == 0.0:
+        return 0.0
+    vlen = len(vec)
+    dot = 0.0
+    for idx, qval in q_nz:
+        if idx < vlen:
+            dot += qval * vec[idx]
+    return dot / (q_norm * vec_norm)
+
+
+def prepare_chunk_index(
+    candidates: Sequence[Mapping[str, Any]],
+    *,
+    enable_stemming: bool = True,
+    cache_scope: str | None = None,
+) -> PreparedChunkIndex:
+    """Build or fetch a tenant-isolated bounded-LRU PreparedChunkIndex.
+
+    Caching is enabled ONLY when callers provide an explicit tenant/workspace/repo/revision
+    `cache_scope` key, guaranteeing zero cross-tenant memory sharing.
+    """
+    global _CACHE_HITS, _CACHE_MISSES
+    cache_key: tuple[str, str, bool] | None = None
+    if cache_scope:
+        fp = _fingerprint_candidates(candidates)
+        cache_key = (cache_scope, fp, enable_stemming)
+        cached = _PREPARED_INDEX_CACHE.get(cache_key)
+        if cached is not None:
+            _PREPARED_INDEX_CACHE.move_to_end(cache_key)
+            _CACHE_HITS += 1
+            return cached
+        _CACHE_MISSES += 1
+
+    entries: list[PreparedChunkEntry] = []
+    df_counts: dict[str, int] = {}
+    all_vocab: set[str] = set()
+    non_ci_impl_vocab: set[str] = set()
+    by_type: dict[str, set[str]] = {}
+    total_len = 0
+
+    for row in candidates:
+        fp_raw = str(row.get("file_path", ""))
+        path_str = fp_raw.lower()
+        sym_str = str(row.get("symbol_name") or "").lower()
+        snippet_str = str(row.get("snippet", "")).lower()
+        src_type = str(row.get("source_type") or classify_source_type(fp_raw))
+        is_ci = _is_ci_cfg(fp_raw)
+        body_raw = _tokenize(f"{path_str} {sym_str} {snippet_str}")
+        path_sym_raw = _tokenize(f"{path_str} {sym_str}")
+        sym_raw = _tokenize(sym_str)
+        body_set = frozenset(_expand_token_set(body_raw) if enable_stemming else body_raw)
+        path_sym_set = frozenset(
+            _expand_token_set(path_sym_raw) if enable_stemming else path_sym_raw
+        )
+        sym_set = frozenset(_expand_token_set(sym_raw) if enable_stemming else sym_raw)
+        tf: dict[str, int] = {}
+        for t in body_raw:
+            tf[t] = tf.get(t, 0) + 1
+            if enable_stemming:
+                st = _light_stem(t)
+                if st != t:
+                    tf[st] = tf.get(st, 0) + 1
+        doc_len = len(body_raw)
+        total_len += doc_len
+        vec = row.get("embedding") or ()
+        vec_norm = math.sqrt(sum(v * v for v in vec)) if vec else 0.0
+        entries.append(
+            PreparedChunkEntry(
+                row=row,
+                path_str=path_str,
+                src_type=src_type,
+                is_ci_config=is_ci,
+                body_set=body_set,
+                path_sym_set=path_sym_set,
+                sym_set=sym_set,
+                tf=tf,
+                doc_len=doc_len,
+                vec=vec,
+                vec_norm=vec_norm,
+            )
+        )
+        for t in body_set:
+            df_counts[t] = df_counts.get(t, 0) + 1
+        # Update precomputed vocabs for concept coverage checks
+        all_vocab |= body_set
+        by_type.setdefault(src_type, set()).update(body_set)
+        if src_type in {SOURCE_IMPLEMENTATION, SOURCE_CONFIG, SOURCE_MANIFEST} and not is_ci:
+            non_ci_impl_vocab |= body_set
+
+    total_docs = max(1, len(entries))
+    avgdl = (total_len / total_docs) if total_docs else 1.0
+    prepared = PreparedChunkIndex(
+        entries=entries,
+        df_counts=df_counts,
+        total_docs=total_docs,
+        avgdl=avgdl,
+        all_vocab=frozenset(all_vocab),
+        non_ci_impl_vocab=frozenset(non_ci_impl_vocab),
+        vocab_by_source_type={k: frozenset(v) for k, v in by_type.items()},
+    )
+    if cache_key is not None:
+        _PREPARED_INDEX_CACHE[cache_key] = prepared
+        _PREPARED_INDEX_CACHE.move_to_end(cache_key)
+        while len(_PREPARED_INDEX_CACHE) > _MAX_PREPARED_INDEX_CACHE:
+            _PREPARED_INDEX_CACHE.popitem(last=False)
+    return prepared
+
+
 def rank_chunks_hybrid(
     *,
     query: str,
@@ -1319,8 +1510,10 @@ def rank_chunks_hybrid(
     enable_repo_meta_filter: bool = True,
     enable_gated_path_boost: bool = True,
     enable_eligibility_gate: bool = True,
+    cache_scope: str | None = None,
+    prepared_index: PreparedChunkIndex | None = None,
 ) -> list[dict[str, Any]]:
-    """Rank chunks with source-aware BM25 + IDF hybrid scoring and adaptive eligibility (B5)."""
+    """Rank chunks with source-aware BM25 + IDF hybrid scoring and adaptive eligibility (B5.2)."""
     profile = extract_query_profile(query, project_name=project_name)
     content_tokens: list[str] = profile["content_tokens"]
     substantive_tokens: list[str] = (
@@ -1343,40 +1536,15 @@ def rank_chunks_hybrid(
         if (substantive_tokens or query_tokens)
         else query_embedding
     )
+    q_nz = [(i, v) for i, v in enumerate(effective_q_vec) if v != 0.0]
+    q_norm = math.sqrt(sum(v * v for _, v in q_nz)) if q_nz else 0.0
 
-    # Pre-tokenize candidates and compute corpus IDF + average doc length for BM25
-    prepped: list[
-        tuple[Mapping[str, Any], set[str], set[str], set[str], dict[str, int], int, str]
-    ] = []
-    df_counts: dict[str, int] = {}
-    total_len = 0
-    for row in candidates:
-        fp_raw = str(row.get("file_path", ""))
-        path_str = fp_raw.lower()
-        sym_str = str(row.get("symbol_name") or "").lower()
-        snippet_str = str(row.get("snippet", "")).lower()
-        src_type = str(row.get("source_type") or classify_source_type(fp_raw))
-        body_raw = _tokenize(f"{path_str} {sym_str} {snippet_str}")
-        path_sym_raw = _tokenize(f"{path_str} {sym_str}")
-        sym_raw = _tokenize(sym_str)
-        body_set = _expand_token_set(body_raw) if enable_stemming else set(body_raw)
-        path_sym_set = _expand_token_set(path_sym_raw) if enable_stemming else set(path_sym_raw)
-        sym_set = _expand_token_set(sym_raw) if enable_stemming else set(sym_raw)
-        tf: dict[str, int] = {}
-        for t in body_raw:
-            tf[t] = tf.get(t, 0) + 1
-            if enable_stemming:
-                st = _light_stem(t)
-                if st != t:
-                    tf[st] = tf.get(st, 0) + 1
-        doc_len = len(body_raw)
-        total_len += doc_len
-        prepped.append((row, body_set, path_sym_set, sym_set, tf, doc_len, src_type))
-        for t in body_set:
-            df_counts[t] = df_counts.get(t, 0) + 1
-
-    total_docs = max(1, len(prepped))
-    avgdl = (total_len / total_docs) if total_docs else 1.0
+    idx = prepared_index or prepare_chunk_index(
+        candidates, enable_stemming=enable_stemming, cache_scope=cache_scope
+    )
+    df_counts = idx.df_counts
+    total_docs = idx.total_docs
+    avgdl = idx.avgdl
     k1, b = 1.2, 0.75
 
     def _idf(tok: str) -> float:
@@ -1387,12 +1555,18 @@ def rank_chunks_hybrid(
     total_sub_idf = sum(_idf(t) for t in substantive_tokens) or 1.0
     scored: list[tuple[float, dict[str, Any]]] = []
 
-    for row, body_set, path_sym_set, sym_set, tf, doc_len, src_type in prepped:
-        vec = row.get("embedding") or []
-        raw_cos = max(0.0, cosine_similarity(effective_q_vec, vec))
-        path_str = str(row.get("file_path", "")).lower()
+    for ent in idx.entries:
+        row = ent.row
+        body_set = ent.body_set
+        path_sym_set = ent.path_sym_set
+        sym_set = ent.sym_set
+        tf = ent.tf
+        doc_len = ent.doc_len
+        src_type = ent.src_type
+        path_str = ent.path_str
+        raw_cos = max(0.0, _sparse_cosine(q_nz, q_norm, ent.vec, ent.vec_norm))
 
-        def _hit(tok: str, target: set[str]) -> bool:
+        def _hit(tok: str, target: AbstractSet[str]) -> bool:
             if tok in target:
                 return True
             if enable_stemming and _light_stem(tok) in target:

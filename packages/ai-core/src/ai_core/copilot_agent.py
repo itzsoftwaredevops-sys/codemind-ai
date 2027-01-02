@@ -19,11 +19,13 @@ from ai_core.embeddings import (
     SOURCE_IMPLEMENTATION,
     SOURCE_MANIFEST,
     SOURCE_TEST,
+    PreparedChunkIndex,
     _expand_token_set,
     _tokenize,
     classify_source_type,
     embed_text_deterministic,
     extract_query_profile,
+    prepare_chunk_index,
     rank_chunks_hybrid,
 )
 from ai_core.providers import (
@@ -70,6 +72,7 @@ class CopilotAgentInput:
     api_key: str | None = None
     http_client: httpx.Client | None = None
     max_retries: int = 2
+    cache_scope: str | None = None
 
 
 @dataclass(slots=True)
@@ -92,6 +95,7 @@ class CopilotAgentOutput:
 class _CopilotState(TypedDict, total=False):
     agent_input: CopilotAgentInput
     retrieved_chunks: list[dict[str, Any]]
+    prepared_index: PreparedChunkIndex
     llm_response: LLMResponse
     verified_citations: list[Citation]
     mode: str
@@ -146,14 +150,16 @@ def _build_hardened_prompts(
 def _retrieve_context_node(state: _CopilotState) -> dict[str, Any]:
     inp = state["agent_input"]
     q_vec = embed_text_deterministic(inp.question)
+    prepared = prepare_chunk_index(inp.chunks, enable_stemming=True, cache_scope=inp.cache_scope)
     top_chunks = rank_chunks_hybrid(
         query=inp.question,
         query_embedding=q_vec,
         candidates=inp.chunks,
         top_k=6,
         project_name=inp.project_name,
+        prepared_index=prepared,
     )
-    return {"retrieved_chunks": top_chunks}
+    return {"retrieved_chunks": top_chunks, "prepared_index": prepared}
 
 
 def _route_policy(state: _CopilotState) -> str:
@@ -286,6 +292,8 @@ def _select_representative_metadata_files(
         for k in ("dotfile", ".env", ".gitignore", ".flaskenv", ".eslintrc", ".github", "circleci")
     ):
         pref = "DOTFILE"
+    elif any(k in q for k in ("script", "scripts", "tooling", "maintenance")):
+        pref = "SCRIPT"
     elif any(k in q for k in ("example", "examples", "recipe", "recipes", "demo")):
         pref = "EXAMPLE"
     elif any(k in q for k in ("readme", "documentation", "docs", "license", "changelog")):
@@ -301,7 +309,11 @@ def _select_representative_metadata_files(
             if isinstance(item, Mapping):
                 fp = str(item.get("file_path") or "")
                 cat = str(item.get("category") or "UNKNOWN")
-                if fp in file_line_bounds and cat not in {"TEST_ENTRYPOINT", "EXAMPLE_ENTRYPOINT"}:
+                if fp in file_line_bounds and cat not in {
+                    "TEST_ENTRYPOINT",
+                    "EXAMPLE_ENTRYPOINT",
+                    "DEVELOPMENT_SCRIPT",
+                }:
                     structured_eps.append(fp)
             elif isinstance(item, str) and item in file_line_bounds:
                 structured_eps.append(item)
@@ -315,11 +327,21 @@ def _select_representative_metadata_files(
         is_dot = bool(parts and parts[0].startswith("."))
         is_ex = src_type == SOURCE_EXAMPLE
         is_tst = src_type == SOURCE_TEST
+        is_scr = bool(
+            parts
+            and any(
+                d
+                in {"scripts", "script", "tools", "tool", "hack", "dev", "benchmarks", "benchmark"}
+                for d in parts[:-1]
+            )
+        )
         is_doc = src_type in {SOURCE_DOCS, SOURCE_HISTORICAL}
         is_code = p.suffix.lower() in {".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts"}
         is_primary = bool(parts and parts[0] in _PRIMARY_SRC_DIRS)
 
         if pref == "DOTFILE" and is_dot:
+            return (0, depth, fp)
+        if pref == "SCRIPT" and is_scr:
             return (0, depth, fp)
         if pref == "EXAMPLE" and is_ex:
             return (0, depth, fp)
@@ -330,8 +352,10 @@ def _select_representative_metadata_files(
 
         if fp in structured_eps:
             return (1, structured_eps.index(fp), fp)
-        if not is_dot and not is_ex and not is_tst:
+        if not is_dot and not is_ex and not is_tst and not is_scr:
             if name in {"wsgi.py", "asgi.py", "manage.py", "__main__.py"}:
+                return (2, depth, fp)
+            if name == "__init__.py" and depth in {2, 3}:
                 return (2, depth, fp)
             if name in _PY_BOOTSTRAP_NAMES or name in _JS_BOOTSTRAP_NAMES:
                 return (2 if (depth == 1 or is_primary) else 3, depth, fp)
@@ -345,11 +369,13 @@ def _select_representative_metadata_files(
                 return (7, depth, fp)
         if is_ex:
             return (8, depth, fp)
-        if is_tst:
+        if is_scr:
             return (9, depth, fp)
-        if is_dot or src_type == SOURCE_CONFIG:
+        if is_tst:
             return (10, depth, fp)
-        return (11, depth, fp)
+        if is_dot or src_type == SOURCE_CONFIG:
+            return (11, depth, fp)
+        return (12, depth, fp)
 
     ranked = sorted(all_paths, key=_score_path)
     entrypoints = (
@@ -535,56 +561,98 @@ def _local_grounded_node(state: _CopilotState) -> dict[str, Any]:
 
     # B5 D2/D3: Scope concept coverage by source type so README, HISTORY, CI configs,
     # and tests cannot fabricate runtime implementation support for CODE_BEHAVIOR queries.
-    if query_aspect == "CONFIGURATION":
-        scope_types = {SOURCE_IMPLEMENTATION, SOURCE_CONFIG, SOURCE_MANIFEST}
-        scope_chunks = [
-            c
-            for c in inp.chunks
-            if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
-            in scope_types
-        ]
-    elif query_aspect == "DOCUMENTATION":
-        scope_types = {SOURCE_IMPLEMENTATION, SOURCE_DOCS, SOURCE_MANIFEST, SOURCE_HISTORICAL}
-        scope_chunks = [
-            c
-            for c in inp.chunks
-            if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
-            in scope_types
-        ]
-    elif query_aspect == "TESTING":
-        scope_types = {SOURCE_IMPLEMENTATION, SOURCE_TEST}
-        scope_chunks = [
-            c
-            for c in inp.chunks
-            if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
-            in scope_types
-        ]
-    elif query_aspect == "DEPENDENCY_MANIFEST":
-        scope_types = {SOURCE_MANIFEST, SOURCE_CONFIG, SOURCE_IMPLEMENTATION}
-        scope_chunks = [
-            c
-            for c in inp.chunks
-            if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
-            in scope_types
-        ]
+    # Reuse precomputed vocabs from PreparedChunkIndex (avoids 2 redundant full tokenizations!)
+    prep = state.get("prepared_index")
+
+    def _cov_from_vocab(
+        vocab: frozenset[str] | set[str],
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        if not concept_groups:
+            return [], []
+        m: list[dict[str, Any]] = []
+        u: list[dict[str, Any]] = []
+        for cg in concept_groups:
+            if any(v in vocab for v in (cg.get("variants") or [])):
+                m.append(dict(cg))
+            else:
+                u.append(dict(cg))
+        return m, u
+
+    if prep is not None:
+        all_vocab_fast = prep.all_vocab
+        if query_aspect == "CONFIGURATION":
+            scope_types = {SOURCE_IMPLEMENTATION, SOURCE_CONFIG, SOURCE_MANIFEST}
+            scope_vocab: set[str] = set()
+            for st_k in scope_types:
+                scope_vocab |= prep.vocab_by_source_type.get(st_k, frozenset())
+        elif query_aspect == "DOCUMENTATION":
+            scope_types = {SOURCE_IMPLEMENTATION, SOURCE_DOCS, SOURCE_MANIFEST, SOURCE_HISTORICAL}
+            scope_vocab = set()
+            for st_k in scope_types:
+                scope_vocab |= prep.vocab_by_source_type.get(st_k, frozenset())
+        elif query_aspect == "TESTING":
+            scope_types = {SOURCE_IMPLEMENTATION, SOURCE_TEST}
+            scope_vocab = set()
+            for st_k in scope_types:
+                scope_vocab |= prep.vocab_by_source_type.get(st_k, frozenset())
+        elif query_aspect == "DEPENDENCY_MANIFEST":
+            scope_types = {SOURCE_MANIFEST, SOURCE_CONFIG, SOURCE_IMPLEMENTATION}
+            scope_vocab = set()
+            for st_k in scope_types:
+                scope_vocab |= prep.vocab_by_source_type.get(st_k, frozenset())
+        else:
+            scope_vocab = set(prep.non_ci_impl_vocab)
+        if not scope_vocab:
+            scope_vocab = set(all_vocab_fast)
+        impl_matched_c, impl_unmatched_c = _cov_from_vocab(scope_vocab)
+        all_matched_c, _ = _cov_from_vocab(all_vocab_fast)
     else:
-        # RUNTIME_BEHAVIOR: exclude DOCS, HISTORICAL, EXAMPLE, TEST, and CI YAML configs
-        scope_chunks = [
-            c
-            for c in inp.chunks
-            if (
-                str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
+        if query_aspect == "CONFIGURATION":
+            scope_types = {SOURCE_IMPLEMENTATION, SOURCE_CONFIG, SOURCE_MANIFEST}
+            scope_chunks = [
+                c
+                for c in inp.chunks
+                if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
+                in scope_types
+            ]
+        elif query_aspect == "DOCUMENTATION":
+            scope_types = {SOURCE_IMPLEMENTATION, SOURCE_DOCS, SOURCE_MANIFEST, SOURCE_HISTORICAL}
+            scope_chunks = [
+                c
+                for c in inp.chunks
+                if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
+                in scope_types
+            ]
+        elif query_aspect == "TESTING":
+            scope_types = {SOURCE_IMPLEMENTATION, SOURCE_TEST}
+            scope_chunks = [
+                c
+                for c in inp.chunks
+                if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
+                in scope_types
+            ]
+        elif query_aspect == "DEPENDENCY_MANIFEST":
+            scope_types = {SOURCE_MANIFEST, SOURCE_CONFIG, SOURCE_IMPLEMENTATION}
+            scope_chunks = [
+                c
+                for c in inp.chunks
+                if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
+                in scope_types
+            ]
+        else:
+            scope_chunks = [
+                c
+                for c in inp.chunks
+                if str(c.get("source_type") or classify_source_type(str(c.get("file_path", ""))))
                 in {SOURCE_IMPLEMENTATION, SOURCE_CONFIG, SOURCE_MANIFEST}
                 and not _is_ci_config_path(str(c.get("file_path", "")))
-            )
-        ]
-
-    # Fallback only if repo contains zero impl/config/manifest chunks (e.g., docs-only repo)
-    if not scope_chunks:
-        scope_chunks = list(inp.chunks)
-
-    impl_matched_c, impl_unmatched_c = _compute_repo_concept_coverage(concept_groups, scope_chunks)
-    all_matched_c, _ = _compute_repo_concept_coverage(concept_groups, inp.chunks)
+            ]
+        if not scope_chunks:
+            scope_chunks = list(inp.chunks)
+        impl_matched_c, impl_unmatched_c = _compute_repo_concept_coverage(
+            concept_groups, scope_chunks
+        )
+        all_matched_c, _ = _compute_repo_concept_coverage(concept_groups, inp.chunks)
     all_matched_names = {c["concept"] for c in all_matched_c}
 
     non_generic_concepts = [c for c in concept_groups if not c.get("is_generic_action")]
