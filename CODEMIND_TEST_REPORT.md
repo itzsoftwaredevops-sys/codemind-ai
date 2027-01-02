@@ -394,3 +394,26 @@ This document records **only actually executed tests, linters, type checks, and 
 > **Deferred to Hosted Linux CI:** Heavy local `next build`, Playwright Chromium E2E, production smoke, responsive verification, and Windows portable build were not run locally because Windows free RAM measured **`85.2 MB`** (`FREE_RAM_MB=85.2`). Zero frontend files were modified. Full Linux CI verification runs automatically on the new Stage 11B.11 Pull Request.
 >
 > **Post-Evaluation `B5.1` CI Fix:** PR #5 Run `53259599698` caught a Playwright E2E regression on `"Which endpoints and database models exist in this repository?"` (`Job 164935757288`). Fixed narrowly in `B5.1` (`embeddings.py`, `copilot_agent.py`, `test_stage11b11_b5_copilot.py`) while keeping `B5_CONFIGURATION_MANIFEST.json` and `evidence/stage-11b11-2027-01-02/` completely untouched.
+
+---
+
+## Latest Run: Stage 11B.11.1 (Metric Correction, `B5.2`, Fresh 5-Repo Eval & Full Regression)
+
+- **Date:** `2027-01-02` · **Branch:** `feat/stage-11b11-real-world-grounding` (base `ece8f477967e6af8b037b1cbf3878bced3f801bb`)
+- **Host Resources:** `~437 MB` free RAM / `7,965 MB` total (sequential execution used)
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `.venv\Scripts\python.exe scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`20` dirs, `29` files) |
+| `.venv\Scripts\ruff.exe check .` | `0` | `All checks passed!` |
+| `.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src` | `0` | `Success: no issues found in 111 source files` |
+| `.venv\Scripts\pytest.exe tests -v` | `0` | **`139 passed, 1 skipped, 17 warnings in 168.91s`** (`1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings; incl. `13` new Stage 11B.11.1 tests across 4 files) |
+| `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | **`4/4 passed`** (`712.68 ms`) |
+| `pnpm audit --prod --audit-level=high` / `pnpm audit` | `0` / `0` | `No known vulnerabilities found` (both) |
+| `pnpm run typecheck:web` | `0` | `tsc --noEmit` across `@codemind/shared`, `@codemind/ui`, `@codemind/web` |
+| `pnpm run lint:web` | `0` | `No ESLint warnings or errors` (`next lint` deprecation notice for Next.js 16) |
+| `scripts/evaluate_stage_11b11_1.py` (`B5`/`B5.1`/`B5.2`, `5` fresh repos, `50` unique prompts) | `0` | `B5_2_FREEZE_VERIFIED: 7/7`, `LEAKAGE_AUDIT: clean=True dups=0`, Abst. `15/2/0/23` (`P=0.8824, R=1.0000, F1=0.9375`), Cites `87/87` (`49/87` exp-file match, `17` `UNRELATED` all on `ambiguous`), Entrypoints `Top-1 = 5/5`, Runtime deps `8/8` (`F1=1.00`), PEP 735 `21/22` (`P=1.00, R=0.9545`, `0` promotions), Cold `95.33 / 696.71 ms`, **Warm `37.38 / 86.67 ms`** (`B5.1`: `177.82 / 1240.18 ms`); `scratch/stage11b11_1_rw_tmp` deleted |
+| `B5.2` 400-chunk micro-benchmark (no `tracemalloc`) | `0` | `B5.1` rank `211.3 ms` / agent `329.9 ms`; `B5.2` cold rank `388.3 ms` / **warm rank `76.9 ms` (`2.75x`)**, cold agent `446.5 ms` / **warm agent `75.0 ms` (`4.40x`)**, switch miss `409.7 ms`, cache `entries=2, maxsize=32, hits=10, misses=2` |
+| `KI-013` live PyPI/OSV recheck | `0` (network errors) | Earlier Stage 11B.11 check confirmed no fix (`orjson==3.13.0`, `pillow==13.0.0`); Stage 11B.11.1 retries hit `timed out` / `WinError 10051` / `getaddrinfo failed`. Owner Option 1 expiry `2027-01-30` preserved (NOT auto-renewed). |
+
+> **Deferred to Hosted Linux CI (PR #5):** Local `pnpm run build:web`, Playwright Chromium E2E, production smoke, responsive UI verification, and portable Windows package verification were deferred because free physical RAM was `< 1 GB` (`~437 MB`). Full Linux CI verification runs automatically on PR #5 upon push.
