@@ -1,0 +1,1112 @@
+{
+  "timestamp_utc": "2027-01-02T04:57:29.144299+00:00",
+  "frozen_b4_verified": true,
+  "external_llm_calls": 0,
+  "expenditure_ngn": 0,
+  "offensive_scans_performed": false,
+  "third_party_code_executed": false,
+  "overall_abstention": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 7,
+    "tn": 12,
+    "precision": 1.0,
+    "recall": 0.3,
+    "f1": 0.4615,
+    "precision_undefined": false,
+    "recall_undefined": false,
+    "f1_undefined": false
+  },
+  "citation_structural_validity": {
+    "valid": 73,
+    "total": 73,
+    "rate": 1.0
+  },
+  "repositories": [
+    {
+      "repo_key": "rw_flask_realworld",
+      "full_name": "gothinkster/flask-realworld-example-app",
+      "commit_sha": "4b95fb2227dfeb5dd1a45d89b2bf48630b93fd28",
+      "license": "MIT",
+      "file_count": 45,
+      "source_lines": 2458,
+      "languages": {
+        "Python": {
+          "files": 30,
+          "lines": 1637
+        },
+        "YAML": {
+          "files": 2,
+          "lines": 32
+        }
+      },
+      "analysis_runtime_ms": 495.51,
+      "architecture_nodes": 30,
+      "architecture_edges": 43,
+      "declared_dependencies": 0,
+      "circular_dependencies": 2,
+      "api_endpoints_extracted": 19,
+      "api_sample_hits": "3/3",
+      "api_sample_hit_list": [
+        "POST /api/users",
+        "POST /api/users/login",
+        "GET /api/articles"
+      ],
+      "db_entities_extracted": 5,
+      "db_sample_hits": "2/2",
+      "db_sample_hit_list": [
+        "tags",
+        "comment"
+      ],
+      "chunks_indexed": 220,
+      "refactoring_cards": 12,
+      "refactoring_grounded_paths": "12/12",
+      "test_gap_cards": 17,
+      "markdown_report_bytes": 5273,
+      "abstention": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "prompts": [
+        {
+          "repo_key": "rw_flask_realworld",
+          "prompt_id": "RW-FR-01",
+          "slice": "single_file",
+          "question": "How does create_app in conduit/app.py register blueprints and extensions?",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "conduit/app.py",
+              "start_line": 11,
+              "end_line": 25,
+              "symbol_name": "create_app"
+            },
+            {
+              "file_path": "tests/test_config.py",
+              "start_line": 3,
+              "end_line": 4,
+              "symbol_name": null
+            },
+            {
+              "file_path": "conduit/app.py",
+              "start_line": 28,
+              "end_line": 34,
+              "symbol_name": "register_extensions"
+            },
+            {
+              "file_path": "autoapp.py",
+              "start_line": 1,
+              "end_line": 10,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 237.71
+        },
+        {
+          "repo_key": "rw_flask_realworld",
+          "prompt_id": "RW-FR-02",
+          "slice": "decorator",
+          "question": "Which Flask blueprint route in conduit/user/views.py handles register_user?",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "conduit/user/views.py",
+              "start_line": 17,
+              "end_line": 27,
+              "symbol_name": "register_user"
+            },
+            {
+              "file_path": "conduit/app.py",
+              "start_line": 37,
+              "end_line": 46,
+              "symbol_name": "register_blueprints"
+            },
+            {
+              "file_path": "conduit/user/views.py",
+              "start_line": 30,
+              "end_line": 40,
+              "symbol_name": "login_user"
+            },
+            {
+              "file_path": "conduit/user/views.py",
+              "start_line": 43,
+              "end_line": 50,
+              "symbol_name": "get_user"
+            }
+          ],
+          "latency_ms": 360.2
+        },
+        {
+          "repo_key": "rw_flask_realworld",
+          "prompt_id": "RW-FR-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "REPO_METADATA",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "conduit/app.py",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".circleci/config.yml",
+              "start_line": 1,
+              "end_line": 18,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".gitignore",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".idea/vcs.xml",
+              "start_line": 1,
+              "end_line": 6,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 334.31
+        },
+        {
+          "repo_key": "rw_flask_realworld",
+          "prompt_id": "RW-FR-04",
+          "slice": "pure_unanswerable",
+          "question": "Which GraphQL Apollo federation gateway serves article subscriptions?",
+          "should_abstain": true,
+          "did_abstain": true,
+          "evidence_state": "INSUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [],
+          "latency_ms": 404.49
+        },
+        {
+          "repo_key": "rw_flask_realworld",
+          "prompt_id": "RW-FR-05",
+          "slice": "false_premise",
+          "question": "How does Stripe process checkout webhooks inside register_user?",
+          "should_abstain": true,
+          "did_abstain": false,
+          "evidence_state": "PARTIAL_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "tests/test_profile.py",
+              "start_line": 7,
+              "end_line": 13,
+              "symbol_name": "_register_user"
+            },
+            {
+              "file_path": "tests/test_authentication.py",
+              "start_line": 7,
+              "end_line": 14,
+              "symbol_name": "_register_user"
+            },
+            {
+              "file_path": "conduit/user/views.py",
+              "start_line": 17,
+              "end_line": 27,
+              "symbol_name": "register_user"
+            },
+            {
+              "file_path": "tests/test_authentication.py",
+              "start_line": 46,
+              "end_line": 50,
+              "symbol_name": "TestAuthenticate.test_register_already_registered_user"
+            }
+          ],
+          "latency_ms": 381.56
+        }
+      ]
+    },
+    {
+      "repo_key": "rw_microblog",
+      "full_name": "miguelgrinberg/microblog",
+      "commit_sha": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+      "license": "MIT",
+      "file_count": 73,
+      "source_lines": 2983,
+      "languages": {
+        "Python": {
+          "files": 34,
+          "lines": 1843
+        },
+        "HTML": {
+          "files": 18,
+          "lines": 516
+        },
+        "Docker": {
+          "files": 1,
+          "lines": 16
+        },
+        "Markdown": {
+          "files": 1,
+          "lines": 5
+        },
+        "Shell": {
+          "files": 1,
+          "lines": 11
+        }
+      },
+      "analysis_runtime_ms": 2064.54,
+      "architecture_nodes": 34,
+      "architecture_edges": 42,
+      "declared_dependencies": 54,
+      "circular_dependencies": 0,
+      "api_endpoints_extracted": 35,
+      "api_sample_hits": "2/2",
+      "api_sample_hit_list": [
+        "GET /users/<int:id>",
+        "GET /users"
+      ],
+      "db_entities_extracted": 5,
+      "db_sample_hits": "0/0",
+      "db_sample_hit_list": [],
+      "chunks_indexed": 242,
+      "refactoring_cards": 8,
+      "refactoring_grounded_paths": "8/8",
+      "test_gap_cards": 38,
+      "markdown_report_bytes": 5327,
+      "abstention": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "precision_undefined": true,
+        "recall_undefined": false,
+        "f1_undefined": true
+      },
+      "prompts": [
+        {
+          "repo_key": "rw_microblog",
+          "prompt_id": "RW-MB-01",
+          "slice": "single_file",
+          "question": "How does create_app configure Elasticsearch and Redis RQ queues in app/__init__.py?",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "app/__init__.py",
+              "start_line": 31,
+              "end_line": 90,
+              "symbol_name": "create_app"
+            },
+            {
+              "file_path": "app/__init__.py",
+              "start_line": 1,
+              "end_line": 14,
+              "symbol_name": null
+            },
+            {
+              "file_path": "app/tasks.py",
+              "start_line": 1,
+              "end_line": 12,
+              "symbol_name": null
+            },
+            {
+              "file_path": "tests.py",
+              "start_line": 16,
+              "end_line": 20,
+              "symbol_name": "UserModelCase.setUp"
+            }
+          ],
+          "latency_ms": 518.34
+        },
+        {
+          "repo_key": "rw_microblog",
+          "prompt_id": "RW-MB-02",
+          "slice": "decorator",
+          "question": "Which decorator protects get_users in app/api/users.py?",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "app/api/users.py",
+              "start_line": 16,
+              "end_line": 22,
+              "symbol_name": "get_users"
+            },
+            {
+              "file_path": "app/api/users.py",
+              "start_line": 10,
+              "end_line": 13,
+              "symbol_name": "get_user"
+            },
+            {
+              "file_path": "app/api/users.py",
+              "start_line": 25,
+              "end_line": 32,
+              "symbol_name": "get_followers"
+            },
+            {
+              "file_path": "app/api/users.py",
+              "start_line": 35,
+              "end_line": 42,
+              "symbol_name": "get_following"
+            }
+          ],
+          "latency_ms": 565.13
+        },
+        {
+          "repo_key": "rw_microblog",
+          "prompt_id": "RW-MB-03",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "REPO_METADATA",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": false,
+          "citations": [
+            {
+              "file_path": ".flaskenv",
+              "start_line": 1,
+              "end_line": 2,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".gitattributes",
+              "start_line": 1,
+              "end_line": 2,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".gitignore",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            },
+            {
+              "file_path": "Dockerfile",
+              "start_line": 1,
+              "end_line": 16,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 430.9
+        },
+        {
+          "repo_key": "rw_microblog",
+          "prompt_id": "RW-MB-04",
+          "slice": "pure_unanswerable",
+          "question": "Which Kubernetes Helm chart provisions MongoDB replica sets?",
+          "should_abstain": true,
+          "did_abstain": false,
+          "evidence_state": "PARTIAL_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "app/tasks.py",
+              "start_line": 15,
+              "end_line": 25,
+              "symbol_name": "_set_task_progress"
+            }
+          ],
+          "latency_ms": 598.21
+        },
+        {
+          "repo_key": "rw_microblog",
+          "prompt_id": "RW-MB-05",
+          "slice": "false_premise",
+          "question": "How does Keycloak validate SAML assertions inside SearchableMixin?",
+          "should_abstain": true,
+          "did_abstain": false,
+          "evidence_state": "PARTIAL_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "app/models.py",
+              "start_line": 40,
+              "end_line": 51,
+              "symbol_name": "SearchableMixin.after_commit"
+            },
+            {
+              "file_path": "app/auth/forms.py",
+              "start_line": 26,
+              "end_line": 30,
+              "symbol_name": "RegistrationForm.validate_username"
+            },
+            {
+              "file_path": "app/auth/forms.py",
+              "start_line": 32,
+              "end_line": 36,
+              "symbol_name": "RegistrationForm.validate_email"
+            },
+            {
+              "file_path": "app/main/forms.py",
+              "start_line": 21,
+              "end_line": 26,
+              "symbol_name": "EditProfileForm.validate_username"
+            }
+          ],
+          "latency_ms": 544.81
+        }
+      ]
+    },
+    {
+      "repo_key": "rw_express_session",
+      "full_name": "expressjs/session",
+      "commit_sha": "6f32312b6fcec056db7566e8d4f56cf8c1df87f3",
+      "license": "MIT",
+      "file_count": 28,
+      "source_lines": 7123,
+      "languages": {
+        "JavaScript": {
+          "files": 14,
+          "lines": 5008
+        },
+        "YAML": {
+          "files": 6,
+          "lines": 484
+        },
+        "Markdown": {
+          "files": 2,
+          "lines": 1536
+        },
+        "JSON": {
+          "files": 1,
+          "lines": 50
+        }
+      },
+      "analysis_runtime_ms": 1943.54,
+      "architecture_nodes": 14,
+      "architecture_edges": 12,
+      "declared_dependencies": 16,
+      "circular_dependencies": 0,
+      "api_endpoints_extracted": 0,
+      "api_sample_hits": "0/0",
+      "api_sample_hit_list": [],
+      "db_entities_extracted": 0,
+      "db_sample_hits": "0/0",
+      "db_sample_hit_list": [],
+      "chunks_indexed": 139,
+      "refactoring_cards": 21,
+      "refactoring_grounded_paths": "21/21",
+      "test_gap_cards": 4,
+      "markdown_report_bytes": 4829,
+      "abstention": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 2,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "precision_undefined": true,
+        "recall_undefined": false,
+        "f1_undefined": true
+      },
+      "prompts": [
+        {
+          "repo_key": "rw_express_session",
+          "prompt_id": "RW-ES-01",
+          "slice": "single_file",
+          "question": "Which internal session modules are required by index.js?",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "index.js",
+              "start_line": 195,
+              "end_line": 254,
+              "symbol_name": "session"
+            },
+            {
+              "file_path": "index.js",
+              "start_line": 495,
+              "end_line": 554,
+              "symbol_name": "session"
+            },
+            {
+              "file_path": "index.js",
+              "start_line": 395,
+              "end_line": 454,
+              "symbol_name": "session"
+            },
+            {
+              "file_path": "index.js",
+              "start_line": 95,
+              "end_line": 154,
+              "symbol_name": "session"
+            }
+          ],
+          "latency_ms": 170.7
+        },
+        {
+          "repo_key": "rw_express_session",
+          "prompt_id": "RW-ES-02",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "REPO_METADATA",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "index.js",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".editorconfig",
+              "start_line": 1,
+              "end_line": 11,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".eslintignore",
+              "start_line": 1,
+              "end_line": 3,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".eslintrc.yml",
+              "start_line": 1,
+              "end_line": 19,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 138.48
+        },
+        {
+          "repo_key": "rw_express_session",
+          "prompt_id": "RW-ES-03",
+          "slice": "pure_unanswerable",
+          "question": "Which PostgreSQL Prisma schema stores active browser sessions?",
+          "should_abstain": true,
+          "did_abstain": false,
+          "evidence_state": "PARTIAL_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "index.js",
+              "start_line": 495,
+              "end_line": 554,
+              "symbol_name": "session"
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 701,
+              "end_line": 760,
+              "symbol_name": null
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 801,
+              "end_line": 860,
+              "symbol_name": null
+            },
+            {
+              "file_path": "index.js",
+              "start_line": 95,
+              "end_line": 154,
+              "symbol_name": "session"
+            }
+          ],
+          "latency_ms": 319.9
+        },
+        {
+          "repo_key": "rw_express_session",
+          "prompt_id": "RW-ES-04",
+          "slice": "false_premise",
+          "question": "Where does MemoryStore sync records with DynamoDB Global Tables?",
+          "should_abstain": true,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "session/memory.js",
+              "start_line": 40,
+              "end_line": 43,
+              "symbol_name": "MemoryStore"
+            },
+            {
+              "file_path": "test/support/sync-store.js",
+              "start_line": 8,
+              "end_line": 11,
+              "symbol_name": "SyncStore"
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 801,
+              "end_line": 860,
+              "symbol_name": null
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 601,
+              "end_line": 660,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 309.82
+        }
+      ]
+    },
+    {
+      "repo_key": "rw_koa_router",
+      "full_name": "koajs/router",
+      "commit_sha": "375e293c9dcedef8774ba4f1f4a1f763a06703a9",
+      "license": "MIT",
+      "file_count": 61,
+      "source_lines": 24551,
+      "languages": {
+        "TypeScript": {
+          "files": 44,
+          "lines": 14974
+        },
+        "JSON": {
+          "files": 6,
+          "lines": 7242
+        },
+        "Markdown": {
+          "files": 3,
+          "lines": 1562
+        },
+        "Shell": {
+          "files": 2,
+          "lines": 434
+        },
+        "YAML": {
+          "files": 2,
+          "lines": 291
+        }
+      },
+      "analysis_runtime_ms": 6115.03,
+      "architecture_nodes": 44,
+      "architecture_edges": 75,
+      "declared_dependencies": 27,
+      "circular_dependencies": 9,
+      "api_endpoints_extracted": 0,
+      "api_sample_hits": "0/0",
+      "api_sample_hit_list": [],
+      "db_entities_extracted": 0,
+      "db_sample_hits": "0/0",
+      "db_sample_hit_list": [],
+      "chunks_indexed": 358,
+      "refactoring_cards": 25,
+      "refactoring_grounded_paths": "25/25",
+      "test_gap_cards": 29,
+      "markdown_report_bytes": 4899,
+      "abstention": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "tn": 2,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "prompts": [
+        {
+          "repo_key": "rw_koa_router",
+          "prompt_id": "RW-KR-01",
+          "slice": "single_file",
+          "question": "What does src/index.ts export from router and constants?",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "src/index.ts",
+              "start_line": 1,
+              "end_line": 30,
+              "symbol_name": null
+            },
+            {
+              "file_path": "recipes/router-module-loader.ts",
+              "start_line": 1,
+              "end_line": 18,
+              "symbol_name": null
+            },
+            {
+              "file_path": "src/types.ts",
+              "start_line": 1,
+              "end_line": 60,
+              "symbol_name": null
+            },
+            {
+              "file_path": "src/constants.ts",
+              "start_line": 51,
+              "end_line": 85,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 766.32
+        },
+        {
+          "repo_key": "rw_koa_router",
+          "prompt_id": "RW-KR-02",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "REPO_METADATA",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "src/index.ts",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            },
+            {
+              "file_path": "tests/bench/server.ts",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".gitattributes",
+              "start_line": 1,
+              "end_line": 1,
+              "symbol_name": null
+            },
+            {
+              "file_path": ".github/RELEASING.md",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 625.88
+        },
+        {
+          "repo_key": "rw_koa_router",
+          "prompt_id": "RW-KR-03",
+          "slice": "pure_unanswerable",
+          "question": "Which Django REST serializer validates incoming payloads?",
+          "should_abstain": true,
+          "did_abstain": true,
+          "evidence_state": "INSUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [],
+          "latency_ms": 882.66
+        },
+        {
+          "repo_key": "rw_koa_router",
+          "prompt_id": "RW-KR-04",
+          "slice": "false_premise",
+          "question": "How does createParameterValidationMiddleware query Snowflake warehouses?",
+          "should_abstain": true,
+          "did_abstain": false,
+          "evidence_state": "PARTIAL_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "recipes/regex-parameter-validation/regex-parameter-validation.ts",
+              "start_line": 1,
+              "end_line": 50,
+              "symbol_name": null
+            },
+            {
+              "file_path": "recipes/regex-parameter-validation/regex-parameter-validation.test.ts",
+              "start_line": 51,
+              "end_line": 88,
+              "symbol_name": null
+            },
+            {
+              "file_path": "src/utils.ts",
+              "start_line": 436,
+              "end_line": 463,
+              "symbol_name": "createParameterValidationMiddleware"
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 401,
+              "end_line": 460,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 846.15
+        }
+      ]
+    },
+    {
+      "repo_key": "rw_polka",
+      "full_name": "lukeed/polka",
+      "commit_sha": "c36cf8b5d1a57164e64fdd7d4e0d0f80ab262dc0",
+      "license": "MIT",
+      "file_count": 152,
+      "source_lines": 6166,
+      "languages": {
+        "JavaScript": {
+          "files": 62,
+          "lines": 2842
+        },
+        "JSON": {
+          "files": 25,
+          "lines": 338
+        },
+        "Markdown": {
+          "files": 22,
+          "lines": 2088
+        },
+        "HTML": {
+          "files": 14,
+          "lines": 485
+        },
+        "CSS": {
+          "files": 6,
+          "lines": 280
+        },
+        "YAML": {
+          "files": 2,
+          "lines": 37
+        }
+      },
+      "analysis_runtime_ms": 5065.5,
+      "architecture_nodes": 62,
+      "architecture_edges": 35,
+      "declared_dependencies": 82,
+      "circular_dependencies": 0,
+      "api_endpoints_extracted": 0,
+      "api_sample_hits": "0/0",
+      "api_sample_hit_list": [],
+      "db_entities_extracted": 0,
+      "db_sample_hits": "0/0",
+      "db_sample_hit_list": [],
+      "chunks_indexed": 241,
+      "refactoring_cards": 8,
+      "refactoring_grounded_paths": "8/8",
+      "test_gap_cards": 6,
+      "markdown_report_bytes": 4976,
+      "abstention": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "tn": 2,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "precision_undefined": false,
+        "recall_undefined": false,
+        "f1_undefined": false
+      },
+      "prompts": [
+        {
+          "repo_key": "rw_polka",
+          "prompt_id": "RW-PK-01",
+          "slice": "single_file",
+          "question": "How does the Polka class extend Router and initialize wares and onError?",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "packages/polka/index.js",
+              "start_line": 26,
+              "end_line": 85,
+              "symbol_name": "Polka"
+            },
+            {
+              "file_path": "packages/polka/readme.md",
+              "start_line": 51,
+              "end_line": 110,
+              "symbol_name": null
+            },
+            {
+              "file_path": "packages/polka/readme.md",
+              "start_line": 551,
+              "end_line": 610,
+              "symbol_name": null
+            },
+            {
+              "file_path": "readme.md",
+              "start_line": 51,
+              "end_line": 110,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 599.29
+        },
+        {
+          "repo_key": "rw_polka",
+          "prompt_id": "RW-PK-02",
+          "slice": "metadata",
+          "question": "List the files inside this repository structure.",
+          "should_abstain": false,
+          "did_abstain": false,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "query_intent": "REPO_METADATA",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": false,
+          "citations": [
+            {
+              "file_path": "examples/async-json/index.js",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            },
+            {
+              "file_path": "examples/sub-app/index.js",
+              "start_line": 1,
+              "end_line": 17,
+              "symbol_name": null
+            },
+            {
+              "file_path": "examples/with-afterjs/src/index.js",
+              "start_line": 1,
+              "end_line": 19,
+              "symbol_name": null
+            },
+            {
+              "file_path": "examples/with-afterjs/src/routes.js",
+              "start_line": 1,
+              "end_line": 20,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 347.03
+        },
+        {
+          "repo_key": "rw_polka",
+          "prompt_id": "RW-PK-03",
+          "slice": "pure_unanswerable",
+          "question": "Which RabbitMQ dead-letter exchange handles HTTP retries?",
+          "should_abstain": true,
+          "did_abstain": true,
+          "evidence_state": "INSUFFICIENT_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [],
+          "latency_ms": 486.04
+        },
+        {
+          "repo_key": "rw_polka",
+          "prompt_id": "RW-PK-04",
+          "slice": "false_premise",
+          "question": "How does Polka configure OpenTelemetry Jaeger exporters inside onError?",
+          "should_abstain": true,
+          "did_abstain": false,
+          "evidence_state": "PARTIAL_EVIDENCE",
+          "query_intent": "CODE_BEHAVIOR",
+          "provider": "LOCAL_EXTRACTIVE",
+          "egress_used": false,
+          "expected_file_cited": true,
+          "citations": [
+            {
+              "file_path": "tests/polka.js",
+              "start_line": 93,
+              "end_line": 100,
+              "symbol_name": "onError"
+            },
+            {
+              "file_path": "packages/polka/readme.md",
+              "start_line": 51,
+              "end_line": 110,
+              "symbol_name": null
+            },
+            {
+              "file_path": "packages/polka/index.js",
+              "start_line": 26,
+              "end_line": 85,
+              "symbol_name": "Polka"
+            },
+            {
+              "file_path": "packages/polka/readme.md",
+              "start_line": 251,
+              "end_line": 310,
+              "symbol_name": null
+            }
+          ],
+          "latency_ms": 553.51
+        }
+      ]
+    }
+  ]
+}

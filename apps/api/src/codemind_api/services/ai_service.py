@@ -415,27 +415,14 @@ def get_conversation_detail(
 
 def _load_structural_context(db: Session, run_id: uuid.UUID) -> dict[str, Any]:
     langs = (
-        db.query(DetectedLanguage.language)
-        .filter(DetectedLanguage.analysis_run_id == run_id)
-        .all()
+        db.query(DetectedLanguage.language).filter(DetectedLanguage.analysis_run_id == run_id).all()
     )
-    endpoints = (
-        db.query(ApiEndpoint)
-        .filter(ApiEndpoint.analysis_run_id == run_id)
-        .limit(15)
-        .all()
-    )
+    endpoints = db.query(ApiEndpoint).filter(ApiEndpoint.analysis_run_id == run_id).limit(15).all()
     entities = (
-        db.query(DatabaseEntity)
-        .filter(DatabaseEntity.analysis_run_id == run_id)
-        .limit(15)
-        .all()
+        db.query(DatabaseEntity).filter(DatabaseEntity.analysis_run_id == run_id).limit(15).all()
     )
     findings = (
-        db.query(SecurityFinding)
-        .filter(SecurityFinding.analysis_run_id == run_id)
-        .limit(10)
-        .all()
+        db.query(SecurityFinding).filter(SecurityFinding.analysis_run_id == run_id).limit(10).all()
     )
     return {
         "languages": [row[0] for row in langs],
@@ -512,9 +499,7 @@ def post_conversation_message(
 
     if target_run is not None:
         files = (
-            db.query(RepositoryFile)
-            .filter(RepositoryFile.analysis_run_id == target_run.id)
-            .all()
+            db.query(RepositoryFile).filter(RepositoryFile.analysis_run_id == target_run.id).all()
         )
         file_line_bounds = {f.path: max(1, f.line_count) for f in files if not f.is_binary}
 
@@ -567,6 +552,11 @@ def post_conversation_message(
                 model_name=model_name,
                 api_key=raw_api_key,
                 http_client=http_client,
+                cache_scope=(
+                    f"{workspace.id}:{project.id}:{target_run.id}"
+                    if target_run is not None
+                    else None
+                ),
             )
         )
     except CopilotPolicyError as exc:

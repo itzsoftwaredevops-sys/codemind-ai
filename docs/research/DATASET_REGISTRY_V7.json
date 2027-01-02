@@ -1,0 +1,27 @@
+{
+  "schema_version": "7.0.0",
+  "updated_date": "2027-01-02",
+  "supersedes": "docs/research/DATASET_REGISTRY_V6.json (v1.0.0 through v6.0.0 preserved untouched byte-for-byte)",
+  "migration_note": "Stage 11B.11.1 reclassifies all 8 Stage 11B.11 public permissive repos as CONSUMED_DIAGNOSTIC_S11 (used for metric correction, Python entry-point diagnostics, PEP 735 discovery, and profiling) and registers 5 brand-new UNTOUCHED_REAL_WORLD_S11_1 permissive-license repositories (50 genuinely unique pre-registered prompts: 25 core answerable + 15 core unanswerable false-premise + 5 partial_evidence + 5 ambiguous) evaluated strictly once after B5.2 freeze (33c3506326332519326006d2faf8b18fd2f157dce249bcde98e4dfb1d2d8cc47).",
+  "leakage_policy": "UNTOUCHED_REAL_WORLD_S11_1 repositories share zero repository identities and zero commit SHAs with all prior splits (v1-v6). All 50 prompts are unique strings across all 5 repositories (0 duplicate prompts).",
+  "datasets": [
+    {"dataset_id": "rw-flask-realworld", "dataset_split": "CONSUMED_DIAGNOSTIC_S10", "full_name": "gothinkster/flask-realworld-example-app", "revision": "4b95fb2227dfeb5dd1a45d89b2bf48630b93fd28", "license": "MIT", "prompts": 5},
+    {"dataset_id": "rw-microblog", "dataset_split": "CONSUMED_DIAGNOSTIC_S10", "full_name": "miguelgrinberg/microblog", "revision": "a975ef64864354867c88e0ed3a17ba7d17dca752", "license": "MIT", "prompts": 5},
+    {"dataset_id": "rw-express-session", "dataset_split": "CONSUMED_DIAGNOSTIC_S10", "full_name": "expressjs/session", "revision": "6f32312b6fcec056db7566e8d4f56cf8c1df87f3", "license": "MIT", "prompts": 4},
+    {"dataset_id": "rw-koa-router", "dataset_split": "CONSUMED_DIAGNOSTIC_S10", "full_name": "koajs/router", "revision": "375e293c9dcedef8774ba4f1f4a1f763a06703a9", "license": "MIT", "prompts": 4},
+    {"dataset_id": "rw-polka", "dataset_split": "CONSUMED_DIAGNOSTIC_S10", "full_name": "lukeed/polka", "revision": "c36cf8b5d1a57164e64fdd7d4e0d0f80ab262dc0", "license": "MIT", "prompts": 4},
+    {"dataset_id": "rw11-itsdangerous", "dataset_split": "CONSUMED_DIAGNOSTIC_S11", "full_name": "pallets/itsdangerous", "revision": "672971d66a2ef9f85151e53283113f33d642dabd", "license": "BSD-3-Clause", "language": "Python", "file_count": 50, "prompts": 10},
+    {"dataset_id": "rw11-databases", "dataset_split": "CONSUMED_DIAGNOSTIC_S11", "full_name": "encode/databases", "revision": "ae3fb16f40201d9ed0ed31bea31a289127169568", "license": "BSD-3-Clause", "language": "Python", "file_count": 50, "prompts": 10},
+    {"dataset_id": "rw11-flask-sqlalchemy", "dataset_split": "CONSUMED_DIAGNOSTIC_S11", "full_name": "pallets-eco/flask-sqlalchemy", "revision": "80ac6ef26bd12a6b5472a494d541a7d2442a38a4", "license": "BSD-3-Clause", "language": "Python", "file_count": 95, "prompts": 10},
+    {"dataset_id": "rw11-asyncer", "dataset_split": "CONSUMED_DIAGNOSTIC_S11", "full_name": "fastapi/asyncer", "revision": "b20005fba3713e3b46792540983db3bc061456a2", "license": "MIT", "language": "Python", "file_count": 128, "prompts": 10},
+    {"dataset_id": "rw11-cors", "dataset_split": "CONSUMED_DIAGNOSTIC_S11", "full_name": "expressjs/cors", "revision": "5317ebe670db2aaebc1d496eb5d33493deefb3ed", "license": "MIT", "language": "JavaScript", "file_count": 17, "prompts": 10},
+    {"dataset_id": "rw11-morgan", "dataset_split": "CONSUMED_DIAGNOSTIC_S11", "full_name": "expressjs/morgan", "revision": "b1272e70812dbc504321eeb5a43d14b0822c150d", "license": "MIT", "language": "JavaScript", "file_count": 18, "prompts": 10},
+    {"dataset_id": "rw11-fastify-cors", "dataset_split": "CONSUMED_DIAGNOSTIC_S11", "full_name": "fastify/fastify-cors", "revision": "0061d6d8912b775ab01114f5cf9a0e29bb56db72", "license": "MIT", "language": "JavaScript", "file_count": 23, "prompts": 10},
+    {"dataset_id": "rw11-commander", "dataset_split": "CONSUMED_DIAGNOSTIC_S11", "full_name": "tj/commander.js", "revision": "6d7d1143f1a681dae2116f216cf255212a6208f8", "license": "MIT", "language": "JavaScript", "file_count": 221, "prompts": 10},
+    {"dataset_id": "rw11-1-markupsafe", "dataset_split": "UNTOUCHED_REAL_WORLD_S11_1", "full_name": "pallets/markupsafe", "revision": "4e111271b1494995708a9e878a10829b5e10c7ba", "license": "BSD-3-Clause", "language": "Python", "file_count": 47, "prompts": 10},
+    {"dataset_id": "rw11-1-pluggy", "dataset_split": "UNTOUCHED_REAL_WORLD_S11_1", "full_name": "pytest-dev/pluggy", "revision": "faab68002b57628829a7c29cfccd0c1bae0c43f2", "license": "MIT", "language": "Python", "file_count": 88, "prompts": 10},
+    {"dataset_id": "rw11-1-iniconfig", "dataset_split": "UNTOUCHED_REAL_WORLD_S11_1", "full_name": "pytest-dev/iniconfig", "revision": "3ea727eafdc787a008a9ba5f481abd4623607941", "license": "MIT", "language": "Python", "file_count": 18, "prompts": 10},
+    {"dataset_id": "rw11-1-compression", "dataset_split": "UNTOUCHED_REAL_WORLD_S11_1", "full_name": "expressjs/compression", "revision": "8a2641d877875e652266840407346b6a1be6de13", "license": "MIT", "language": "JavaScript", "file_count": 15, "prompts": 10},
+    {"dataset_id": "rw11-1-mitt", "dataset_split": "UNTOUCHED_REAL_WORLD_S11_1", "full_name": "developit/mitt", "revision": "6b41670516ed8e8b738612f60491995470aa63b3", "license": "MIT", "language": "TypeScript", "file_count": 13, "prompts": 10}
+  ]
+}

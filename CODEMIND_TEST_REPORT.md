@@ -350,3 +350,70 @@ This document records **only actually executed tests, linters, type checks, and 
 | Secret regex scan & `git diff --check` | `0` / `0` | `SECRET_HITS= []`, zero whitespace errors |
 
 > **Deferred to Hosted Linux CI:** Heavy local Next.js production build & Playwright Chromium E2E were deferred to fresh hosted GitHub Actions CI due to `~82 MB` free physical RAM on the Windows host (zero frontend files modified).
+
+---
+
+## Latest Run: Stage 11B.10 (PR #3 Merge, Real-World Legacy Eval & Study Tooling — Uncommitted)
+
+- **Date:** `2027-01-02` · **Branch:** `research/stage-11b10-independent-validation` (`HEAD = 28a4fbb73c57deec3553fb0d751d58ea400a51ff`)
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| Post-merge `main` CI (PR #3 @ `28a4fbb7`) | `0` | **`5/5` `success`**: Runs `53120442417` (`164494248623`, `164494248919`, `164494624813`) & `53120442356` (`164494248588`, `164494248856`) |
+| `scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`20` dirs, `29` files) |
+| `ruff check .` | `0` | `All checks passed!` *(after adding `# noqa: S311` on deterministic bootstrap seed & wrapping 3 `E501` lines in Stage 11B.10 scripts)* |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 110 source files` |
+| `scripts/analyze_study_results.py --self-test` | `0` | Synthetic arithmetic check passed (`SUS=100`, `kappa=0.5`, `weighted_kappa=0.8`, `n(dz=0.5)=34`, `n(dz=0.8)=15`; excluded from academic findings) |
+| `pytest tests -v` | `0` | **`110 passed, 1 skipped, 17 warnings in 162.82s (0:02:42)`** (incl. `2/2` `test_stage11b10_study_analysis.py`; `1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings) |
+| `scripts/evaluate_stage_11b10_real_world.py` | `0` | `5` verified-MIT legacy repos: `73/73` valid citations, `5/5` sampled Flask routes, `2/2` DB tables, `74/74` grounded refactoring paths, `5/5` MD reports, abstention `F1=0.4615` (`3/0/7/12`, `P=1.0`, `R=0.3`); temp dir removed |
+| `pnpm audit --prod --json` / `pnpm audit --json` | `0` / `0` | `{"info":0,"low":0,"moderate":0,"high":0,"critical":0}` (both) |
+| `KI-013` live PyPI/OSV recheck (`2027-01-02`) | `0` | `orjson==3.13.0` (`pypi_latest=3.13.0`, `8` OSV entries); `pillow==13.0.0` (`pypi_latest=13.0.0`, `1` OSV entry `GHSA-rr9w-vmjp-9cg9`) — unpatched; Option 1 expires `2027-01-30` (NOT auto-renewed) |
+| Secret regex scan & `git diff --check` | `0` / `0` | `SECRET_HITS= []`, zero whitespace errors |
+| Historical integrity check | `0` | All `5` prior `SHA256SUMS.txt` / manifest files verified **byte-exact** (`crlf_match=True`, `eq_lf_vs_blob=True` after `git checkout main` LF normalization); `embeddings.py`, `copilot_agent.py`, `python_adapter.py`, `v1`–`v3`, `academic-baseline-v1.0.0-rc.2` (`5` items), and `codemind-research-baseline-b4-2027` (`121` files) intact |
+
+---
+
+## Latest Run: Stage 11B.11 (Real-World `B5` Grounding, Dependency & Entry-Point Intelligence)
+
+- **Date:** `2027-01-02` · **Branch:** `feat/stage-11b11-real-world-grounding` (branched from preserved Stage 11B.10 `50a0392`, merged `origin/main` PR #4 `45cac9b` at `191adc6`)
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`20` dirs, `29` files) |
+| `ruff check .` | `0` | `All checks passed!` across all packages, apps, scripts, and tests |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 111 source files` |
+| `pytest tests -v` | `0` (post 1-line assertion update) | Initial full run: `124 passed, 1 failed, 1 skipped, 17 warnings in 133.93s` (`test_docs_history_and_ci_config_cannot_confirm_runtime_false_premise` asserted `"non-implementation documentation/history"` vs frozen `"non-implementation docs/history"`); assertion updated without touching frozen `B5`, re-verified **`8/8` passed in `4.36s`** (**total `125/125` passing, `1` skipped live-infra test**) |
+| `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | `4/4 passed` (`2569 ms`) |
+| `pnpm run typecheck:web` | `0` | `tsc --noEmit` across `@codemind/shared`, `@codemind/ui`, `@codemind/web` |
+| `pnpm audit --prod --audit-level=high` / `pnpm audit` | `0` / `0` | `No known vulnerabilities found` (both) |
+| `KI-013` live PyPI/OSV recheck (`2027-01-02`) | `0` | `orjson==3.13.0` (`pypi_latest=3.13.0`, `8` OSV entries); `pillow==13.0.0` (`pypi_latest=13.0.0`, `1` OSV entry `GHSA-rr9w-vmjp-9cg9`) — unpatched; Option 1 expires `2027-01-30` (NOT auto-renewed) |
+| `scripts/evaluate_stage_11b11.py` (`B3`/`B4`/`B5`, `8` fresh repos, `80` prompts) | `0` | `B5` Abst. **`F1=1.0000` (`24/0/0/40`)**, Cov **`40/40`**, FP **`16/16`**, Meta **`7/8`**, `MRR=0.8600`, `R@1/3/6=0.800/0.900/0.975`, Cites **`166/166` (`0` redund.)**, Deps **`36/36`**, EPS **`4/8`** (`JS 4/4`, `Py lib 0/4`), peak tracemalloc `51.56 MB`, temp dir cleaned |
+| `scripts/generate_stage_11b11_charts.py` | `0` | `20` files (`10` SVG + `10` PNG); `SHA256SUMS.txt` (`24` files, `5c1e8f69e831dab8b93d30056ae5dbc0b64d55d66eb511c414f886b69573a247`) |
+| `B5` freeze & secret/protected-path scan | `0` | `B5_FREEZE_MATCH: 6/6`, `S11_EVIDENCE_MATCH: 24/24`, `PROTECTED_TOUCHED: []`, `SECRET_HITS: []`, `DIFF_CHECK=0` |
+
+> **Deferred to Hosted Linux CI:** Heavy local `next build`, Playwright Chromium E2E, production smoke, responsive verification, and Windows portable build were not run locally because Windows free RAM measured **`85.2 MB`** (`FREE_RAM_MB=85.2`). Zero frontend files were modified. Full Linux CI verification runs automatically on the new Stage 11B.11 Pull Request.
+>
+> **Post-Evaluation `B5.1` CI Fix:** PR #5 Run `53259599698` caught a Playwright E2E regression on `"Which endpoints and database models exist in this repository?"` (`Job 164935757288`). Fixed narrowly in `B5.1` (`embeddings.py`, `copilot_agent.py`, `test_stage11b11_b5_copilot.py`) while keeping `B5_CONFIGURATION_MANIFEST.json` and `evidence/stage-11b11-2027-01-02/` completely untouched.
+
+---
+
+## Latest Run: Stage 11B.11.1 (Metric Correction, `B5.2`, Fresh 5-Repo Eval & Full Regression)
+
+- **Date:** `2027-01-02` · **Branch:** `feat/stage-11b11-real-world-grounding` (base `ece8f477967e6af8b037b1cbf3878bced3f801bb`)
+- **Host Resources:** `~437 MB` free RAM / `7,965 MB` total (sequential execution used)
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `.venv\Scripts\python.exe scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`20` dirs, `29` files) |
+| `.venv\Scripts\ruff.exe check .` | `0` | `All checks passed!` |
+| `.venv\Scripts\mypy.exe apps/api/src apps/worker/src packages/analysis-core/src packages/language-adapters/src packages/ai-core/src` | `0` | `Success: no issues found in 111 source files` |
+| `.venv\Scripts\pytest.exe tests -v` | `0` | **`139 passed, 1 skipped, 17 warnings in 168.91s`** (`1` skipped = `test_live_infra_postgres_celery.py`; `17` upstream `langsmith` warnings; incl. `13` new Stage 11B.11.1 tests across 4 files) |
+| `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | **`4/4 passed`** (`712.68 ms`) |
+| `pnpm audit --prod --audit-level=high` / `pnpm audit` | `0` / `0` | `No known vulnerabilities found` (both) |
+| `pnpm run typecheck:web` | `0` | `tsc --noEmit` across `@codemind/shared`, `@codemind/ui`, `@codemind/web` |
+| `pnpm run lint:web` | `0` | `No ESLint warnings or errors` (`next lint` deprecation notice for Next.js 16) |
+| `scripts/evaluate_stage_11b11_1.py` (`B5`/`B5.1`/`B5.2`, `5` fresh repos, `50` unique prompts) | `0` | `B5_2_FREEZE_VERIFIED: 7/7`, `LEAKAGE_AUDIT: clean=True dups=0`, Abst. `15/2/0/23` (`P=0.8824, R=1.0000, F1=0.9375`), Cites `87/87` (`49/87` exp-file match, `17` `UNRELATED` all on `ambiguous`), Entrypoints `Top-1 = 5/5`, Runtime deps `8/8` (`F1=1.00`), PEP 735 `21/22` (`P=1.00, R=0.9545`, `0` promotions), Cold `95.33 / 696.71 ms`, **Warm `37.38 / 86.67 ms`** (`B5.1`: `177.82 / 1240.18 ms`); `scratch/stage11b11_1_rw_tmp` deleted |
+| `B5.2` 400-chunk micro-benchmark (no `tracemalloc`) | `0` | `B5.1` rank `211.3 ms` / agent `329.9 ms`; `B5.2` cold rank `388.3 ms` / **warm rank `76.9 ms` (`2.75x`)**, cold agent `446.5 ms` / **warm agent `75.0 ms` (`4.40x`)**, switch miss `409.7 ms`, cache `entries=2, maxsize=32, hits=10, misses=2` |
+| `KI-013` live PyPI/OSV recheck | `0` (network errors) | Earlier Stage 11B.11 check confirmed no fix (`orjson==3.13.0`, `pillow==13.0.0`); Stage 11B.11.1 retries hit `timed out` / `WinError 10051` / `getaddrinfo failed`. Owner Option 1 expiry `2027-01-30` preserved (NOT auto-renewed). |
+
+> **Deferred to Hosted Linux CI (PR #5):** Local `pnpm run build:web`, Playwright Chromium E2E, production smoke, responsive UI verification, and portable Windows package verification were deferred because free physical RAM was `< 1 GB` (`~437 MB`). Full Linux CI verification runs automatically on PR #5 upon push.

@@ -50,6 +50,7 @@ MANIFEST_FILENAMES: frozenset[str] = frozenset(
         "pipfile",
         "pipfile.lock",
         "poetry.lock",
+        "uv.lock",
         "docker-compose.yml",
         "docker-compose.yaml",
         "dockerfile",
@@ -171,10 +172,14 @@ def _inspect_file(file_path: Path, extension: str) -> tuple[bool, int, str]:
 
 
 def _is_manifest_file(relative_posix: str) -> bool:
-    name = PurePosixPath(relative_posix).name.lower()
+    p = PurePosixPath(relative_posix)
+    name = p.name.lower()
     if name in MANIFEST_FILENAMES:
         return True
-    return name.startswith("requirements") and name.endswith(".txt")
+    if name.startswith("requirements") and name.endswith(".txt"):
+        return True
+    parts_lower = [part.lower() for part in p.parts[:-1]]
+    return name.endswith(".txt") and "requirements" in parts_lower
 
 
 def index_repository(repo_root: Path) -> RepositoryIndexResult:

@@ -1,0 +1,445 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "UNTOUCHED_REAL_WORLD_S11_1",
+  "authored_date": "2027-01-02",
+  "authoring_rule": "Independently authored by direct inspection of downloaded repository manifests and source files BEFORE running CODEMIND B5, B5.1, or B5.2.",
+  "repositories": [
+    {
+      "repo_key": "markupsafe",
+      "full_name": "pallets/markupsafe",
+      "license": "BSD-3-Clause",
+      "commit_sha": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "language": "Python",
+      "expected_dep_manifest": "pyproject.toml",
+      "expected_direct_runtime_deps": [],
+      "expected_pep735_groups": {
+        "dev": ["ruff", "tox", "tox-uv"],
+        "docs": ["pallets-sphinx-themes", "sphinx", "sphinxcontrib-log-cabinet"],
+        "docs-auto": ["sphinx-autobuild"],
+        "gha-update": ["gha-update"],
+        "pre-commit": ["pre-commit", "pre-commit-uv"],
+        "tests": ["pytest", "pytest-run-parallel"],
+        "typing": ["mypy", "pyright", "pytest"]
+      },
+      "expected_entrypoint_files": ["src/markupsafe/__init__.py"],
+      "prompts": [
+        {
+          "prompt_id": "ms-01",
+          "slice": "single_file_impl",
+          "question": "How does escape in src/markupsafe/__init__.py handle objects that define an __html__ method?",
+          "should_abstain": false,
+          "expected_files": ["src/markupsafe/__init__.py"]
+        },
+        {
+          "prompt_id": "ms-02",
+          "slice": "single_file_impl",
+          "question": "What character replacements are performed by _escape_inner in src/markupsafe/_native.py?",
+          "should_abstain": false,
+          "expected_files": ["src/markupsafe/_native.py"]
+        },
+        {
+          "prompt_id": "ms-03",
+          "slice": "multi_file_impl",
+          "question": "How does MarkupSafe fall back from the C extension _speedups to the pure-Python _native implementation of _escape_inner?",
+          "should_abstain": false,
+          "expected_files": ["src/markupsafe/__init__.py", "src/markupsafe/_native.py"]
+        },
+        {
+          "prompt_id": "ms-04",
+          "slice": "entrypoint",
+          "question": "Which primary library package module serves as the entry point for MarkupSafe exports?",
+          "should_abstain": false,
+          "expected_files": ["src/markupsafe/__init__.py"]
+        },
+        {
+          "prompt_id": "ms-05",
+          "slice": "dependency",
+          "question": "What development and typing packages are declared in MarkupSafe's pyproject.toml dependency-groups?",
+          "should_abstain": false,
+          "expected_files": ["pyproject.toml"]
+        },
+        {
+          "prompt_id": "ms-06",
+          "slice": "partial_evidence",
+          "question": "How does MarkupSafe escape HTML via escape_silent and synchronize escaped templates to Amazon DynamoDB?",
+          "should_abstain": false,
+          "expected_files": ["src/markupsafe/__init__.py"]
+        },
+        {
+          "prompt_id": "ms-07",
+          "slice": "ambiguous",
+          "question": "Does MarkupSafe sanitize everything securely?",
+          "should_abstain": false,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "ms-08",
+          "slice": "false_premise",
+          "question": "Where does MarkupSafe configure its GraphQL Apollo federation gateway?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "ms-09",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does the Markup class persist HTML fragments inside a Redis Sentinel cluster?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "ms-10",
+          "slice": "false_premise",
+          "question": "Which Kubernetes Helm chart values file deploys MarkupSafe worker pods on EKS?",
+          "should_abstain": true,
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "pluggy",
+      "full_name": "pytest-dev/pluggy",
+      "license": "MIT",
+      "commit_sha": "faab68002b57628829a7c29cfccd0c1bae0c43f2",
+      "language": "Python",
+      "expected_dep_manifest": "pyproject.toml",
+      "expected_direct_runtime_deps": [],
+      "expected_pep735_groups": {
+        "dev": ["pre-commit"],
+        "testing": ["pytest", "pytest-benchmark", "coverage"]
+      },
+      "expected_entrypoint_files": ["src/pluggy/__init__.py"],
+      "prompts": [
+        {
+          "prompt_id": "pg-01",
+          "slice": "single_file_impl",
+          "question": "What methods does Result provide in src/pluggy/_result.py to override hook return values or exceptions?",
+          "should_abstain": false,
+          "expected_files": ["src/pluggy/_result.py"]
+        },
+        {
+          "prompt_id": "pg-02",
+          "slice": "single_file_impl",
+          "question": "How does PluginManager in src/pluggy/_manager.py block and unblock named plugins?",
+          "should_abstain": false,
+          "expected_files": ["src/pluggy/_manager.py"]
+        },
+        {
+          "prompt_id": "pg-03",
+          "slice": "multi_file_impl",
+          "question": "Which public classes and markers are re-exported in pluggy's __all__ list from _hooks, _manager, and _result?",
+          "should_abstain": false,
+          "expected_files": ["src/pluggy/__init__.py", "src/pluggy/_manager.py", "src/pluggy/_result.py"]
+        },
+        {
+          "prompt_id": "pg-04",
+          "slice": "entrypoint",
+          "question": "Which package initializer exposes pluggy's public API symbols and lazy __version__ attribute?",
+          "should_abstain": false,
+          "expected_files": ["src/pluggy/__init__.py"]
+        },
+        {
+          "prompt_id": "pg-05",
+          "slice": "dependency",
+          "question": "Which testing tools are listed under the testing dependency-group in pluggy's pyproject.toml?",
+          "should_abstain": false,
+          "expected_files": ["pyproject.toml"]
+        },
+        {
+          "prompt_id": "pg-06",
+          "slice": "partial_evidence",
+          "question": "How does PluginManager.add_hookspecs register hook specifications and publish events to Apache Kafka topics?",
+          "should_abstain": false,
+          "expected_files": ["src/pluggy/_manager.py"]
+        },
+        {
+          "prompt_id": "pg-07",
+          "slice": "ambiguous",
+          "question": "Is pluggy fast enough for large hook ecosystems?",
+          "should_abstain": false,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "pg-08",
+          "slice": "false_premise",
+          "question": "Where is pluggy's Celery beat periodic task scheduler defined?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "pg-09",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does HookCallError trigger Stripe webhook retries when a plugin raises?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "pg-10",
+          "slice": "false_premise",
+          "question": "Which Prisma migration SQL script initializes pluggy's PostgreSQL plugin registry?",
+          "should_abstain": true,
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "iniconfig",
+      "full_name": "pytest-dev/iniconfig",
+      "license": "MIT",
+      "commit_sha": "3ea727eafdc787a008a9ba5f481abd4623607941",
+      "language": "Python",
+      "expected_dep_manifest": "pyproject.toml",
+      "expected_direct_runtime_deps": [],
+      "expected_pep735_groups": {
+        "dev": ["hypothesis", "pytest", "pytest-xdist"]
+      },
+      "expected_entrypoint_files": ["src/iniconfig/__init__.py"],
+      "prompts": [
+        {
+          "prompt_id": "ic-01",
+          "slice": "single_file_impl",
+          "question": "How does parse_ini_data in src/iniconfig/_parse.py handle UTF-8 BOM prefixes and inline comment options?",
+          "should_abstain": false,
+          "expected_files": ["src/iniconfig/_parse.py"]
+        },
+        {
+          "prompt_id": "ic-02",
+          "slice": "single_file_impl",
+          "question": "What attributes are stored by ParseError in src/iniconfig/exceptions.py when formatting parse failures?",
+          "should_abstain": false,
+          "expected_files": ["src/iniconfig/exceptions.py"]
+        },
+        {
+          "prompt_id": "ic-03",
+          "slice": "multi_file_impl",
+          "question": "How do IniConfig and SectionWrapper in src/iniconfig/__init__.py cooperate with _parse.parse_ini_data and ParseError?",
+          "should_abstain": false,
+          "expected_files": ["src/iniconfig/__init__.py", "src/iniconfig/_parse.py", "src/iniconfig/exceptions.py"]
+        },
+        {
+          "prompt_id": "ic-04",
+          "slice": "entrypoint",
+          "question": "Where are IniConfig, SectionWrapper, and ParseError exported for callers of the iniconfig package?",
+          "should_abstain": false,
+          "expected_files": ["src/iniconfig/__init__.py"]
+        },
+        {
+          "prompt_id": "ic-05",
+          "slice": "dependency",
+          "question": "What dev dependency-group packages are declared in iniconfig's pyproject.toml?",
+          "should_abstain": false,
+          "expected_files": ["pyproject.toml"]
+        },
+        {
+          "prompt_id": "ic-06",
+          "slice": "partial_evidence",
+          "question": "How does SectionWrapper.get convert typed config values and store decrypted secrets inside HashiCorp Vault?",
+          "should_abstain": false,
+          "expected_files": ["src/iniconfig/__init__.py"]
+        },
+        {
+          "prompt_id": "ic-07",
+          "slice": "ambiguous",
+          "question": "Should I replace Python's standard configparser with iniconfig?",
+          "should_abstain": false,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "ic-08",
+          "slice": "false_premise",
+          "question": "Where does iniconfig configure its MongoDB Atlas replica-set connection pool?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "ic-09",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does parse_ini_data compile INI sections into WebAssembly modules via LLVM?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "ic-10",
+          "slice": "false_premise",
+          "question": "Which Next.js middleware file in iniconfig validates JWT bearer tokens?",
+          "should_abstain": true,
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "compression",
+      "full_name": "expressjs/compression",
+      "license": "MIT",
+      "commit_sha": "8a2641d877875e652266840407346b6a1be6de13",
+      "language": "JavaScript",
+      "expected_dep_manifest": "package.json",
+      "expected_direct_runtime_deps": [
+        "bytes",
+        "compressible",
+        "debug",
+        "destroy",
+        "negotiator",
+        "on-headers",
+        "safe-buffer",
+        "vary"
+      ],
+      "expected_pep735_groups": {},
+      "expected_entrypoint_files": ["index.js"],
+      "prompts": [
+        {
+          "prompt_id": "cp-01",
+          "slice": "single_file_impl",
+          "question": "How does index.js decide whether Brotli encoding is included in SUPPORTED_ENCODING and PREFERRED_ENCODING?",
+          "should_abstain": false,
+          "expected_files": ["index.js"]
+        },
+        {
+          "prompt_id": "cp-02",
+          "slice": "single_file_impl",
+          "question": "What roles do shouldCompress and shouldTransform play inside compression's index.js middleware?",
+          "should_abstain": false,
+          "expected_files": ["index.js"]
+        },
+        {
+          "prompt_id": "cp-03",
+          "slice": "multi_file_impl",
+          "question": "How are index.js compression middleware exports and cache-control checks verified by test/compression.js?",
+          "should_abstain": false,
+          "expected_files": ["index.js", "test/compression.js"]
+        },
+        {
+          "prompt_id": "cp-04",
+          "slice": "entrypoint",
+          "question": "Which root JavaScript file exports the Express compression middleware and its filter helper?",
+          "should_abstain": false,
+          "expected_files": ["index.js"]
+        },
+        {
+          "prompt_id": "cp-05",
+          "slice": "dependency",
+          "question": "Which runtime dependencies are declared in expressjs/compression's package.json?",
+          "should_abstain": false,
+          "expected_files": ["package.json"]
+        },
+        {
+          "prompt_id": "cp-06",
+          "slice": "partial_evidence",
+          "question": "How does compression use zlib and negotiator for HTTP encoding while uploading compressed bundles to Google Cloud BigQuery?",
+          "should_abstain": false,
+          "expected_files": ["index.js", "package.json"]
+        },
+        {
+          "prompt_id": "cp-07",
+          "slice": "ambiguous",
+          "question": "What is the best compression level for production Express servers?",
+          "should_abstain": false,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "cp-08",
+          "slice": "false_premise",
+          "question": "Where does expressjs/compression implement its PyTorch GPU tensor compressor?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "cp-09",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does shouldCompress store gzip response fingerprints inside RabbitMQ queues?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "cp-10",
+          "slice": "false_premise",
+          "question": "Which Terraform module provisions CloudFront distributions for expressjs/compression?",
+          "should_abstain": true,
+          "expected_files": []
+        }
+      ]
+    },
+    {
+      "repo_key": "mitt",
+      "full_name": "developit/mitt",
+      "license": "MIT",
+      "commit_sha": "6b41670516ed8e8b738612f60491995470aa63b3",
+      "language": "TypeScript",
+      "expected_dep_manifest": "package.json",
+      "expected_direct_runtime_deps": [],
+      "expected_pep735_groups": {},
+      "expected_entrypoint_files": ["src/index.ts"],
+      "prompts": [
+        {
+          "prompt_id": "mt-01",
+          "slice": "single_file_impl",
+          "question": "How does the Emitter interface in src/index.ts type wildcard '*' handlers alongside normal event keys?",
+          "should_abstain": false,
+          "expected_files": ["src/index.ts"]
+        },
+        {
+          "prompt_id": "mt-02",
+          "slice": "single_file_impl",
+          "question": "What does the default mitt function in src/index.ts initialize when the optional all EventHandlerMap argument is omitted?",
+          "should_abstain": false,
+          "expected_files": ["src/index.ts"]
+        },
+        {
+          "prompt_id": "mt-03",
+          "slice": "multi_file_impl",
+          "question": "How do package.json build scripts reference src/index.ts and verify TypeScript compilation via test/test-types-compilation.ts?",
+          "should_abstain": false,
+          "expected_files": ["package.json", "src/index.ts", "test/test-types-compilation.ts"]
+        },
+        {
+          "prompt_id": "mt-04",
+          "slice": "entrypoint",
+          "question": "Which TypeScript source file acts as the main source entry point declared in mitt's package.json?",
+          "should_abstain": false,
+          "expected_files": ["src/index.ts"]
+        },
+        {
+          "prompt_id": "mt-05",
+          "slice": "dependency",
+          "question": "What bundling, linting, and testing devDependencies are configured in mitt's package.json?",
+          "should_abstain": false,
+          "expected_files": ["package.json"]
+        },
+        {
+          "prompt_id": "mt-06",
+          "slice": "partial_evidence",
+          "question": "How does mitt's EventHandlerMap store handlers and replicate emitted events across Elasticsearch shards?",
+          "should_abstain": false,
+          "expected_files": ["src/index.ts"]
+        },
+        {
+          "prompt_id": "mt-07",
+          "slice": "ambiguous",
+          "question": "Is mitt always better than Node EventEmitter?",
+          "should_abstain": false,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "mt-08",
+          "slice": "false_premise",
+          "question": "Where does mitt configure its Django Channels ASGI consumer routing?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "mt-09",
+          "slice": "entity_anchored_false_premise",
+          "question": "How does EventHandlerMap serialize wildcard subscriptions into Apache Parquet files on S3?",
+          "should_abstain": true,
+          "expected_files": []
+        },
+        {
+          "prompt_id": "mt-10",
+          "slice": "false_premise",
+          "question": "Which Solidity smart contract in mitt emits on-chain Ethereum event logs?",
+          "should_abstain": true,
+          "expected_files": []
+        }
+      ]
+    }
+  ]
+}

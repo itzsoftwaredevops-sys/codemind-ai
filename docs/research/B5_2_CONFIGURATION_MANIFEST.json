@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.1",
+  "system_id": "B5_2_stage11b11_1_frozen",
+  "frozen_date": "2027-01-02",
+  "branch": "feat/stage-11b11-real-world-grounding",
+  "base_commit_b5_1": "ece8f477967e6af8b037b1cbf3878bced3f801bb",
+  "prior_baselines": {
+    "B0_commit": "bd3331e899ffc256d7f2a0ff97795757bd11763e",
+    "B2_commit": "6dc3e658825c369aee042d397733e6258d2b9ccf",
+    "B3_baseline": "simple_lexical_0.25",
+    "B4_commit": "28a4fbb73c57deec3553fb0d751d58ea400a51ff",
+    "B5_commit": "41f8b5c2ec7188da8ff55249af2efdb742072c85",
+    "B5_1_commit": "ece8f477967e6af8b037b1cbf3878bced3f801bb"
+  },
+  "pre_evaluation_crash_fix_note": "Draft freeze ea429893c9d416732ea0907e48544fcede0912a391824e467ce235f09fe4efc4 crashed with AttributeError in entrypoint_analyzer.py:417 on list-form [tool.setuptools].packages (e.g. pytest-dev/pluggy, pytest-dev/iniconfig) before any Phase I metrics were produced. Defensively patched nested dict guards and list-form package/package-dir extraction, added regression test, and re-froze prior to running Phase I from scratch.",
+  "b5_2_changes_over_b5_1": [
+    "Python library entry-point intelligence: static pyproject.toml/setup.cfg/setup.py/PEP 420 namespace package detection (including list-form [tool.setuptools].packages and package-dir), refined 11-category taxonomy, start_line/end_line/rationale provenance.",
+    "PEP 735 dependency-groups static parser in dependency_analyzer.py: PEP 503 normalization, recursive include-group resolution, cycle/missing/invalid handling, provenance outer<-inner, never promoted to DIRECT/RUNTIME.",
+    "Retrieval performance optimization in embeddings.py and copilot_agent.py: immutable PreparedChunkIndex, bounded tenant-isolated LRU cache (maxsize=32, keyed on (cache_scope, full_content_sha256, enable_stemming); disabled when cache_scope is None), sparse query-side cosine, cached source-scoped vocabularies.",
+    "Workspace/project/run cache isolation wired in apps/api/src/codemind_api/services/ai_service.py.",
+    "DEVELOPMENT_SCRIPT deprioritization in _select_representative_metadata_files (honoring explicit script queries)."
+  ],
+  "retrieval_cache_policy": {
+    "max_entries": 32,
+    "key_components": [
+      "cache_scope",
+      "full_content_sha256",
+      "enable_stemming"
+    ],
+    "cache_disabled_when_scope_is_none": true,
+    "api_scope_format": "{workspace.id}:{project.id}:{target_run.id}"
+  },
+  "frozen_b5_constants_preserved": {
+    "MIN_CHUNK_CITATION_SCORE": 0.16,
+    "MIN_EVIDENCE_SCORE": 0.2,
+    "SECONDARY_SCORE_RATIO": 0.55,
+    "PARTIAL_COVERAGE_THRESHOLD": 0.4,
+    "BM25_K1": 1.2,
+    "BM25_B": 0.75,
+    "blend_weights": {
+      "cosine": 0.35,
+      "bm25": 0.25,
+      "substantive_overlap": 0.2,
+      "idf_recall": 0.2
+    },
+    "path_boost": {
+      "default": 0.12,
+      "exact_path_ref": 0.14
+    }
+  },
+  "frozen_source_sha256s": {
+    "packages/ai-core/src/ai_core/embeddings.py": "83238b8dc6781f8830614ee70fa4f69d43a54325a4570df4630f6990f4baddd1",
+    "packages/ai-core/src/ai_core/copilot_agent.py": "150c36cf53a84890e38ab58470ced627f7b5ba74ad5c1a477748768df1da6f09",
+    "packages/analysis-core/src/analysis_core/static_analysis/dependency_analyzer.py": "0fc6938a45f05dea6978d58f496f788d91db9d99fdea43d245db9519f21d105e",
+    "packages/analysis-core/src/analysis_core/static_analysis/entrypoint_analyzer.py": "9f453821ce8f93cd2c2b67f1a0d90dbac133d66a8135fac31025454d78f3e069",
+    "apps/api/src/codemind_api/services/ai_service.py": "208d3841d4a1be92683badef5d3abb776ddf4c8755d1cae3f445f1554feda633",
+    "packages/analysis-core/src/analysis_core/ingestion/indexer.py": "637a3a18d78f582038850b34c503984f8b37db174941c0a3adb9ab3fd76e9ac5",
+    "packages/analysis-core/src/analysis_core/static_analysis/pipeline.py": "ad4cedd354f30d2bbf6b26b64516a70cf60da1aad870fe2e7fd100da96ac9a9f"
+  },
+  "digest_method": "sha256_raw_working_tree_bytes",
+  "note": "Frozen prior to Phase I fresh 5-repo/50-prompt independent generalization evaluation. Do not modify listed runtime source files after freezing."
+}

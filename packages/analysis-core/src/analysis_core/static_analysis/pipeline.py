@@ -17,6 +17,10 @@ from analysis_core.static_analysis.dependency_analyzer import (
     DependencyAnalysisResult,
     analyze_dependencies,
 )
+from analysis_core.static_analysis.entrypoint_analyzer import (
+    EntrypointCandidate,
+    detect_repository_entrypoints,
+)
 from analysis_core.static_analysis.metrics_analyzer import (
     QualityAnalysisResult,
     analyze_quality_metrics,
@@ -28,12 +32,11 @@ class StaticAnalysisResult:
     """Complete Phase 3 static analysis payload for a repository snapshot."""
 
     parse_results: list[FileParseResult] = field(default_factory=list)
-    dependency_analysis: DependencyAnalysisResult = field(
-        default_factory=DependencyAnalysisResult
-    )
+    dependency_analysis: DependencyAnalysisResult = field(default_factory=DependencyAnalysisResult)
     quality_analysis: QualityAnalysisResult = field(default_factory=QualityAnalysisResult)
     architecture_nodes: list[ArchitectureNodeRecord] = field(default_factory=list)
     architecture_edges: list[ArchitectureEdgeRecord] = field(default_factory=list)
+    entrypoints: list[EntrypointCandidate] = field(default_factory=list)
     parsed_file_count: int = 0
     skipped_unsupported_count: int = 0
 
@@ -79,6 +82,10 @@ def run_static_analysis(
         parse_results=parse_results,
         dependency_result=dep_result,
     )
+    entrypoints = detect_repository_entrypoints(
+        repo_root=repo_root,
+        indexed_files=indexed_files,
+    )
 
     return StaticAnalysisResult(
         parse_results=parse_results,
@@ -86,6 +93,7 @@ def run_static_analysis(
         quality_analysis=quality_result,
         architecture_nodes=arch_nodes,
         architecture_edges=arch_edges,
+        entrypoints=entrypoints,
         parsed_file_count=len(parse_results),
         skipped_unsupported_count=skipped,
     )
