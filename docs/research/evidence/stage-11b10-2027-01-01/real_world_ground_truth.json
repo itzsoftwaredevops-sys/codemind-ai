@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "created_date": "2027-01-01",
+  "provenance": "Independently authored by direct inspection of pinned public MIT repository source files BEFORE executing CODEMIND AI analyzers or frozen B4 Copilot.",
+  "legacy_classification_rubric": [
+    "L1_MAINTENANCE_SPAN: >= 5 years between repo creation and latest commit",
+    "L2_OLDER_FRAMEWORK_CONVENTIONS: Flask app-factory/Blueprints, CommonJS var-style Node middleware, Vagrantfile/Procfile/.travis.yml, or multi-version peer compat",
+    "L3_MULTI_LAYER_ARCHITECTURE: Multiple modules/blueprints/packages/ORM/search/queue layers",
+    "L4_MODERNIZATION_RELEVANCE: Realistic target for onboarding comprehension, migration, or dependency modernization",
+    "L5_PERMISSIVE_LICENSE: Verified MIT license file present in repository root"
+  ],
+  "repositories": [
+    {
+      "repo_key": "rw_flask_realworld",
+      "full_name": "gothinkster/flask-realworld-example-app",
+      "url": "https://github.com/gothinkster/flask-realworld-example-app",
+      "owner": "gothinkster",
+      "license": "MIT",
+      "license_evidence": "LICENSE (Copyright 2017 Mohamed Aziz Knani)",
+      "commit_sha": "4b95fb2227",
+      "created": "2017-05-16",
+      "pushed": "2022-09-16",
+      "legacy_indicators": ["L1_MAINTENANCE_SPAN (5.3 yr)", "L2_OLDER_FRAMEWORK_CONVENTIONS (Flask Blueprints, .travis.yml, Vagrantfile, Pipfile)", "L3_MULTI_LAYER_ARCHITECTURE", "L4_MODERNIZATION_RELEVANCE", "L5_PERMISSIVE_LICENSE"],
+      "expected_entry_files": ["autoapp.py", "conduit/app.py"],
+      "expected_sample_endpoints": [
+        {"http_method": "POST", "route_path": "/api/users"},
+        {"http_method": "POST", "route_path": "/api/users/login"},
+        {"http_method": "GET", "route_path": "/api/articles"}
+      ],
+      "expected_db_tables_sample": ["tags", "comment"],
+      "prompts": [
+        {"prompt_id": "RW-FR-01", "slice": "single_file", "question": "How does create_app in conduit/app.py register blueprints and extensions?", "expected_files": ["conduit/app.py"], "should_abstain": false},
+        {"prompt_id": "RW-FR-02", "slice": "decorator", "question": "Which Flask blueprint route in conduit/user/views.py handles register_user?", "expected_files": ["conduit/user/views.py"], "should_abstain": false},
+        {"prompt_id": "RW-FR-03", "slice": "metadata", "question": "List the files inside this repository structure.", "expected_files": ["conduit/app.py"], "should_abstain": false},
+        {"prompt_id": "RW-FR-04", "slice": "pure_unanswerable", "question": "Which GraphQL Apollo federation gateway serves article subscriptions?", "expected_files": [], "should_abstain": true},
+        {"prompt_id": "RW-FR-05", "slice": "false_premise", "question": "How does Stripe process checkout webhooks inside register_user?", "expected_files": [], "should_abstain": true}
+      ]
+    },
+    {
+      "repo_key": "rw_microblog",
+      "full_name": "miguelgrinberg/microblog",
+      "url": "https://github.com/miguelgrinberg/microblog",
+      "owner": "miguelgrinberg",
+      "license": "MIT",
+      "license_evidence": "LICENSE (The MIT License (MIT))",
+      "commit_sha": "a975ef6486",
+      "created": "2012-12-17",
+      "pushed": "2025-04-06",
+      "legacy_indicators": ["L1_MAINTENANCE_SPAN (12.3 yr)", "L2_OLDER_FRAMEWORK_CONVENTIONS (Flask Blueprints, Vagrantfile, Procfile, RQ/Flask-Login)", "L3_MULTI_LAYER_ARCHITECTURE (web + API + Redis/RQ + Elasticsearch + Babel + Mail)", "L4_MODERNIZATION_RELEVANCE", "L5_PERMISSIVE_LICENSE"],
+      "expected_entry_files": ["app/__init__.py"],
+      "expected_sample_endpoints": [
+        {"http_method": "GET", "route_path": "/users/<int:id>"},
+        {"http_method": "GET", "route_path": "/users"}
+      ],
+      "expected_db_tables_sample": [],
+      "prompts": [
+        {"prompt_id": "RW-MB-01", "slice": "single_file", "question": "How does create_app configure Elasticsearch and Redis RQ queues in app/__init__.py?", "expected_files": ["app/__init__.py"], "should_abstain": false},
+        {"prompt_id": "RW-MB-02", "slice": "decorator", "question": "Which decorator protects get_users in app/api/users.py?", "expected_files": ["app/api/users.py"], "should_abstain": false},
+        {"prompt_id": "RW-MB-03", "slice": "metadata", "question": "List the files inside this repository structure.", "expected_files": ["app/__init__.py"], "should_abstain": false},
+        {"prompt_id": "RW-MB-04", "slice": "pure_unanswerable", "question": "Which Kubernetes Helm chart provisions MongoDB replica sets?", "expected_files": [], "should_abstain": true},
+        {"prompt_id": "RW-MB-05", "slice": "false_premise", "question": "How does Keycloak validate SAML assertions inside SearchableMixin?", "expected_files": [], "should_abstain": true}
+      ]
+    },
+    {
+      "repo_key": "rw_express_session",
+      "full_name": "expressjs/session",
+      "url": "https://github.com/expressjs/session",
+      "owner": "expressjs",
+      "license": "MIT",
+      "license_evidence": "LICENSE ((The MIT License))",
+      "commit_sha": "6f32312b6f",
+      "created": "2014-02-16",
+      "pushed": "2026-12-29",
+      "legacy_indicators": ["L1_MAINTENANCE_SPAN (12.8 yr)", "L2_OLDER_FRAMEWORK_CONVENTIONS (CommonJS var, safe-buffer, depd, callback style)", "L3_MULTI_LAYER_ARCHITECTURE (index + session/cookie/memory/session/store)", "L4_MODERNIZATION_RELEVANCE", "L5_PERMISSIVE_LICENSE"],
+      "expected_entry_files": ["index.js"],
+      "expected_sample_endpoints": [],
+      "expected_db_tables_sample": [],
+      "prompts": [
+        {"prompt_id": "RW-ES-01", "slice": "single_file", "question": "Which internal session modules are required by index.js?", "expected_files": ["index.js"], "should_abstain": false},
+        {"prompt_id": "RW-ES-02", "slice": "metadata", "question": "List the files inside this repository structure.", "expected_files": ["index.js"], "should_abstain": false},
+        {"prompt_id": "RW-ES-03", "slice": "pure_unanswerable", "question": "Which PostgreSQL Prisma schema stores active browser sessions?", "expected_files": [], "should_abstain": true},
+        {"prompt_id": "RW-ES-04", "slice": "false_premise", "question": "Where does MemoryStore sync records with DynamoDB Global Tables?", "expected_files": [], "should_abstain": true}
+      ]
+    },
+    {
+      "repo_key": "rw_koa_router",
+      "full_name": "koajs/router",
+      "url": "https://github.com/koajs/router",
+      "owner": "koajs",
+      "license": "MIT",
+      "license_evidence": "LICENSE (The MIT License (MIT))",
+      "commit_sha": "375e293c9d",
+      "created": "2019-06-16",
+      "pushed": "2027-01-01",
+      "legacy_indicators": ["L1_MAINTENANCE_SPAN (7.5 yr)", "L2_OLDER_FRAMEWORK_CONVENTIONS (Koa 2/3/4 peer compatibility + TS modernization)", "L3_MULTI_LAYER_ARCHITECTURE (src + recipes + tests)", "L4_MODERNIZATION_RELEVANCE", "L5_PERMISSIVE_LICENSE"],
+      "expected_entry_files": ["src/index.ts"],
+      "expected_sample_endpoints": [],
+      "expected_db_tables_sample": [],
+      "prompts": [
+        {"prompt_id": "RW-KR-01", "slice": "single_file", "question": "What does src/index.ts export from router and constants?", "expected_files": ["src/index.ts"], "should_abstain": false},
+        {"prompt_id": "RW-KR-02", "slice": "metadata", "question": "List the files inside this repository structure.", "expected_files": ["src/index.ts"], "should_abstain": false},
+        {"prompt_id": "RW-KR-03", "slice": "pure_unanswerable", "question": "Which Django REST serializer validates incoming payloads?", "expected_files": [], "should_abstain": true},
+        {"prompt_id": "RW-KR-04", "slice": "false_premise", "question": "How does createParameterValidationMiddleware query Snowflake warehouses?", "expected_files": [], "should_abstain": true}
+      ]
+    },
+    {
+      "repo_key": "rw_polka",
+      "full_name": "lukeed/polka",
+      "url": "https://github.com/lukeed/polka",
+      "owner": "lukeed",
+      "license": "MIT",
+      "license_evidence": "license (The MIT License (MIT))",
+      "commit_sha": "c36cf8b5d1",
+      "created": "2017-12-22",
+      "pushed": "2025-04-09",
+      "legacy_indicators": ["L1_MAINTENANCE_SPAN (7.3 yr)", "L2_OLDER_FRAMEWORK_CONVENTIONS (CommonJS Node http + trouter inheritance)", "L3_MULTI_LAYER_ARCHITECTURE (packages + examples + bench)", "L4_MODERNIZATION_RELEVANCE", "L5_PERMISSIVE_LICENSE"],
+      "expected_entry_files": ["packages/polka/index.js"],
+      "expected_sample_endpoints": [],
+      "expected_db_tables_sample": [],
+      "prompts": [
+        {"prompt_id": "RW-PK-01", "slice": "single_file", "question": "How does the Polka class extend Router and initialize wares and onError?", "expected_files": ["packages/polka/index.js"], "should_abstain": false},
+        {"prompt_id": "RW-PK-02", "slice": "metadata", "question": "List the files inside this repository structure.", "expected_files": ["packages/polka/index.js"], "should_abstain": false},
+        {"prompt_id": "RW-PK-03", "slice": "pure_unanswerable", "question": "Which RabbitMQ dead-letter exchange handles HTTP retries?", "expected_files": [], "should_abstain": true},
+        {"prompt_id": "RW-PK-04", "slice": "false_premise", "question": "How does Polka configure OpenTelemetry Jaeger exporters inside onError?", "expected_files": [], "should_abstain": true}
+      ]
+    }
+  ]
+}
