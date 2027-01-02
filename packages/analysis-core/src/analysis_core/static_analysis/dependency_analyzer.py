@@ -36,6 +36,7 @@ class DeclaredDependency:
     category: str = "RUNTIME"
     is_direct: bool | None = True
     source_manifests: tuple[str, ...] = ()
+    dependency_group: str | None = None
 
 
 @dataclass(frozen=True)
@@ -103,6 +104,7 @@ def _make_dep(
     is_direct: bool | None,
     resolved_version: str | None = None,
     source_manifests: tuple[str, ...] | None = None,
+    dependency_group: str | None = None,
 ) -> DeclaredDependency:
     canon = canonicalize_package_name(name, ecosystem)
     resolved = (
@@ -120,6 +122,7 @@ def _make_dep(
         category=category,
         is_direct=is_direct,
         source_manifests=source_manifests if source_manifests is not None else (manifest_path,),
+        dependency_group=dependency_group,
     )
 
 
@@ -252,6 +255,89 @@ def _extract_pyproject_deps(
                             is_direct=True,
                         )
                     )
+
+    # PEP 735 [dependency-groups] with recursive include-group, cycle & conflict detection
+    dep_groups = data.get("dependency-groups")
+    if isinstance(dep_groups, dict):
+        norm_groups: dict[str, tuple[str, Any]] = {
+            canonicalize_package_name(str(k), "PyPI"): (str(k), v) for k, v in dep_groups.items()
+        }
+        dev_group_extra = {"build", "gha", "pre-commit", "github-actions", "ci"}
+
+        def _classify_pep735_group(group_norm: str) -> tuple[str, str]:
+            parts = set(group_norm.split("-"))
+            if (
+                group_norm in _DEV_GROUP_HINTS
+                or group_norm in dev_group_extra
+                or bool(parts & (_DEV_GROUP_HINTS | dev_group_extra))
+            ):
+                return "DEV", "DEV"
+            return "OPTIONAL", "DEPENDENCY_GROUP"
+
+        def _resolve_pep735(g_norm: str, visiting: tuple[str, ...]) -> list[tuple[str, str, str]]:
+            if g_norm not in norm_groups:
+                limitations.append(
+                    f"{rel_path}: PEP 735 include-group references missing group '{g_norm}'"
+                )
+                return []
+            if g_norm in visiting:
+                cycle = " -> ".join((*visiting, g_norm))
+                limitations.append(f"{rel_path}: circular PEP 735 group inclusion ({cycle})")
+                return []
+            orig_name, items = norm_groups[g_norm]
+            if not isinstance(items, list):
+                limitations.append(f"{rel_path}: PEP 735 group '{orig_name}' must be a list")
+                return []
+            out: list[tuple[str, str, str]] = []
+            for entry in items:
+                if isinstance(entry, str):
+                    pkg_name, ver_spec = _split_req_spec(entry)
+                    if pkg_name:
+                        out.append((orig_name, pkg_name, ver_spec))
+                elif isinstance(entry, dict):
+                    if list(entry.keys()) == ["include-group"] and isinstance(
+                        entry["include-group"], str
+                    ):
+                        inc_norm = canonicalize_package_name(entry["include-group"], "PyPI")
+                        out.extend(_resolve_pep735(inc_norm, (*visiting, g_norm)))
+                    else:
+                        limitations.append(
+                            f"{rel_path}: unsupported PEP 735 entry in group '{orig_name}'"
+                        )
+                else:
+                    limitations.append(
+                        f"{rel_path}: invalid PEP 735 entry type in group '{orig_name}'"
+                    )
+            return out
+
+        seen_specs_by_pkg: dict[str, set[str]] = {}
+        for g_norm, (orig_name, _) in norm_groups.items():
+            dep_type, category = _classify_pep735_group(g_norm)
+            resolved_items = _resolve_pep735(g_norm, ())
+            for src_group, pkg_name, ver_spec in resolved_items:
+                canon_pkg = canonicalize_package_name(pkg_name, "PyPI")
+                prior = seen_specs_by_pkg.setdefault(canon_pkg, set())
+                if prior and ver_spec not in prior and "*" not in prior and ver_spec != "*":
+                    limitations.append(
+                        f"{rel_path}: conflicting PEP 735 constraints for '{pkg_name}': "
+                        f"{sorted(prior | {ver_spec})}"
+                    )
+                prior.add(ver_spec)
+                # NEVER mark PEP 735 dependency groups as production DIRECT/RUNTIME!
+                deps.append(
+                    _make_dep(
+                        ecosystem="PyPI",
+                        name=pkg_name,
+                        version_spec=ver_spec,
+                        dependency_type=dep_type,
+                        manifest_path=rel_path,
+                        category=category,
+                        is_direct=True,
+                        dependency_group=(
+                            orig_name if src_group == orig_name else f"{orig_name}<-{src_group}"
+                        ),
+                    )
+                )
 
     # Poetry [tool.poetry.dependencies] & groups
     poetry = data.get("tool", {}).get("poetry")
@@ -590,6 +676,7 @@ def _deduplicate_dependencies(
             category=primary.category,
             is_direct=primary.is_direct,
             source_manifests=combined_sources,
+            dependency_group=primary.dependency_group or secondary.dependency_group,
         )
 
     return list(merged.values())
@@ -788,6 +875,7 @@ def analyze_dependencies(
                 category=dep.category,
                 is_direct=dep.is_direct,
                 source_manifests=dep.source_manifests,
+                dependency_group=dep.dependency_group,
             )
         )
 
