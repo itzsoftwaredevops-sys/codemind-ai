@@ -370,3 +370,25 @@ This document records **only actually executed tests, linters, type checks, and 
 | `KI-013` live PyPI/OSV recheck (`2027-01-02`) | `0` | `orjson==3.13.0` (`pypi_latest=3.13.0`, `8` OSV entries); `pillow==13.0.0` (`pypi_latest=13.0.0`, `1` OSV entry `GHSA-rr9w-vmjp-9cg9`) — unpatched; Option 1 expires `2027-01-30` (NOT auto-renewed) |
 | Secret regex scan & `git diff --check` | `0` / `0` | `SECRET_HITS= []`, zero whitespace errors |
 | Historical integrity check | `0` | All `5` prior `SHA256SUMS.txt` / manifest files verified **byte-exact** (`crlf_match=True`, `eq_lf_vs_blob=True` after `git checkout main` LF normalization); `embeddings.py`, `copilot_agent.py`, `python_adapter.py`, `v1`–`v3`, `academic-baseline-v1.0.0-rc.2` (`5` items), and `codemind-research-baseline-b4-2027` (`121` files) intact |
+
+---
+
+## Latest Run: Stage 11B.11 (Real-World `B5` Grounding, Dependency & Entry-Point Intelligence)
+
+- **Date:** `2027-01-02` · **Branch:** `feat/stage-11b11-real-world-grounding` (branched from preserved Stage 11B.10 `50a0392`, merged `origin/main` PR #4 `45cac9b` at `191adc6`)
+
+| Check | Exit Code | Observed Result & Scope |
+| :--- | :---: | :--- |
+| `scripts/verify_env.py` | `0` | `CODEMIND AI Phase 0 verification PASSED.` (`20` dirs, `29` files) |
+| `ruff check .` | `0` | `All checks passed!` across all packages, apps, scripts, and tests |
+| `mypy` (`apps/*`, `packages/*`) | `0` | `Success: no issues found in 111 source files` |
+| `pytest tests -v` | `0` (post 1-line assertion update) | Initial full run: `124 passed, 1 failed, 1 skipped, 17 warnings in 133.93s` (`test_docs_history_and_ci_config_cannot_confirm_runtime_false_premise` asserted `"non-implementation documentation/history"` vs frozen `"non-implementation docs/history"`); assertion updated without touching frozen `B5`, re-verified **`8/8` passed in `4.36s`** (**total `125/125` passing, `1` skipped live-infra test**) |
+| `node --test tests/unit/test_shared_zod_schemas.mjs` | `0` | `4/4 passed` (`2569 ms`) |
+| `pnpm run typecheck:web` | `0` | `tsc --noEmit` across `@codemind/shared`, `@codemind/ui`, `@codemind/web` |
+| `pnpm audit --prod --audit-level=high` / `pnpm audit` | `0` / `0` | `No known vulnerabilities found` (both) |
+| `KI-013` live PyPI/OSV recheck (`2027-01-02`) | `0` | `orjson==3.13.0` (`pypi_latest=3.13.0`, `8` OSV entries); `pillow==13.0.0` (`pypi_latest=13.0.0`, `1` OSV entry `GHSA-rr9w-vmjp-9cg9`) — unpatched; Option 1 expires `2027-01-30` (NOT auto-renewed) |
+| `scripts/evaluate_stage_11b11.py` (`B3`/`B4`/`B5`, `8` fresh repos, `80` prompts) | `0` | `B5` Abst. **`F1=1.0000` (`24/0/0/40`)**, Cov **`40/40`**, FP **`16/16`**, Meta **`7/8`**, `MRR=0.8600`, `R@1/3/6=0.800/0.900/0.975`, Cites **`166/166` (`0` redund.)**, Deps **`36/36`**, EPS **`4/8`** (`JS 4/4`, `Py lib 0/4`), peak tracemalloc `51.56 MB`, temp dir cleaned |
+| `scripts/generate_stage_11b11_charts.py` | `0` | `20` files (`10` SVG + `10` PNG); `SHA256SUMS.txt` (`24` files, `5c1e8f69e831dab8b93d30056ae5dbc0b64d55d66eb511c414f886b69573a247`) |
+| `B5` freeze & secret/protected-path scan | `0` | `B5_FREEZE_MATCH: 6/6`, `S11_EVIDENCE_MATCH: 24/24`, `PROTECTED_TOUCHED: []`, `SECRET_HITS: []`, `DIFF_CHECK=0` |
+
+> **Deferred to Hosted Linux CI:** Heavy local `next build`, Playwright Chromium E2E, production smoke, responsive verification, and Windows portable build were not run locally because Windows free RAM measured **`85.2 MB`** (`FREE_RAM_MB=85.2`). Zero frontend files were modified. Full Linux CI verification runs automatically on the new Stage 11B.11 Pull Request.
