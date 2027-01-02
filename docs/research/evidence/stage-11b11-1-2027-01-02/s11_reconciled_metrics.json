@@ -1,0 +1,672 @@
+{
+  "source_artifact": "docs/research/evidence/stage-11b11-2027-01-02/real_world_s11_evaluation_results.json",
+  "original_b5_manifest_sha256": "555e4ef55482bd7d82a92e5d52554bac792a9bfcbbe3ec32f6427c1ecab45cec",
+  "raw_response_content_persisted": false,
+  "semantic_claim_status_on_raw_s11": "NOT_EVALUATED (raw response text was not persisted in real_world_s11_evaluation_results.json; original atomic_claims_* fields were structural-validity proxies and MUST NOT be cited as semantic claim support)",
+  "methodology_defect_location": "scripts/evaluate_stage_11b11.py (B3 lines ~540-544, B4 lines ~624-633, B5 lines ~719-728)",
+  "b3_summary_reconciled": {
+    "core_abstention": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 17,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.2917,
+      "f1": 0.4517,
+      "precision_undefined": false,
+      "recall_undefined": false,
+      "f1_undefined": false
+    },
+    "citations_total": 287,
+    "citations_structurally_valid": 287,
+    "expected_file_matches": 58,
+    "overlapping_redundant": 51,
+    "legacy_proxy_unsupported_claim_rate": 0.3415,
+    "corrected_semantic_claim_support": "NOT_EVALUATED"
+  },
+  "b4_summary_reconciled": {
+    "core_abstention": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 15,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.375,
+      "f1": 0.5455,
+      "precision_undefined": false,
+      "recall_undefined": false,
+      "f1_undefined": false
+    },
+    "citations_total": 265,
+    "citations_structurally_valid": 265,
+    "expected_file_matches": 78,
+    "overlapping_redundant": 0,
+    "legacy_proxy_unsupported_claim_rate": 0.0943,
+    "corrected_semantic_claim_support": "NOT_EVALUATED"
+  },
+  "b5_summary_reconciled": {
+    "core_abstention": {
+      "tp": 24,
+      "fp": 0,
+      "fn": 0,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "precision_undefined": false,
+      "recall_undefined": false,
+      "f1_undefined": false
+    },
+    "partial_slice": {
+      "total": 8,
+      "returned_partial": 7,
+      "abstained": 1,
+      "returned_sufficient": 0
+    },
+    "ambiguous_slice": {
+      "total": 8,
+      "returned_ambiguous": 8,
+      "returned_insufficient": 0,
+      "answered_any": 0
+    },
+    "retrieval": {
+      "n_queries": 40,
+      "mrr": 0.86,
+      "recall_at_1": 0.8,
+      "recall_at_3": 0.9,
+      "recall_at_6": 0.975
+    },
+    "provider_attribution": {
+      "correct": 80,
+      "total": 80,
+      "rate": 1.0
+    },
+    "citations_total": 166,
+    "citations_structurally_valid": 166,
+    "expected_file_matches": 95,
+    "remaining_non_expected_citations": 71,
+    "remaining_breakdown_post_hoc": {
+      "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT": 8,
+      "POST_HOC_PACKAGE_REEXPORT_CONTEXT": 3,
+      "POST_HOC_METADATA_SIBLING_FILE": 23,
+      "POST_HOC_OTHER_RELATED_OR_TANGENTIAL": 17,
+      "POST_HOC_TEST_CONTEXT": 3,
+      "POST_HOC_PARTIAL_RELATED_CONTEXT": 11,
+      "POST_HOC_MULTI_FILE_NEIGHBOR": 5,
+      "POST_HOC_MANIFEST_OR_LOCKFILE": 1
+    },
+    "overlapping_redundant": 0,
+    "legacy_proxy_unsupported_claim_rate": 0.0,
+    "corrected_semantic_claim_support": "NOT_EVALUATED"
+  },
+  "non_expected_citations_post_hoc_detail": [
+    {
+      "prompt_id": "RW11-ID-01",
+      "slice": "single_file",
+      "file_path": "src/itsdangerous/signer.py",
+      "start_line": 1,
+      "end_line": 12,
+      "post_hoc_category": "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT"
+    },
+    {
+      "prompt_id": "RW11-ID-01",
+      "slice": "single_file",
+      "file_path": "src/itsdangerous/url_safe.py",
+      "start_line": 1,
+      "end_line": 12,
+      "post_hoc_category": "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT"
+    },
+    {
+      "prompt_id": "RW11-ID-01",
+      "slice": "single_file",
+      "file_path": "src/itsdangerous/__init__.py",
+      "start_line": 1,
+      "end_line": 17,
+      "post_hoc_category": "POST_HOC_PACKAGE_REEXPORT_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-ID-01",
+      "slice": "single_file",
+      "file_path": "src/itsdangerous/timed.py",
+      "start_line": 1,
+      "end_line": 19,
+      "post_hoc_category": "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT"
+    },
+    {
+      "prompt_id": "RW11-ID-02",
+      "slice": "multi_file",
+      "file_path": "src/itsdangerous/__init__.py",
+      "start_line": 1,
+      "end_line": 17,
+      "post_hoc_category": "POST_HOC_PACKAGE_REEXPORT_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-ID-03",
+      "slice": "metadata",
+      "file_path": "src/itsdangerous/_json.py",
+      "start_line": 1,
+      "end_line": 18,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-ID-03",
+      "slice": "metadata",
+      "file_path": "src/itsdangerous/encoding.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-ID-03",
+      "slice": "metadata",
+      "file_path": "src/itsdangerous/exc.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-ID-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "src/itsdangerous/serializer.py",
+      "start_line": 290,
+      "end_line": 349,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-ID-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "src/itsdangerous/timed.py",
+      "start_line": 45,
+      "end_line": 51,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-ID-09",
+      "slice": "partial_evidence",
+      "file_path": "tests/test_itsdangerous/test_encoding.py",
+      "start_line": 17,
+      "end_line": 22,
+      "post_hoc_category": "POST_HOC_TEST_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-ID-09",
+      "slice": "partial_evidence",
+      "file_path": "src/itsdangerous/signer.py",
+      "start_line": 1,
+      "end_line": 12,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-ID-09",
+      "slice": "partial_evidence",
+      "file_path": "src/itsdangerous/signer.py",
+      "start_line": 215,
+      "end_line": 220,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-DB-01",
+      "slice": "single_file",
+      "file_path": "databases/core.py",
+      "start_line": 44,
+      "end_line": 103,
+      "post_hoc_category": "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT"
+    },
+    {
+      "prompt_id": "RW11-DB-02",
+      "slice": "multi_file",
+      "file_path": "databases/backends/postgres.py",
+      "start_line": 1,
+      "end_line": 19,
+      "post_hoc_category": "POST_HOC_MULTI_FILE_NEIGHBOR"
+    },
+    {
+      "prompt_id": "RW11-DB-02",
+      "slice": "multi_file",
+      "file_path": "databases/backends/asyncmy.py",
+      "start_line": 1,
+      "end_line": 22,
+      "post_hoc_category": "POST_HOC_MULTI_FILE_NEIGHBOR"
+    },
+    {
+      "prompt_id": "RW11-DB-02",
+      "slice": "multi_file",
+      "file_path": "databases/backends/mysql.py",
+      "start_line": 1,
+      "end_line": 22,
+      "post_hoc_category": "POST_HOC_MULTI_FILE_NEIGHBOR"
+    },
+    {
+      "prompt_id": "RW11-DB-03",
+      "slice": "metadata",
+      "file_path": "setup.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-DB-03",
+      "slice": "metadata",
+      "file_path": "databases/importer.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-DB-04",
+      "slice": "dependency",
+      "file_path": "scripts/install",
+      "start_line": 1,
+      "end_line": 19,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-DB-04",
+      "slice": "dependency",
+      "file_path": "setup.py",
+      "start_line": 26,
+      "end_line": 34,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-DB-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "databases/backends/postgres.py",
+      "start_line": 1,
+      "end_line": 19,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-DB-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "databases/backends/aiopg.py",
+      "start_line": 1,
+      "end_line": 25,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-DB-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "databases/backends/asyncmy.py",
+      "start_line": 1,
+      "end_line": 22,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-DB-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "databases/backends/mysql.py",
+      "start_line": 1,
+      "end_line": 22,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-FS-01",
+      "slice": "single_file",
+      "file_path": "src/flask_sqlalchemy/session.py",
+      "start_line": 1,
+      "end_line": 11,
+      "post_hoc_category": "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT"
+    },
+    {
+      "prompt_id": "RW11-FS-03",
+      "slice": "metadata",
+      "file_path": "src/flask_sqlalchemy/cli.py",
+      "start_line": 1,
+      "end_line": 16,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-FS-03",
+      "slice": "metadata",
+      "file_path": "src/flask_sqlalchemy/model.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-FS-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "src/flask_sqlalchemy/extension.py",
+      "start_line": 343,
+      "end_line": 387,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-FS-09",
+      "slice": "partial_evidence",
+      "file_path": "src/flask_sqlalchemy/extension.py",
+      "start_line": 343,
+      "end_line": 387,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-AS-01",
+      "slice": "single_file",
+      "file_path": "asyncer/__init__.py",
+      "start_line": 1,
+      "end_line": 9,
+      "post_hoc_category": "POST_HOC_PACKAGE_REEXPORT_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-AS-02",
+      "slice": "multi_file",
+      "file_path": "tests/test_prepare_release.py",
+      "start_line": 31,
+      "end_line": 39,
+      "post_hoc_category": "POST_HOC_TEST_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-AS-02",
+      "slice": "multi_file",
+      "file_path": "scripts/docs.py",
+      "start_line": 123,
+      "end_line": 182,
+      "post_hoc_category": "POST_HOC_MULTI_FILE_NEIGHBOR"
+    },
+    {
+      "prompt_id": "RW11-AS-03",
+      "slice": "metadata",
+      "file_path": "scripts/add_latest_release_date.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-AS-03",
+      "slice": "metadata",
+      "file_path": "scripts/deploy_docs_status.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-AS-03",
+      "slice": "metadata",
+      "file_path": "scripts/docs.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-AS-03",
+      "slice": "metadata",
+      "file_path": "scripts/prepare_release.py",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-AS-04",
+      "slice": "dependency",
+      "file_path": ".github/workflows/guard-dependencies.yml",
+      "start_line": 51,
+      "end_line": 76,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-AS-04",
+      "slice": "dependency",
+      "file_path": ".github/workflows/test.yml",
+      "start_line": 51,
+      "end_line": 110,
+      "post_hoc_category": "POST_HOC_TEST_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-AS-09",
+      "slice": "partial_evidence",
+      "file_path": "docs_src/tutorial/runnify/tutorial001.py",
+      "start_line": 5,
+      "end_line": 7,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-AS-09",
+      "slice": "partial_evidence",
+      "file_path": "docs_src/tutorial/runnify/tutorial001.py",
+      "start_line": 10,
+      "end_line": 12,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-AS-09",
+      "slice": "partial_evidence",
+      "file_path": "docs_src/tutorial/syncify/tutorial001.py",
+      "start_line": 7,
+      "end_line": 9,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-CR-03",
+      "slice": "metadata",
+      "file_path": "LICENSE",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-CR-03",
+      "slice": "metadata",
+      "file_path": "package.json",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-CR-03",
+      "slice": "metadata",
+      "file_path": "HISTORY.md",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-MG-03",
+      "slice": "metadata",
+      "file_path": "LICENSE",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-MG-03",
+      "slice": "metadata",
+      "file_path": "package.json",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-MG-03",
+      "slice": "metadata",
+      "file_path": "HISTORY.md",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-MG-04",
+      "slice": "dependency",
+      "file_path": ".gitignore",
+      "start_line": 1,
+      "end_line": 5,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-FC-02",
+      "slice": "multi_file",
+      "file_path": "benchmark/package.json",
+      "start_line": 1,
+      "end_line": 15,
+      "post_hoc_category": "POST_HOC_MULTI_FILE_NEIGHBOR"
+    },
+    {
+      "prompt_id": "RW11-FC-03",
+      "slice": "metadata",
+      "file_path": "benchmark/vary.js",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-FC-03",
+      "slice": "metadata",
+      "file_path": "bench.js",
+      "start_line": 1,
+      "end_line": 17,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-FC-03",
+      "slice": "metadata",
+      "file_path": "eslint.config.js",
+      "start_line": 1,
+      "end_line": 6,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-FC-04",
+      "slice": "dependency",
+      "file_path": "benchmark/package.json",
+      "start_line": 1,
+      "end_line": 15,
+      "post_hoc_category": "POST_HOC_MANIFEST_OR_LOCKFILE"
+    },
+    {
+      "prompt_id": "RW11-FC-09",
+      "slice": "partial_evidence",
+      "file_path": "vary.js",
+      "start_line": 64,
+      "end_line": 106,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-FC-09",
+      "slice": "partial_evidence",
+      "file_path": "benchmark/vary.js",
+      "start_line": 7,
+      "end_line": 11,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-CM-01",
+      "slice": "single_file",
+      "file_path": "lib/help.js",
+      "start_line": 163,
+      "end_line": 222,
+      "post_hoc_category": "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT"
+    },
+    {
+      "prompt_id": "RW11-CM-01",
+      "slice": "single_file",
+      "file_path": "lib/command.js",
+      "start_line": 314,
+      "end_line": 373,
+      "post_hoc_category": "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT"
+    },
+    {
+      "prompt_id": "RW11-CM-01",
+      "slice": "single_file",
+      "file_path": "lib/error.js",
+      "start_line": 4,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_SINGLE_FILE_CALLER_OR_IMPORT"
+    },
+    {
+      "prompt_id": "RW11-CM-03",
+      "slice": "metadata",
+      "file_path": "typings/index.d.ts",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-CM-03",
+      "slice": "metadata",
+      "file_path": "eslint.config.js",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-CM-03",
+      "slice": "metadata",
+      "file_path": "lib/argument.js",
+      "start_line": 1,
+      "end_line": 20,
+      "post_hoc_category": "POST_HOC_METADATA_SIBLING_FILE"
+    },
+    {
+      "prompt_id": "RW11-CM-04",
+      "slice": "dependency",
+      "file_path": "package-lock.json",
+      "start_line": 2201,
+      "end_line": 2260,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-CM-04",
+      "slice": "dependency",
+      "file_path": "package-lock.json",
+      "start_line": 1851,
+      "end_line": 1910,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-CM-04",
+      "slice": "dependency",
+      "file_path": "package-lock.json",
+      "start_line": 1651,
+      "end_line": 1710,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-CM-04",
+      "slice": "dependency",
+      "file_path": "package-lock.json",
+      "start_line": 651,
+      "end_line": 710,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-CM-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "lib/help.js",
+      "start_line": 448,
+      "end_line": 507,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-CM-05",
+      "slice": "generic_vocab_answerable",
+      "file_path": "lib/command.js",
+      "start_line": 2114,
+      "end_line": 2173,
+      "post_hoc_category": "POST_HOC_OTHER_RELATED_OR_TANGENTIAL"
+    },
+    {
+      "prompt_id": "RW11-CM-09",
+      "slice": "partial_evidence",
+      "file_path": "lib/command.js",
+      "start_line": 193,
+      "end_line": 195,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-CM-09",
+      "slice": "partial_evidence",
+      "file_path": "lib/command.js",
+      "start_line": 414,
+      "end_line": 473,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    },
+    {
+      "prompt_id": "RW11-CM-09",
+      "slice": "partial_evidence",
+      "file_path": "typings/index.test-d.ts",
+      "start_line": 510,
+      "end_line": 512,
+      "post_hoc_category": "POST_HOC_PARTIAL_RELATED_CONTEXT"
+    }
+  ]
+}
